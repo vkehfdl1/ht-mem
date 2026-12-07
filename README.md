@@ -1,67 +1,88 @@
-# HT-MEM: Content-Addressed Hierarchical Tree-Structured Retrieval Memory
+# HT-MEM v4.1: Content-Addressed Hierarchical Tree-Structured Retrieval Memory
 
-> **Problem Statement**: Every user and organization has a distinct corpus where generalized single-vector embeddings hit a hard representational ceiling. HT-MEM is a clean, fast, corpus-specific retrieval architecture that lifts retrieval quality dramatically using **few or zero queries**, **without re-indexing frozen document embeddings**, and **without catastrophic forgetting** when new documents or topics arrive.
+> **Problem Statement**: Every user and organization has a distinct corpus where generalized single-vector embeddings hit a hard representational ceiling. HT-MEM v4.1 is a clean, fast, corpus-specific retrieval architecture that breaks past that ceiling using **few or zero queries**, **without re-indexing frozen document embeddings**, and **with 0% catastrophic forgetting** when new documents or topics arrive.
 
-All reported benchmarks enforce strict **Zero Data Leakage** (`train ∩ test == ∅` on both query IDs and normalized query texts; all checkpoints and fusion weights are calibrated strictly on internal `val`).
+All reported benchmarks enforce strict **Zero Data Leakage (`LEAKAGE=0`)**: `train ∩ test == ∅` on both query IDs and normalized query texts, pretraining saturation audits (`frozen fit/val/test`), and validation-only checkpoint/hyperparameter calibration.
 
 ---
 
-## Architecture Overview
+## Architecture Overview (`v4.1` Pure $O(1)$ Core)
 
 ```mermaid
 flowchart TD
-    Q["Query (Raw Text or Frozen Vector)"] --> M{"Engine Mode"}
-    M -->|"Cold / Zero-Label (L=2..4)"| P["Packed-bmm L-Depth Tree Index"]
-    M -->|"TextE2E-O1 (Core, 388.7K O(1) Params)"| T["Top-K LoRA Query Encoder + Shared Prototype-Token Cross-Attention"]
-    M -->|"Sparse-Native (KURE-Sparse-nano)"| S["SparseHTMem Active-Vocab Branch Routing & Term Re-Weighting"]
-    T --> R["100% Content-Addressed Branch -> Leaf Routing (0% Forgetting)"]
-    R --> L["Leaf-Conditioned Query Scoring Over Frozen Document Embeddings"]
-    P --> C["Bounded Contiguous Leaves (Cosine Dot-Product Only)"]
-    L --> OUT["Top-K Ranked Documents"]
-    C --> OUT
-    S --> OUT
+    Q["Raw Query Text"] --> ENC["Top-K LoRA Query Encoder (bge-small 33M or EmbeddingGemma-2 Text-Only 271M)"]
+    Q --> SP["Frozen KURE-Sparse-nano SPLADE Encoder"]
+    ENC --> TOK["Unit-Normalized Query Tokens H + Anchored Dense q0"]
+    TOK --> CA["Shared O(1) Prototype-Token Cross-Attention (Zero Cluster-ID Params)"]
+    SP --> GATE["Confidence-Aware O(1) Modality Gate alpha(q) (Uses Live Branch Margins)"]
+    CA --> ROUTE["Balanced Dense Tree Routing (L=32, 95-99% Fill, 0-RAM Free-Slot Boundary Fill)"]
+    SP --> BRRES["Optional Content-Addressed Branch Sparse Prototype Rescue (0% Forgetting)"]
+    BRRES --> ROUTE
+    GATE --> ROUTE
+    ROUTE --> LEAF["Single-Tree Bounded Leaves: Frozen Dense Keys + KURE SPLADE Leaf-Local Scalpel"]
+    GATE --> LEAF
+    LEAF --> OUT["Top-K Ranked Documents (2-30% Active, 0s Doc Re-Indexing)"]
 ```
 
-### Core Components
-1. **Packed-`bmm` Recursive $L$-Depth Sparse Tree (`src/ht_mem/packed_index.py`)**: Contiguous leaf tensors (`leaf_keys`, `leaf_doc_ids`, `leaf_slot_mask`) with zero Python loops during cold traversal (`0.35ms` CPU 1q at 57.6k docs, `1.21ms` at 1M docs [$6.1\times$ faster than Exact Full-Scan] reading only `0.17%` of memory), plus 1-pass online `add_document` with local leaf splits.
-2. **Content-Addressed $O(1)$ Text-to-Tree (`TextE2E-O1`, `src/ht_mem/engine.py`, `neural_modules.py`, `lora_encoder.py`)**: Couples Top-3 LoRA on the query encoder (anchored to the frozen document embedding space via cosine anchor loss) with ONE shared **Prototype-Token Cross-Attention** operator (`388.7K` constant parameters, independent of corpus size $N$ and tree size). Because zero parameters are tied to cluster IDs, adapting to a user's corpus yields **0% catastrophic forgetting** and generalizes cleanly to unseen domains (`HERB 3A 0%-overlap products`).
-3. **Sparse-Native SPLADE HT-MEM (`src/ht_mem/sparse_ht_mem.py`) & Hybrid Fusion (`src/ht_mem/hybrid.py`)**: Operates directly on `KURE-Sparse-nano` shifted-SPLADE lexical-semantic sparse vectors for high-precision enterprise artifact retrieval (`HERB 38.5k: 0.4542` standalone, `0.4855` / `6.5× R@20` hybrid).
-
-### What We Tested & Explicitly Removed
-`VectorE2E` (cluster-ID branch MLPs, Soft-Tree, 2-Hop bridge, BM25), Inverse Delta Memory (`leaf_exact_m`), Hopfield Relax (`leaf_relax`), Flat Fast-Weight Memory, Global ZCA Whitening, and `SD-v1` hard-negative zero-label InfoNCE were empirically evaluated and **explicitly removed from the core engine**. Full evidence and reasoning are recorded in:
-- **[docs/DESIGN_DECISIONS_AND_ABANDONED.md](docs/DESIGN_DECISIONS_AND_ABANDONED.md)** (Experimental Decision Log)
-- **[docs/ICML_NOVELTY_SURVEY_192_PAPERS.md](docs/ICML_NOVELTY_SURVEY_192_PAPERS.md)** (192-Paper Literature & Novelty Audit)
+### Core `v4.1` Capabilities
+1. **Margin-Adaptive Capacity-Balanced Tree + Online New-Branch Creation (`src/ht_mem/packed_index.py`)**:
+   - Auto-calibrated spherical k-means (`max_bias = clip(0.45 * median(margin), 0.004, 0.06)`, `max_leaf_docs=32`) + quantile cosine-margin root overlap (`1.20×`) + **0-RAM Free-Slot Leaf Boundary Fill** (`93–99%` fill, **`-39% to -66%` Dense RAM**, so adding full `KURE-Sparse-nano` keys still uses **less total RAM** than `v4.0` Dense-only!).
+   - Doubling-buffer preallocation + **Coherence-Gated Dynamic New-Branch Creation** in `add_document` (cuts unseen-product drift Branch Miss **`14.8×`** with `0%` forgetting).
+2. **`EmbeddingGemma-2` Text-Only (`271M`, `0.505 GB bf16`) & BERT/BGE `TextE2E-O1` (`src/ht_mem/lora_encoder.py`, `neural_modules.py`, `engine.py`)**:
+   - Auto-loads text-only `google/embeddinggemma-2` (`63.6%` smaller than `744M` multimodal, `0.00e+00` bit-exact), bit-exact sliced-`PLE` prefix caching, safe dtype guard (`bf16` on MPS/Ampere+, `fp32` on CPU/Turing, never `fp16`), and automatic **Frozen Saturation Gate** (`val > 0.95`).
+   - Runs full Index + LoRA Train (`1.5 min` on 16GB Apple Silicon / RTX 4060 8GB; `2.5 min` on CPU-only `fp32`) + Serving (`24.8 ms/q` Hybrid MPS encoder + CPU tree) with **`1.2–2.5 MB`** per-corpus $O(1)$ checkpoints.
+3. **Decoupled-Geometry Single-Tree Dual-Modal `TextE2E-O1` + SPLADE Leaf Scalpel (`src/ht_mem/packed_index.py`, `neural_modules.py`, `engine.py`)**:
+   - *"Cluster folders by Dense semantics (`β=0.0`), pinpoint entities/IDs inside leaves with SPLADE!"*
+   - Pre-sliced per-leaf C++ SciPy CSR (`6×` faster), **Zero-Param Intra-Leaf Residual / Local-IDF Scalpel** (`6/6` win over raw SPLADE), zero-ID-param Branch Sparse Rescue, and `~10K–19K`-param Confidence-Aware $O(1)$ Modality Gate trained jointly under one unified loss.
 
 ---
 
-## Verified Benchmarks (`LEAKAGE=0`)
+## Verified Benchmarks (`LEAKAGE=0`, `seed=42`)
 
-### 1. Core `TextE2E-O1` (`bge-small 33M`, `388.7K` constant $O(1)$ params, 0% forgetting)
-| Benchmark (`bge-small 33M`) | Frozen Full-Scan (100%) | Matched LoRA Full-Scan (100%) | **HT-MEM `TextE2E-O1` (Track 2 / Unified)** | Gain vs. 100% LoRA Full | Active % | Latency |
-|---|---:|---:|---:|---:|---:|---:|
-| **MultiHop-RAG** (`609d`) | 0.6292 | 0.8046 | **0.8565** *(AllG `80.0%`)* | **+5.19%p** | 25.0% | **3.40ms** |
-| **HippoCamp** (`1,532d`) | 0.5598 | 0.6152 | **0.6240** *(Unified: `0.5986`)* | **+0.88%p** | 15.8% | **4.58ms** |
-| **HERB 3A CrossProd (0% ov)** | 0.1314 | 0.1572 | **0.2500** *(Unified `L=48`: `0.2063`)* | **+9.28%p** | **3.1%** | **3.40ms** |
-| **HERB 3B IntraCorp (30p)** | 0.1477 | 0.2676 | **0.3825** *(Unified `L=48`: `0.2635`)* | **+11.49%p** | **3.2%** | **4.03ms** |
-| **4-Suite Macro Mean** | 0.3686 | 0.4611 | **0.5229** | **+6.18%p** | — | — |
+### 1. `v4.1` Unified Single-Tree `TextE2E-O1` + SPLADE Scalpel (100% $O(1)$ Params, `0` Cluster-ID Params)
+| Benchmark | Frozen Dense 100% | Frozen Hybrid 100% | Matched LoRA 100% | `v4.1` Dense `TextE2E-O1` | **`v4.1` Dual Single-Tree + Scalpel** | Active % | $O(1)$ Params |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **MultiHop-RAG (`EG2`+KURE)** | 0.6994 | 0.7209 | 0.8373 | 0.8569 | **`0.8806`** *(AllG `0.8604`, `2.84ms`)* | 31.0% | `722.3K` |
+| **MultiHop-RAG (`bge`+KURE)** | 0.6292 | 0.6846 | 0.8052 | 0.8614 | **`0.8736`** *(MRR `0.9507`, `1.50ms`)* | 30.5% | `398.2K` |
+| **HippoCamp (`EG2`+KURE)** | 0.7007 | 0.7215 | 0.7179 | 0.7217 | **`0.7314`** *(MRR `0.7627`)* | 19.7% | `722.3K` |
+| **HippoCamp (`bge`+KURE)** | 0.5598 | 0.6374 | 0.6185 | 0.6059 | **`0.6783`** *(`1.68ms`)* | 20.0% | `398.2K` |
+| **HERB 3A (0%-Overlap Unseen!)** | 0.1314 | 0.1472 | 0.1635 | 0.1882 | **`0.2565`** *(+9.30%p > LoRA, `Residual025`)* | **2.30%** | `398.2K` |
+| **HERB 3B (30 Products)** | 0.1541 | 0.1761 | 0.2606 | 0.2918 | **`0.3377`** *(+7.71%p > LoRA, `3.70ms`)* | **2.31%** | `398.2K` |
 
-### 2. Sparse-Native SPLADE (`KURE-Sparse-nano`) & Hybrid (`Dense + SPLADE`)
-| Benchmark | `KURE-Sparse-nano` Full-Scan | **`SparseHTMem` (`KURE`)** | Hybrid `HT-MEM` (`Dense + KURE`) |
-|---|---:|---:|---:|
-| **HERB 38.5k** (`seed=42`) | 0.1784 | **0.4542** *(1H `0.4407` [2.1% act, `4.55ms`])* | **0.4855** *(MRR `0.7108`, R@20 `0.2059` [6.5×])* |
-| **HERB 38.5k** (`seed=77`) | 0.1905 | **0.4572** | **0.4815** *(R@20 `0.1981`)* |
-| **MultiHop-RAG** (`609d`) | 0.6577 | **0.8786** *(AllG `86.4%`)* | **0.9204** |
-| **BEIR SciFact** (`5,183d`) | 0.6959 | **0.7985** *(1H)* | **0.8483** *(MRR `0.8340`)* |
-| **HippoCamp** (`1,532d`) | 0.5962 | **0.6322** *(splade-v3: `0.6635`)* | **0.7606** *(splade-v3: `0.7707`)* |
+### 2. Widely-Used Specialist Domain Benchmarks (`EG2 271M` + `KURE`, Unsaturated `val <= 0.435`)
+| Specialist Domain (`Docs`, Act%) | Frozen Dense | Frozen Hybrid 100% (CPU) | Matched LoRA 100% | `v4.1` Dual Cold (`0q`) | **`v4.1` Single-Tree Dual `TextE2E-O1` (CPU)** | Few-Shot (`50 / 200q` vs LoRA) |
+|---|---:|---:|---:|---:|---:|---|
+| **Legal (`LegalBench-RAG`, `18.3k`, `4.6%`)** | 0.4328 | 0.4364 (`22.1ms`) | 0.6162 | **0.4439** | **`0.6375`** (`4.28ms` = **5.2× faster**, +2.13%p > LoRA) | `+2.77%p / +4.42%p` > LoRA |
+| **Finance (`BeIR/fiqa`, `57.6k`, `2.2%`)** | 0.3131 | 0.3886 (`113.7ms`) | 0.3519 | 0.3603 | **`0.4014`** (`6.60ms` = **17.2× faster**, +4.95%p > LoRA) | `+2.61%p / +2.95%p` > LoRA |
+| **Code (`CoIR/cosqa`, `20.6k`, `4.2%`)** | 0.4330 | 0.4442 (`30.7ms`) | **0.4607** | 0.4391 | **`0.4556`** (`4.30ms` = **7.1× faster**, `98.9%` of LoRA) | `0.4476` / `+0.85%p` > LoRA |
+| **Biomedical (`BeIR/nfcorpus`, `3.6k`, `18.8%`)** | 0.3688 | **0.3790** (`5.07ms`) | **0.3790** | 0.3538 | `0.3471` *(boundary: tiny 3.6k corpus, 38.2 scattered golds/q)* | — |
 
-### 3. Cold Packed $L$-Depth Scaling & Zero-Label (`0` Queries)
-| Corpus | Load $N/d$ | Build Time | Active % | CPU 1q Latency | Zero-Label Focal-Span Ratio vs. Full-Scan |
-|---|---:|---:|---:|---:|---:|
-| **FiQA 57,638** (`bge-small`, `L=3`) | 150.1× | 6.6s | 2.2% | **0.35ms** | — |
-| **1,000,000 Manifold** (`L=3`, Track 1) | 2,604.2× | 61.8s | **0.17%** | **1.21ms** *(Full: 7.41ms)* | — |
-| **HERB 38.5k / MultiHop / HippoCamp / SciFact** | — | — | 2–25% | 0.35–1.5ms | **105.3–106.8% / 101.1% / 100.1% / 99.1%** |
+### 3. Head-to-Head vs. Symmetric Full-Reindex LoRA (Query + Document LoRA + 100% Re-Embedding)
+| Suite (`bge-small 33M` / `EG2 271M`) | Query-Only LoRA 100% | Sym-LoRA Matched Depth (Re-Emb) | Sym-LoRA Full Ceiling (`All12` / `L4`, Re-Emb) | **`HT-MEM TextE2E-O1` (`0.0s` Re-Emb!)** |
+|---|---:|---:|---:|---:|
+| **MultiHop-RAG (`bge` / `EG2`)** | `0.8046 / 0.8279` | `0.8395 / 0.8554` | `0.8436 / 0.8602` | **`0.8450 / 0.8689`** *(28–29% act)* |
+| **HippoCamp (`bge` / `EG2`)** | `0.6152 / 0.7167` | `0.6321 / 0.7206` | **`0.6584 / 0.7308`** *(v4.1 Dual: `0.6783 / 0.7314`!)* | `0.6084 / 0.7128` *(17–21% act)* |
+| **HERB 3A Unseen (`bge`, 38.5k)** | `0.1572` | `0.2298` (`131.9s`) | `0.2537` (`248.9s`) | **`0.2579`** *(3.3% act, `72.8s`)* |
+| **HERB 3B 30-Prod (`bge`, 38.5k)** | `0.2676` | `0.2658` (`133.2s`) | `0.3032` (`218.1s`) | **`0.3710`** *(+6.78%p, `50.1s`)* |
+| **Orthogonal Synergy (`MultiHop bge`)** | — | — | `Sym-Top3 Full-Scan: 0.8395` | **`Sym-Top3 Docs + HierTokTree: 0.8784` (`AllG 87.55%`!)** |
 
-Full historical benchmark report & raw JSON logs: [docs/HT_MEM_BENCHMARK_REPORT.md](docs/HT_MEM_BENCHMARK_REPORT.md) and [docs/results/](docs/results/).
+### 4. Zero-Query (`0` Real Queries) & Few-Shot Warm-Start (`Track 10`)
+- **0.0s Zero-Training**: `Cold Dense Tree + SPLADE Leaf Scalpel` beats 100% Frozen Dense Full-Scan on 4/6 suites (`MultiHop EG2 103.1%`, `MultiHop bge 108.2%`, `HERB 3A 102.8%`, `HERB 3B 114.4%`).
+- **Zero-Query Synthetic Self-Training (`Qwen2.5-1.5B` Single+NeighborPair)**: `MultiHop EG2` hits **`0.7207`** (`103.0%`, beating 100% Hybrid & 100% Zero-Query Full-Scan LoRA).
+- **Synthetic Pretrain + `10–25` Real Queries Warm-Start (`2–7s` fine-tune)**: Eliminates few-shot collapse (`+6.0%p to +13.5%p` at `10` queries) and delivers a **`2×` real-label multiplier** (`MultiHop EG2 Synth+25 Real = 0.7527 > Cold 50 Real 0.7319`).
+
+---
+
+## Documentation & Research Archive
+- [docs/DESIGN_DECISIONS_AND_ABANDONED.md](docs/DESIGN_DECISIONS_AND_ABANDONED.md) — Approaches tested & explicitly removed from core (`VectorE2E`, Inverse Delta Memory, Hopfield Relax, etc.)
+- [docs/ICML_NOVELTY_SURVEY_192_PAPERS.md](docs/ICML_NOVELTY_SURVEY_192_PAPERS.md) — 192-paper web-verified literature survey & ICML novelty audit
+- [docs/TRACK5_TREE_GEOMETRY_AND_KMEANS.md](docs/TRACK5_TREE_GEOMETRY_AND_KMEANS.md) — Balanced K-Means (`L=32`), Free-Slot Leaf Fill, Coherence-Gated Dynamic Branch Creation
+- [docs/TRACK6_EMBEDDINGGEMMA2_AND_HARDWARE.md](docs/TRACK6_EMBEDDINGGEMMA2_AND_HARDWARE.md) — `EmbeddingGemma-2` Text-Only `271M` & real hardware/RAM/CPU/GPU sizing profile
+- [docs/TRACK7_JOINT_SINGLE_TREE_HYBRID.md](docs/TRACK7_JOINT_SINGLE_TREE_HYBRID.md) — Decoupled-Geometry Single-Tree Dense+SPLADE discovery
+- [docs/TRACK9_V41_DUAL_MODAL_O1.md](docs/TRACK9_V41_DUAL_MODAL_O1.md) — `v4.1` Core Integration & Dual-Modal $O(1)$ Ablations
+- [docs/TRACK10_ZERO_QUERY_SELF_TRAINING.md](docs/TRACK10_ZERO_QUERY_SELF_TRAINING.md) — Zero-Query Synthetic Self-Training & Few-Shot Bridge Curves
+- [docs/TRACK11_DOMAIN_BENCHMARKS.md](docs/TRACK11_DOMAIN_BENCHMARKS.md) — Specialist Domain Suite (`LegalBench-RAG`, `FiQA`, `CoSQA`, `NFCorpus`)
+- [docs/TRACK12_SYMMETRIC_LORA_SHOWDOWN.md](docs/TRACK12_SYMMETRIC_LORA_SHOWDOWN.md) — Symmetric Full-Reindex LoRA vs. Query-Only LoRA vs. `TextE2E-O1` & Synergy Proof
 
 ---
 
@@ -75,37 +96,46 @@ python -m unittest discover -s tests -v
 ```python
 from ht_mem import HTMemConfig, HTMemEngine
 
-cfg = HTMemConfig(depth=2, n_branches=24, max_leaf_docs=96)
+cfg = HTMemConfig(
+    depth=2,
+    n_branches=0,
+    max_leaf_docs=32,
+    balanced=True,
+    target_root_overlap=1.20,
+    free_slot_leaf_fill=True,
+    enable_dynamic_branches=True,
+    backbone_name="google/embeddinggemma-2",
+    sparse_scalpel_mode="residual",
+    sparse_scalpel_gamma=0.25,
+    use_branch_sparse_rescue=True,
+    use_adaptive_modality_gate=True,
+)
 engine = HTMemEngine(cfg).fit_index(doc_embs)
+engine.attach_sparse_keys(doc_sparse_csr)
 
 ids, scores, active_pct = engine.search(query_emb, top_k=10)
-
-new_id = engine.add_document(new_doc_emb)
-
-engine.fit_zero_label(span_mean_embs, focal_beta=0.25)
+new_id = engine.add_document(new_doc_emb, doc_sparse=new_doc_sparse_csr)
 
 engine.fit_text_e2e(
     train_q_texts,
     train_pos_lists,
+    train_q_sparse=train_q_sparse_csr,
     val_q_texts=val_q_texts,
     val_pos_lists=val_pos_lists,
+    val_q_sparse=val_q_sparse_csr,
     val_qids=val_qids,
     doc_ids=doc_ids,
     val_qrels=val_qrels,
 )
-ids, scores, active_pct = engine.search("Which report compares Q3 margins?", top_k=10)
+ids, scores, active_pct = engine.search(
+    "Which clause governs indemnification caps?",
+    query_sparse=query_sparse_csr,
+    top_k=10,
+)
 
-engine.save("htmem_checkpoint.pt")
-restored = HTMemEngine.load("htmem_checkpoint.pt")
+engine.save("htmem_v41.pt")
+restored = HTMemEngine.load("htmem_v41.pt")
 ```
-
----
-
-## Honest Limitations & Active Research
-1. **Zero-Query Accuracy Ceiling**: On frozen single vectors with 0 queries, Zero-Label Focal-Span achieves `~99–107%` of Exact Full-Scan (fast sparse retrieval without accuracy loss), not a `+15%p` leap. Breaking past the generalized-embedding ceiling with 0 user queries requires self-generated synthetic corpus queries feeding into `TextE2E-O1`.
-2. **Tree Geometry & K-Means Imbalance**: Unbalanced recursive K-Means creates size skew, boundary splits, and static branch counts. Capacity-balanced partitioning, margin overlap, and dynamic new-branch creation are under active empirical evaluation (Track 5).
-3. **Stronger Backbones & Hardware Sizing**: Evaluating `google/embeddinggemma-2` (300M) `TextE2E-O1` accuracy and local LoRA memory/speed footprints across consumer Macs, GPUs, and CPUs (Track 6).
-4. **Joint Single-Tree Dense + SPLADE**: Investigating whether a unified hybrid tree matches dual-tree late fusion at half the active set and latency (Track 7).
 
 ## License
 MIT
