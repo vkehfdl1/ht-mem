@@ -132,6 +132,20 @@ class TestHTMemEngine(unittest.TestCase):
             self.assertTrue(np.array_equal(ids_before, ids_after))
             self.assertTrue(np.allclose(sc_before, sc_after, atol=1e-4))
 
+    def test_default_lightweight_production_mode(self):
+        embs, _, texts = _make_clustered_corpus(n_docs=180, dim=64, n_clusters=6, seed=55)
+        eng = HTMemEngine(HTMemConfig(depth=2, n_branches=6, max_leaf_docs=24, device="cpu")).fit_index(
+            embs, doc_texts=texts
+        )
+        self.assertIsNone(eng.index.leaf_exact_m_np)
+        self.assertIsNone(eng.index.leaf_relax_np)
+        ids, scores, _ = eng.search(embs[12], top_k=5)
+        self.assertEqual(int(ids[0]), 12)
+        new_id = eng.add_document(embs[12], doc_text="topic_0 fresh_lightweight")
+        self.assertEqual(new_id, 180)
+        self.assertIsNone(eng.index.leaf_exact_m_np)
+        self.assertIsNone(eng.index.leaf_relax_np)
+
     def test_zero_leakage_guard(self):
         assert_zero_leakage(["q1", "q2"], ["Hello World", "Second Query"], ["q3"], ["Third Query"])
         with self.assertRaises(AssertionError):

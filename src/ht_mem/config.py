@@ -8,6 +8,8 @@ class HTMemConfig:
     max_leaf_docs: int = 48
     root_overlap_ratio: float = 0.93
     n_prototypes: int = 6
+    compute_exact: bool = False
+    use_hopfield_relax: bool = False
     exact_reg: float = 1e-3
     use_lexical: bool = True
     seed: int = 42

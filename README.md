@@ -73,11 +73,14 @@ import numpy as np
 from ht_mem import HTMemConfig, HTMemEngine
 
 cfg = HTMemConfig(depth=2, n_branches=24, max_leaf_docs=48)
-engine = HTMemEngine(cfg).fit_index(doc_embs, doc_texts=doc_texts, compute_exact=True)
+engine = HTMemEngine(cfg).fit_index(doc_embs, doc_texts=doc_texts)
 
-# 1) Cold / Packed sub-millisecond search & exact pointing check
+# 1) Cold / Packed sub-millisecond search (lightweight default: exact delta & relax OFF)
 ids, scores, active_pct = engine.search(query_emb, top_k=10)
-id_r1, vec_r1 = engine.exact_pointing_r1(np.arange(min(200, len(doc_embs))))
+
+# Optional: opt into exact delta pointing (compute_exact=True) or leaf smoothing (use_hopfield_relax=True)
+# engine = HTMemEngine(HTMemConfig(compute_exact=True, use_hopfield_relax=True)).fit_index(doc_embs)
+# id_r1, vec_r1 = engine.exact_pointing_r1(np.arange(min(200, len(doc_embs))))
 
 # 2) Online 1-pass dynamic document write (zero forgetting, local leaf split)
 new_id = engine.add_document(new_doc_emb, doc_text="New enterprise artifact")

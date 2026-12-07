@@ -81,9 +81,12 @@ class HTMemEngine:
         self,
         doc_embs: np.ndarray,
         doc_texts: list[str] | None = None,
-        compute_exact: bool = True,
+        compute_exact: bool | None = None,
+        compute_relax: bool | None = None,
     ) -> "HTMemEngine":
-        self.index.build(doc_embs, doc_texts=doc_texts, compute_exact=compute_exact)
+        use_ex = self.cfg.compute_exact if compute_exact is None else compute_exact
+        use_rel = self.cfg.use_hopfield_relax if compute_relax is None else compute_relax
+        self.index.build(doc_embs, doc_texts=doc_texts, compute_exact=use_ex, compute_relax=use_rel)
         self.mode = "cold"
         self._vec_cpu_ready = False
         return self
@@ -134,7 +137,9 @@ class HTMemEngine:
         if self.index.doc_keys_np is None or self.index.depth != 2:
             raise RuntimeError("fit_zero_label requires a built depth=2 index")
         if span_mean_embs is not None and focal_beta > 0.0:
-            self.index.apply_focal_span_keys(span_mean_embs, beta=focal_beta, compute_exact=True)
+            self.index.apply_focal_span_keys(
+                span_mean_embs, beta=focal_beta, compute_exact=(self.index.leaf_exact_m_np is not None)
+            )
 
         q_arr = l2_normalize_np(pseudo_q_embs)
         k_np = self.index.doc_keys_np
@@ -589,7 +594,7 @@ class HTMemEngine:
                     sc = ((mx[:, 0] + np.log(np.exp(mat - mx).sum(axis=1) + 1e-12)) / 12.0).astype(np.float32)
                 else:
                     sc = sims[:, 0].astype(np.float32)
-                if relax_a > 1e-4 and cnt > 1:
+                if self.cfg.use_hopfield_relax and self.index.leaf_relax_np is not None and relax_a > 1e-4 and cnt > 1:
                     sc = (1.0 - relax_a) * sc + relax_a * (self.index.leaf_relax_np[g_id, :cnt, :cnt] @ sc)
                 pb = path_w * lp_tot
                 for di, v in zip(d_ids, sc):
@@ -865,7 +870,7 @@ class HTMemEngine:
                 sc = ((m_s[:, 0] + np.log(np.exp(mat - m_s).sum(axis=1) + 1e-12)) / 12.0).astype(np.float32)
             else:
                 sc = sims[:, 0].astype(np.float32)
-            if relax_a > 1e-4 and cnt > 1:
+            if self.cfg.use_hopfield_relax and self.index.leaf_relax_np is not None and relax_a > 1e-4 and cnt > 1:
                 sc = (1.0 - relax_a) * sc + relax_a * (self.index.leaf_relax_np[g_id, :cnt, :cnt] @ sc)
             sc = sc + pw * lp_tot
             for di, val in zip(d_ids, sc):
@@ -1315,7 +1320,7 @@ class HTMemEngine:
             lm = t_idx["leaf_slot_mask"].index_select(0, sel_g_ids)
 
             sc = torch.bmm(lk, q_leaf.unsqueeze(-1)).squeeze(-1)
-            if relax_a > 1e-4:
+            if self.cfg.use_hopfield_relax and "leaf_relax" in t_idx and relax_a > 1e-4:
                 lr = t_idx["leaf_relax"].index_select(0, sel_g_ids)
                 sc = (1.0 - relax_a) * sc + relax_a * torch.bmm(lr, sc.masked_fill(~lm, 0.0).unsqueeze(-1)).squeeze(-1)
             sc = (sc + pw * sel_lp.unsqueeze(1)).masked_fill(~lm, -1e9)
