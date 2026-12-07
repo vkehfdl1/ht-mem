@@ -1,0 +1,245 @@
+{
+  "model_info": {
+    "embeddinggemma_2": {
+      "full_class": "EmbeddingGemma2Model",
+      "text_class": "EmbeddingGemma2TextModel",
+      "total_params": 744371488,
+      "text_only_params": 271002624,
+      "submodules": {
+        "vision_tower": 167364608,
+        "language_model": 271002624,
+        "audio_tower": 304824608,
+        "embed_vision": 393216,
+        "embed_audio": 786432
+      },
+      "text_submodules": {
+        "embed_tokens": 134217728,
+        "layers": 130099200,
+        "norm": 512,
+        "rotary_emb": 0,
+        "ple": 6291968,
+        "embedding_projection": 393216
+      },
+      "num_hidden_layers": 24,
+      "hidden_size": 512,
+      "intermediate_size": 2048,
+      "output_dim": 768,
+      "vocab_size": 262144,
+      "sliding_window": 512,
+      "max_position_embeddings": 262144,
+      "native_dtype": "torch.bfloat16",
+      "layer_types_summary": {
+        "sliding_attention": 20,
+        "full_attention": 4,
+        "full_attention_indices": [
+          5,
+          11,
+          17,
+          23
+        ]
+      },
+      "pooling": "mean (include_prompt=True) + internal 512->768 linear projection + L2 normalize"
+    },
+    "embeddinggemma_300m": {
+      "class": "Gemma3TextModel",
+      "backbone_params": 302863104,
+      "dense_projection_params": 4718592,
+      "total_st_params": 307581696,
+      "submodules": {
+        "embed_tokens": 201326592,
+        "layers": 101535744,
+        "norm": 768,
+        "rotary_emb": 0
+      },
+      "num_hidden_layers": 24,
+      "hidden_size": 768,
+      "intermediate_size": 1152,
+      "output_dim": 768,
+      "vocab_size": 262144,
+      "sliding_window": 257,
+      "max_position_embeddings": 2048,
+      "native_dtype": "torch.float32",
+      "pooling": "mean (include_prompt=True) + 2_Dense (768->3072) + 3_Dense (3072->768) + L2 normalize"
+    },
+    "lora_param_table": {
+      "L1_r8": 57344,
+      "L1_r12": 86016,
+      "L2_r8": 98304,
+      "L2_r12": 147456,
+      "L3_r8": 139264,
+      "L3_r12": 208896
+    }
+  },
+  "suites": {
+    "multihop_rag": {
+      "n_docs": 609,
+      "n_fit": 750,
+      "n_val": 132,
+      "n_test": 265,
+      "removed_dups": 0,
+      "doc_tokens": {
+        "count": 609,
+        "mean": 600.1822660098522,
+        "p50": 595.0,
+        "p95": 685.0,
+        "max": 825
+      },
+      "query_tokens": {
+        "count": 1147,
+        "mean": 68.6259808195292,
+        "p50": 66.0,
+        "p95": 96.0,
+        "max": 159
+      },
+      "encode_meta_bf16": {
+        "cached": 0.0,
+        "doc_s": 33.71721400000388,
+        "docs_per_s": 18.061990531006803
+      },
+      "gemma2_bf16_fullscan": {
+        "MRR@10": 0.7732764300688829,
+        "nDCG@5": 0.6332026927153529,
+        "Recall@5": 0.6726415094339623,
+        "nDCG@10": 0.6993918607053828,
+        "Recall@10": 0.8207547169811321,
+        "nDCG@20": 0.7362980811950446,
+        "Recall@20": 0.9257861635220125,
+        "nDCG@100": 0.7541249902196536,
+        "Recall@100": 0.9921383647798743,
+        "AllGold@10": 0.5660377358490566
+      },
+      "gemma300m_fullscan": {
+        "MRR@10": 0.7758625336927224,
+        "nDCG@5": 0.6338852246979423,
+        "Recall@5": 0.6729559748427673,
+        "nDCG@10": 0.6995090499886548,
+        "Recall@10": 0.8176100628930818,
+        "nDCG@20": 0.7429066178477454,
+        "Recall@20": 0.9418238993710691,
+        "nDCG@100": 0.7585755209705971,
+        "Recall@100": 1.0,
+        "AllGold@10": 0.5735849056603773
+      }
+    },
+    "hippocamp": {
+      "n_docs": 1532,
+      "n_fit": 346,
+      "n_val": 60,
+      "n_test": 174,
+      "removed_dups": 0,
+      "doc_tokens": {
+        "count": 1532,
+        "mean": 554.4575718015666,
+        "p50": 584.0,
+        "p95": 926.45,
+        "max": 1648
+      },
+      "query_tokens": {
+        "count": 580,
+        "mean": 35.713793103448275,
+        "p50": 33.0,
+        "p95": 61.0,
+        "max": 90
+      },
+      "encode_meta_bf16": {
+        "cached": 0.0,
+        "doc_s": 71.60619087499799,
+        "docs_per_s": 21.394798149148762
+      },
+      "gemma2_bf16_fullscan": {
+        "MRR@10": 0.7190909505564678,
+        "nDCG@5": 0.6815444773008933,
+        "Recall@5": 0.6840146731357376,
+        "nDCG@10": 0.7006903728430419,
+        "Recall@10": 0.7624592948974507,
+        "nDCG@20": 0.7099128698218841,
+        "Recall@20": 0.8055653883477472,
+        "nDCG@100": 0.7368146012316763,
+        "Recall@100": 0.8881397472814265,
+        "AllGold@10": 0.6839080459770115
+      },
+      "gemma300m_fullscan": {
+        "MRR@10": 0.7209040321109287,
+        "nDCG@5": 0.674467481886253,
+        "Recall@5": 0.6751431343935093,
+        "nDCG@10": 0.6908415626768565,
+        "Recall@10": 0.7514257268080357,
+        "nDCG@20": 0.704927683074619,
+        "Recall@20": 0.810310561178877,
+        "nDCG@100": 0.7351078589858931,
+        "Recall@100": 0.9066917431597591,
+        "AllGold@10": 0.6666666666666666
+      }
+    },
+    "scifact": {
+      "n_docs": 5183,
+      "n_fit": 686,
+      "n_val": 121,
+      "n_test": 300,
+      "removed_dups": 2,
+      "doc_tokens": {
+        "count": 5183,
+        "mean": 315.00655990738954,
+        "p50": 288.0,
+        "p95": 555.8999999999996,
+        "max": 1901
+      },
+      "query_tokens": {
+        "count": 1107,
+        "mean": 26.729900632339657,
+        "p50": 25.0,
+        "p95": 40.0,
+        "max": 71
+      },
+      "encode_meta_bf16": {
+        "cached": 0.0,
+        "doc_s": 136.6161202499934,
+        "docs_per_s": 37.93842183862084
+      },
+      "gemma2_bf16_fullscan": {
+        "MRR@10": 0.8292208994708994,
+        "nDCG@5": 0.835787254664769,
+        "Recall@5": 0.895,
+        "nDCG@10": 0.8526790403704019,
+        "Recall@10": 0.9436666666666668,
+        "nDCG@20": 0.8581077834979135,
+        "Recall@20": 0.9633333333333334,
+        "nDCG@100": 0.8612438176491594,
+        "Recall@100": 0.98,
+        "AllGold@10": 0.94
+      },
+      "gemma300m_fullscan": {
+        "MRR@10": 0.754734126984127,
+        "nDCG@5": 0.7803045963728614,
+        "Recall@5": 0.8877777777777779,
+        "nDCG@10": 0.7920910107797642,
+        "Recall@10": 0.9218888888888889,
+        "nDCG@20": 0.7976835051268206,
+        "Recall@20": 0.9432222222222223,
+        "nDCG@100": 0.8036332570479356,
+        "Recall@100": 0.975,
+        "AllGold@10": 0.9133333333333333
+      },
+      "gemma2_bf16_factchecking_prompt": {
+        "MRR@10": 0.8308267195767197,
+        "nDCG@5": 0.8333727637300054,
+        "Recall@5": 0.8823333333333333,
+        "nDCG@10": 0.8506521985704967,
+        "Recall@10": 0.9321111111111111,
+        "nDCG@20": 0.8582751153919316,
+        "Recall@20": 0.9622222222222223,
+        "nDCG@100": 0.8609423449979048,
+        "Recall@100": 0.9766666666666667,
+        "AllGold@10": 0.9266666666666666
+      }
+    }
+  },
+  "dtype_parity": {
+    "multihop_doc_mean_cos_bf16_vs_fp32": 0.9999340772628784,
+    "multihop_query_mean_cos_bf16_vs_fp32": 0.9999677538871765,
+    "multihop_bf16_ndcg10": 0.6993918607053828,
+    "multihop_fp32_ndcg10": 0.7006456877798687,
+    "multihop_fp32_docs_per_s": 17.468323249321706
+  },
+  "elapsed_s": 321.3372612499952
+}
