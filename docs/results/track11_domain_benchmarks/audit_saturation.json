@@ -1,0 +1,169 @@
+{
+  "nfcorpus": {
+    "dataset": "nfcorpus",
+    "domain": "Biomedical / Medical Nutrition",
+    "n_docs": 3633,
+    "n_fit": 2568,
+    "n_val": 322,
+    "n_test": 323,
+    "avg_pos_test": 38.19,
+    "leakage_audit": {
+      "dropped_te_dup": 0,
+      "dropped_val_overlap": 2,
+      "dropped_fit_overlap": 22,
+      "overlap_after_clean": {
+        "fit_test_id": 0,
+        "val_test_id": 0,
+        "fit_val_id": 0,
+        "fit_test_norm_text": 0,
+        "val_test_norm_text": 0,
+        "fit_val_norm_text": 0
+      }
+    },
+    "backbones": {
+      "eg2": {
+        "frozen_fullscan_ndcg10": {
+          "fit": 0.3355,
+          "val": 0.3575,
+          "test": 0.3689
+        },
+        "saturated_val_gt_092": false
+      },
+      "bge_small": {
+        "frozen_fullscan_ndcg10": {
+          "fit": 0.3168,
+          "val": 0.3261,
+          "test": 0.3452
+        },
+        "saturated_val_gt_092": false
+      }
+    },
+    "kure_sparse_frozen_ndcg10": {
+      "fit": 0.3002,
+      "val": 0.307,
+      "test": 0.3182
+    }
+  },
+  "cosqa": {
+    "dataset": "cosqa",
+    "domain": "Code / Python Software Engineering",
+    "n_docs": 20604,
+    "n_fit": 9020,
+    "n_val": 500,
+    "n_test": 500,
+    "avg_pos_test": 1.0,
+    "leakage_audit": {
+      "dropped_te_dup": 0,
+      "dropped_val_overlap": 0,
+      "dropped_fit_overlap": 0,
+      "overlap_after_clean": {
+        "fit_test_id": 0,
+        "val_test_id": 0,
+        "fit_val_id": 0,
+        "fit_test_norm_text": 0,
+        "val_test_norm_text": 0,
+        "fit_val_norm_text": 0
+      }
+    },
+    "backbones": {
+      "eg2": {
+        "frozen_fullscan_ndcg10": {
+          "fit": 0.4725,
+          "val": 0.4316,
+          "test": 0.4397
+        },
+        "saturated_val_gt_092": false
+      }
+    },
+    "kure_sparse_frozen_ndcg10": {
+      "fit": 0.2561,
+      "val": 0.2602,
+      "test": 0.2469
+    }
+  },
+  "legalbench_rag": {
+    "dataset": "legalbench_rag",
+    "domain": "Legal Contracts / Clause Retrieval (ContractNLI + CUAD + PrivacyQA)",
+    "n_docs": 18278,
+    "n_fit": 3621,
+    "n_val": 517,
+    "n_test": 1034,
+    "avg_pos_test": 1.65,
+    "leakage_audit": {
+      "dropped_te_dup": 0,
+      "dropped_val_overlap": 0,
+      "dropped_fit_overlap": 0,
+      "overlap_after_clean": {
+        "fit_test_id": 0,
+        "val_test_id": 0,
+        "fit_val_id": 0,
+        "fit_test_norm_text": 0,
+        "val_test_norm_text": 0,
+        "fit_val_norm_text": 0
+      },
+      "chunk_chars": 1500,
+      "n_contracts": 564,
+      "te_unseen_gold_chunk_frac": 0.4033
+    },
+    "backbones": {
+      "eg2": {
+        "frozen_fullscan_ndcg10": {
+          "fit": 0.4224,
+          "val": 0.435,
+          "test": 0.4328
+        },
+        "saturated_val_gt_092": false
+      }
+    },
+    "kure_sparse_frozen_ndcg10": {
+      "fit": 0.3235,
+      "val": 0.3363,
+      "test": 0.3244
+    }
+  },
+  "fiqa": {
+    "dataset": "fiqa",
+    "domain": "Finance / Personal Finance Q&A",
+    "n_docs": 57638,
+    "n_fit": 5500,
+    "n_val": 500,
+    "n_test": 648,
+    "avg_pos_test": 2.63,
+    "leakage_audit": {
+      "dropped_te_dup": 0,
+      "dropped_val_overlap": 0,
+      "dropped_fit_overlap": 0,
+      "overlap_after_clean": {
+        "fit_test_id": 0,
+        "val_test_id": 0,
+        "fit_val_id": 0,
+        "fit_test_norm_text": 0,
+        "val_test_norm_text": 0,
+        "fit_val_norm_text": 0
+      }
+    },
+    "backbones": {
+      "eg2": {
+        "frozen_fullscan_ndcg10": {
+          "fit": 0.3307,
+          "val": 0.3439,
+          "test": 0.3131
+        },
+        "saturated_val_gt_092": false
+      },
+      "bge_small": {
+        "frozen_fullscan_ndcg10": {
+          "fit": 0.4036,
+          "val": 0.4094,
+          "test": 0.4035
+        },
+        "saturated_val_gt_092": false
+      }
+    },
+    "kure_sparse_frozen_ndcg10": {
+      "fit": 0.3701,
+      "val": 0.3637,
+      "test": 0.3678
+    }
+  }
+}
