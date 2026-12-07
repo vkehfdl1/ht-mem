@@ -67,9 +67,8 @@ class HybridHTMemEngine:
 
     def calibrate_on_val(
         self,
-        val_dense_embs: np.ndarray,
+        val_dense_queries: np.ndarray | list[str],
         val_sparse_q: sparse.csr_matrix,
-        val_q_texts: list[str] | None,
         val_qids: list[str],
         doc_ids: list[str],
         val_qrels: dict[str, dict[str, int]],
@@ -81,8 +80,7 @@ class HybridHTMemEngine:
         s_maps = []
         for qi in range(len(val_qids)):
             d_ids, d_sc, _ = self.dense_engine.search(
-                val_dense_embs[qi],
-                q_text=val_q_texts[qi] if val_q_texts else None,
+                val_dense_queries[qi],
                 beam_branches=beam_branches,
                 beam_leaves=beam_leaves,
                 top_k=100,
@@ -115,16 +113,14 @@ class HybridHTMemEngine:
 
     def search(
         self,
-        dense_query: np.ndarray,
+        dense_query: np.ndarray | str,
         sparse_query: sparse.csr_matrix,
-        q_text: str | None = None,
         beam_branches: int = 8,
         beam_leaves: int = 28,
         top_k: int = 10,
     ) -> tuple[np.ndarray, np.ndarray, float]:
         d_ids, d_sc, d_act = self.dense_engine.search(
             dense_query,
-            q_text=q_text,
             beam_branches=beam_branches,
             beam_leaves=beam_leaves,
             top_k=max(100, top_k),

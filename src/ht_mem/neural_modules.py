@@ -6,180 +6,20 @@ import torch.nn.functional as F
 
 
 class ResidualMLPExpert(nn.Module):
-    def __init__(self, dim: int, hidden: int, max_norm: float = 0.45, init_fc2_std: float = 0.0, dropout: float = 0.0):
+    def __init__(self, dim: int, hidden: int, max_norm: float = 0.50, dropout: float = 0.0):
         super().__init__()
         self.fc1 = nn.Linear(dim, hidden, bias=False)
         self.fc2 = nn.Linear(hidden, dim, bias=False)
         self.drop = nn.Dropout(dropout) if dropout > 0.0 else nn.Identity()
         self.max_norm = max_norm
         nn.init.normal_(self.fc1.weight, std=0.04)
-        if init_fc2_std > 0.0:
-            nn.init.normal_(self.fc2.weight, std=init_fc2_std)
-        else:
-            nn.init.zeros_(self.fc2.weight)
+        nn.init.zeros_(self.fc2.weight)
 
-    def delta(self, q: torch.Tensor) -> torch.Tensor:
+    def forward(self, q: torch.Tensor) -> torch.Tensor:
         raw = self.fc2(self.drop(F.silu(self.fc1(q))))
         norms = raw.norm(dim=-1, keepdim=True).clamp(min=1e-8)
         scale = torch.clamp(self.max_norm / norms, max=1.0)
-        return raw * scale
-
-    def forward(self, q: torch.Tensor) -> torch.Tensor:
-        return F.normalize(q + self.delta(q), p=2, dim=-1)
-
-
-class MultiFacetRootExpert(nn.Module):
-    def __init__(self, dim: int, n_facets: int = 3, primary_hidden: int = 96, aux_hidden: int = 48):
-        super().__init__()
-        self.dim = dim
-        self.n_facets = n_facets
-        heads = [ResidualMLPExpert(dim, primary_hidden, max_norm=0.50, init_fc2_std=0.0)]
-        for _ in range(max(0, n_facets - 1)):
-            heads.append(ResidualMLPExpert(dim, aux_hidden, max_norm=0.55, init_fc2_std=2e-3))
-        self.heads = nn.ModuleList(heads)
-
-    def forward(self, q: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        deltas = [h.delta(q) for h in self.heads]
-        facets = [F.normalize(q + d, p=2, dim=-1) for d in deltas]
-        return torch.stack(facets, dim=1), torch.stack(deltas, dim=1)
-
-
-class PackedBranchExpertBank(nn.Module):
-    def __init__(self, n_branches: int, dim: int, hidden: int, max_norm: float = 0.38):
-        super().__init__()
-        self.n_branches = n_branches
-        self.dim = dim
-        self.hidden = hidden
-        self.max_norm = max_norm
-        self.w1 = nn.Parameter(torch.empty(n_branches, hidden, dim))
-        self.w2 = nn.Parameter(torch.zeros(n_branches, dim, hidden))
-        nn.init.normal_(self.w1, std=0.04)
-
-    def forward_single_branch(self, q: torch.Tensor, branch_id: int) -> torch.Tensor:
-        h = F.silu(F.linear(q, self.w1[branch_id]))
-        delta = F.linear(h, self.w2[branch_id])
-        norms = delta.norm(dim=-1, keepdim=True).clamp(min=1e-8)
-        scale = torch.clamp(self.max_norm / norms, max=1.0)
-        return F.normalize(q + delta * scale, p=2, dim=-1)
-
-    def forward_indexed(self, q: torch.Tensor, branch_ids: torch.Tensor) -> torch.Tensor:
-        bsz, k_b = branch_ids.shape
-        flat_b = branch_ids.reshape(-1)
-        w1_sel = self.w1.index_select(0, flat_b)
-        w2_sel = self.w2.index_select(0, flat_b)
-        q_exp = q.unsqueeze(1).expand(bsz, k_b, self.dim).reshape(bsz * k_b, self.dim, 1)
-        h = F.silu(torch.bmm(w1_sel, q_exp))
-        delta = torch.bmm(w2_sel, h).squeeze(-1).view(bsz, k_b, self.dim)
-        norms = delta.norm(dim=-1, keepdim=True).clamp(min=1e-8)
-        scale = torch.clamp(self.max_norm / norms, max=1.0)
-        return F.normalize(q.unsqueeze(1) + delta * scale, p=2, dim=-1)
-
-
-class Hop2BridgeMLP(nn.Module):
-    def __init__(self, dim: int, hidden: int = 128, max_norm: float = 0.85):
-        super().__init__()
-        self.fc1 = nn.Linear(dim * 3, hidden, bias=True)
-        self.fc2 = nn.Linear(hidden, dim, bias=False)
-        self.gate_proj = nn.Linear(dim * 3, 1, bias=True)
-        self.max_norm = max_norm
-        nn.init.normal_(self.fc1.weight, std=0.03)
-        nn.init.zeros_(self.fc1.bias)
-        nn.init.zeros_(self.fc2.weight)
-        nn.init.zeros_(self.gate_proj.weight)
-        nn.init.constant_(self.gate_proj.bias, -0.5)
-
-    def forward(self, q0: torch.Tensor, d_anchor: torch.Tensor, repel_anchor: bool = True) -> torch.Tensor:
-        proj = (q0 * d_anchor).sum(dim=-1, keepdim=True) * d_anchor
-        orth = F.normalize(q0 - 0.65 * proj, p=2, dim=-1) if repel_anchor else q0
-        feat = torch.cat([q0, d_anchor, q0 - d_anchor], dim=-1)
-        raw = self.fc2(F.silu(self.fc1(feat)))
-        norms = raw.norm(dim=-1, keepdim=True).clamp(min=1e-8)
-        delta = raw * torch.clamp(self.max_norm / norms, max=1.0)
-        gate = torch.sigmoid(self.gate_proj(feat))
-        return F.normalize(orth + gate * delta, p=2, dim=-1)
-
-
-class VectorE2ETreeModule(nn.Module):
-    def __init__(
-        self,
-        dim: int,
-        n_branches: int,
-        max_leaves_per_branch: int,
-        root_protos: np.ndarray,
-        root_proto_mask: np.ndarray,
-        leaf_centroids: np.ndarray,
-        leaf_valid_mask: np.ndarray,
-        n_facets: int = 3,
-        root_hidden: int = 96,
-        aux_hidden: int = 48,
-        branch_hidden: int = 32,
-        content_addressed: bool = False,
-    ):
-        super().__init__()
-        self.dim = dim
-        self.n_branches = n_branches
-        self.max_leaves_per_branch = max_leaves_per_branch
-        self.n_facets = n_facets
-        self.content_addressed = content_addressed
-
-        self.root_expert = MultiFacetRootExpert(dim, n_facets=n_facets, primary_hidden=root_hidden, aux_hidden=aux_hidden)
-        self.branch_experts = None if content_addressed else PackedBranchExpertBank(n_branches, dim, branch_hidden, max_norm=0.38)
-
-        self.register_buffer("root_protos", torch.tensor(root_protos, dtype=torch.float32))
-        self.register_buffer("root_proto_mask", torch.tensor(root_proto_mask, dtype=torch.bool))
-        self.register_buffer("leaf_centroids", torch.tensor(leaf_centroids, dtype=torch.float32))
-        self.register_buffer("leaf_valid_mask", torch.tensor(leaf_valid_mask, dtype=torch.bool))
-
-        if content_addressed:
-            self.root_router_bias = None
-            self.leaf_delta_w = None
-        else:
-            self.root_router_bias = nn.Linear(dim, n_branches, bias=False)
-            nn.init.zeros_(self.root_router_bias.weight)
-            self.leaf_delta_w = nn.Parameter(torch.zeros(n_branches, max_leaves_per_branch, dim))
-
-        self.log_temp = nn.Parameter(torch.tensor(math.log(16.0), dtype=torch.float32))
-        self.router_gate = nn.Parameter(torch.tensor(0.25, dtype=torch.float32))
-        self.leaf_delta_gate = nn.Parameter(torch.tensor(0.25, dtype=torch.float32))
-        self.path_weight = nn.Parameter(torch.tensor(0.18, dtype=torch.float32))
-        self.relax_logit = nn.Parameter(torch.tensor(-2.0, dtype=torch.float32))
-
-    def root_route_logits_single(self, q_vec: torch.Tensor, use_bias: bool = True) -> torch.Tensor:
-        n_b, n_p, dim = self.root_protos.shape
-        sims = torch.mm(q_vec, self.root_protos.reshape(n_b * n_p, dim).T).view(q_vec.shape[0], n_b, n_p)
-        scaled = (sims * 16.0).masked_fill(~self.root_proto_mask.unsqueeze(0), -1e4)
-        hop = torch.logsumexp(scaled, dim=-1) / 16.0
-        if not use_bias or self.root_router_bias is None:
-            return hop
-        return hop + torch.clamp(self.router_gate, 0.0, 0.65) * self.root_router_bias(q_vec)
-
-    def root_route_logits_facets(self, q_facets: torch.Tensor) -> torch.Tensor:
-        bsz, n_f, dim = q_facets.shape
-        per_f = self.root_route_logits_single(q_facets.reshape(bsz * n_f, dim), use_bias=True).view(bsz, n_f, self.n_branches)
-        if n_f == 1:
-            return per_f[:, 0, :]
-        return torch.logsumexp(per_f * 10.0, dim=1) / 10.0
-
-    def branch_transform(self, q_facets: torch.Tensor, branch_id: int) -> torch.Tensor:
-        if self.branch_experts is None:
-            return q_facets
-        bsz, n_f, dim = q_facets.shape
-        out = self.branch_experts.forward_single_branch(q_facets.reshape(bsz * n_f, dim), branch_id)
-        return out.view(bsz, n_f, dim)
-
-    def leaf_route_logits_facets(self, branch_id: int, qb_facets: torch.Tensor, use_delta: bool = True) -> torch.Tensor:
-        bsz, n_f, dim = qb_facets.shape
-        flat = qb_facets.reshape(bsz * n_f, dim)
-        cents = self.leaf_centroids[branch_id]
-        valid = self.leaf_valid_mask[branch_id]
-        base = torch.mm(flat, cents.T)
-        if use_delta and self.leaf_delta_w is not None:
-            delta = torch.mm(flat, self.leaf_delta_w[branch_id].T)
-            base = base + torch.clamp(self.leaf_delta_gate, 0.0, 0.65) * delta
-        base = base.masked_fill(~valid.unsqueeze(0), -1e4).view(bsz, n_f, -1)
-        if n_f == 1:
-            return base[:, 0, :]
-        return torch.logsumexp(base * 10.0, dim=1) / 10.0
+        return F.normalize(q + raw * scale, p=2, dim=-1)
 
 
 def build_content_mask(raw_mask: torch.Tensor, prefix_tokens: int = 8) -> torch.Tensor:
@@ -432,7 +272,6 @@ class ContentAddressedTextTreeModule(nn.Module):
 
         self.log_temp = nn.Parameter(torch.tensor(math.log(18.0), dtype=torch.float32))
         self.path_weight = nn.Parameter(torch.tensor(0.18, dtype=torch.float32))
-        self.relax_logit = nn.Parameter(torch.tensor(-2.0, dtype=torch.float32))
         self.qb_proto_route_w = nn.Parameter(torch.tensor(0.35, dtype=torch.float32))
 
     def compute_branch_queries_and_root_logits(

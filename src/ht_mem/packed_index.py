@@ -1,12 +1,8 @@
 import math
 import numpy as np
 import torch
-import torch.nn.functional as F
 from .math_ops import (
-    DynamicBM25Index,
     assign_with_overlap,
-    compute_leaf_delta_memory,
-    compute_leaf_relax_matrix,
     fast_spherical_kmeans,
     fit_prototypes,
     l2_normalize_np,
@@ -22,8 +18,6 @@ class PackedHTMemIndex:
         max_leaf_docs: int = 48,
         root_overlap_ratio: float = 0.93,
         n_prototypes: int = 6,
-        exact_reg: float = 1e-3,
-        use_lexical: bool = True,
         seed: int = 42,
     ):
         self.depth = max(2, int(depth))
@@ -31,8 +25,6 @@ class PackedHTMemIndex:
         self.max_leaf_docs = max_leaf_docs
         self.root_overlap_ratio = root_overlap_ratio
         self.n_prototypes = n_prototypes
-        self.exact_reg = exact_reg
-        self.use_lexical = use_lexical
         self.seed = seed
 
         self.n_docs = 0
@@ -44,7 +36,6 @@ class PackedHTMemIndex:
         self.max_leaves_per_branch = 0
 
         self.doc_keys_np: np.ndarray | None = None
-        self.bm25 = DynamicBM25Index()
         self.doc_to_leaves: dict[int, list[tuple[int, int, int]]] = {}
         self.leaf_doc_lists: list[np.ndarray] = []
         self.leaf_branch_ids: np.ndarray | None = None
@@ -64,8 +55,6 @@ class PackedHTMemIndex:
         self.leaf_keys_np: np.ndarray | None = None
         self.leaf_doc_ids_np: np.ndarray | None = None
         self.leaf_slot_mask_np: np.ndarray | None = None
-        self.leaf_relax_np: np.ndarray | None = None
-        self.leaf_exact_m_np: np.ndarray | None = None
         self.leaf_centroids_flat_np: np.ndarray | None = None
 
         self._device_cache: dict[str, dict[str, torch.Tensor | list[torch.Tensor]]] = {}
@@ -73,37 +62,18 @@ class PackedHTMemIndex:
     def invalidate_device_cache(self):
         self._device_cache.clear()
 
-    def build(
-        self,
-        doc_embs: np.ndarray,
-        doc_texts: list[str] | None = None,
-        compute_exact: bool = False,
-        compute_relax: bool = False,
-    ) -> "PackedHTMemIndex":
+    def build(self, doc_embs: np.ndarray) -> "PackedHTMemIndex":
         self.invalidate_device_cache()
         keys = l2_normalize_np(doc_embs)
         self.n_docs, self.dim = keys.shape
         self.doc_keys_np = keys
-
-        if self.use_lexical and doc_texts is not None:
-            self.bm25.build(doc_texts)
-        else:
-            self.bm25 = DynamicBM25Index()
-
         if self.depth == 2:
-            self._build_depth2(keys, compute_exact=compute_exact, compute_relax=compute_relax)
+            self._build_depth2(keys)
         else:
-            self._build_recursive_depth(keys, compute_exact=compute_exact, compute_relax=compute_relax)
+            self._build_recursive_depth(keys)
         return self
 
-    def _pack_leaves(
-        self,
-        keys: np.ndarray,
-        leaf_doc_lists: list[np.ndarray],
-        leaf_branch_ids: list[int],
-        compute_exact: bool,
-        compute_relax: bool = False,
-    ):
+    def _pack_leaves(self, keys: np.ndarray, leaf_doc_lists: list[np.ndarray], leaf_branch_ids: list[int]):
         n_leaves = len(leaf_doc_lists)
         max_slot = max(1, max(len(arr) for arr in leaf_doc_lists))
         self.n_leaves_total = n_leaves
@@ -115,8 +85,6 @@ class PackedHTMemIndex:
         leaf_keys = np.zeros((n_leaves, max_slot, self.dim), dtype=np.float32)
         leaf_doc_ids = np.full((n_leaves, max_slot), -1, dtype=np.int32)
         leaf_slot_mask = np.zeros((n_leaves, max_slot), dtype=bool)
-        leaf_relax = np.zeros((n_leaves, max_slot, max_slot), dtype=np.float32) if compute_relax else None
-        leaf_exact = np.zeros((n_leaves, max_slot, self.dim), dtype=np.float32) if compute_exact else None
         leaf_cents = np.zeros((n_leaves, self.dim), dtype=np.float32)
 
         for li, d_arr in enumerate(self.leaf_doc_lists):
@@ -126,29 +94,13 @@ class PackedHTMemIndex:
             leaf_doc_ids[li, :cnt] = d_arr
             leaf_slot_mask[li, :cnt] = True
             leaf_cents[li] = l2_normalize_np(lk.mean(axis=0, keepdims=True))[0]
-            if compute_relax and leaf_relax is not None and cnt > 1:
-                leaf_relax[li, :cnt, :cnt] = compute_leaf_relax_matrix(lk, beta=12.0)
-
-        if compute_exact and leaf_exact is not None:
-            chunk = 512
-            eye = torch.eye(max_slot, dtype=torch.float32).unsqueeze(0)
-            for start in range(0, n_leaves, chunk):
-                end = min(n_leaves, start + chunk)
-                kt = torch.from_numpy(leaf_keys[start:end])
-                gram = torch.bmm(kt, kt.transpose(1, 2)) + self.exact_reg * eye
-                mt = torch.linalg.solve(gram, kt)
-                mask = torch.from_numpy(leaf_slot_mask[start:end]).unsqueeze(-1)
-                mt = mt.masked_fill(~mask, 0.0)
-                leaf_exact[start:end] = mt.numpy()
 
         self.leaf_keys_np = leaf_keys
         self.leaf_doc_ids_np = leaf_doc_ids
         self.leaf_slot_mask_np = leaf_slot_mask
-        self.leaf_relax_np = leaf_relax
-        self.leaf_exact_m_np = leaf_exact
         self.leaf_centroids_flat_np = leaf_cents
 
-    def _build_depth2(self, keys: np.ndarray, compute_exact: bool, compute_relax: bool = False):
+    def _build_depth2(self, keys: np.ndarray):
         nb = min(
             self.n_branches,
             max(2, int(round(math.sqrt(self.n_docs / max(1, self.max_leaf_docs)) * 2.0))),
@@ -186,7 +138,7 @@ class PackedHTMemIndex:
                     self.doc_to_leaves.setdefault(int(di), []).append((b_idx, local_li, g_id))
             branch_leaf_globals.append(g_ids)
 
-        self._pack_leaves(keys, leaf_doc_lists, leaf_branch_ids, compute_exact=compute_exact, compute_relax=compute_relax)
+        self._pack_leaves(keys, leaf_doc_lists, leaf_branch_ids)
 
         max_l = max(len(g) for g in branch_leaf_globals)
         self.max_leaves_per_branch = max_l
@@ -211,10 +163,10 @@ class PackedHTMemIndex:
         self.level_child_ids_np = [b_leaf_global]
         self.level_child_mask_np = [b_leaf_valid]
 
-    def _build_recursive_depth(self, keys: np.ndarray, compute_exact: bool, compute_relax: bool = False):
+    def _build_recursive_depth(self, keys: np.ndarray):
         est_leaves = max(2, int(math.ceil(self.n_docs / max(1, int(self.max_leaf_docs * 0.65)))))
         fanout = max(4, int(round(est_leaves ** (1.0 / float(self.depth)))))
-        nb0 = min(self.n_docs, max(4, min(self.n_branches if self.n_branches > fanout else fanout, fanout)))
+        nb0 = min(self.n_docs, max(4, fanout))
 
         lbl0, c0 = fast_spherical_kmeans(keys, n_clusters=nb0, n_iters=12, seed=self.seed)
         raw_buckets = assign_with_overlap(keys, c0, lbl0, overlap_ratio=self.root_overlap_ratio)
@@ -314,20 +266,19 @@ class PackedHTMemIndex:
             curr_nodes = next_nodes
             node_branch_origin = next_origins
 
-        self._pack_leaves(keys, curr_nodes, node_branch_origin, compute_exact=compute_exact, compute_relax=compute_relax)
+        self._pack_leaves(keys, curr_nodes, node_branch_origin)
         self.doc_to_leaves = {}
         for g_id, l_docs in enumerate(self.leaf_doc_lists):
             ob = int(self.leaf_branch_ids[g_id])
             for di in l_docs:
                 self.doc_to_leaves.setdefault(int(di), []).append((ob, g_id, g_id))
 
-    def apply_focal_span_keys(self, span_mean_embs: np.ndarray, beta: float = 0.25, compute_exact: bool = False):
+    def apply_focal_span_keys(self, span_mean_embs: np.ndarray, beta: float = 0.25):
         if self.doc_keys_np is None or self.leaf_keys_np is None:
             raise RuntimeError("Index must be built before applying focal span keys")
         blended = l2_normalize_np((1.0 - beta) * self.doc_keys_np + beta * l2_normalize_np(span_mean_embs))
         self.doc_keys_np = blended
-        has_relax = self.leaf_relax_np is not None
-        self._pack_leaves(blended, self.leaf_doc_lists, self.leaf_branch_ids.tolist(), compute_exact=compute_exact, compute_relax=has_relax)
+        self._pack_leaves(blended, self.leaf_doc_lists, self.leaf_branch_ids.tolist())
         if self.depth == 2 and self.branch_leaf_global_np is not None:
             for b_idx in range(self.n_branches_actual):
                 valid = self.branch_leaf_valid_np[b_idx]
@@ -351,10 +302,6 @@ class PackedHTMemIndex:
             "level_child_ids": [torch.from_numpy(x.astype(np.int64)).to(device) for x in self.level_child_ids_np],
             "level_child_mask": [torch.from_numpy(x).to(device) for x in self.level_child_mask_np],
         }
-        if self.leaf_relax_np is not None:
-            cache["leaf_relax"] = torch.from_numpy(self.leaf_relax_np).to(device)
-        if self.leaf_exact_m_np is not None:
-            cache["leaf_exact_m"] = torch.from_numpy(self.leaf_exact_m_np).to(device)
         self._device_cache[key] = cache
         return cache
 
@@ -364,7 +311,6 @@ class PackedHTMemIndex:
         q_embs: np.ndarray,
         beams: tuple[int, ...] | None = None,
         top_k: int = 10,
-        relax_alpha: float = 0.0,
         device: torch.device | None = None,
     ) -> tuple[np.ndarray, np.ndarray, float]:
         dev = device or torch.device("cpu")
@@ -389,20 +335,14 @@ class PackedHTMemIndex:
         sims0 = torch.mm(q_t, rp.reshape(n_b * n_p, dim).T).view(bsz, n_b, n_p)
         sims0 = (sims0 * 16.0).masked_fill(~rpm.unsqueeze(0), -1e4)
         root_scores = torch.logsumexp(sims0, dim=-1) / 16.0
-        k0 = min(beams[0], n_b)
-        _, curr_ids = torch.topk(root_scores, k=k0, dim=1)
-
-        lvl_protos_list = t["level_protos"]
-        lvl_pmask_list = t["level_proto_mask"]
-        lvl_cids_list = t["level_child_ids"]
-        lvl_cmask_list = t["level_child_mask"]
+        _, curr_ids = torch.topk(root_scores, k=min(beams[0], n_b), dim=1)
         curr_valid = torch.ones_like(curr_ids, dtype=torch.bool)
 
-        for li in range(len(lvl_protos_list)):
-            lp = lvl_protos_list[li]
-            lpm = lvl_pmask_list[li]
-            lcids = lvl_cids_list[li]
-            lcm = lvl_cmask_list[li]
+        for li in range(len(t["level_protos"])):
+            lp = t["level_protos"][li]
+            lpm = t["level_proto_mask"][li]
+            lcids = t["level_child_ids"][li]
+            lcm = t["level_child_mask"][li]
 
             flat_p = curr_ids.reshape(-1)
             sel_p = lp.index_select(0, flat_p)
@@ -415,11 +355,9 @@ class PackedHTMemIndex:
             p_cnt = sel_p.shape[2]
             eff_cm = sel_cm.view(bsz, k_prev, max_c) & curr_valid.unsqueeze(-1)
             q_exp = q_t.unsqueeze(1).expand(bsz, k_prev, dim).reshape(bsz * k_prev, dim, 1)
-            p_flat = sel_p.reshape(bsz * k_prev, max_c * p_cnt, dim)
-            c_sims = torch.bmm(p_flat, q_exp).view(bsz, k_prev, max_c, p_cnt)
+            c_sims = torch.bmm(sel_p.reshape(bsz * k_prev, max_c * p_cnt, dim), q_exp).view(bsz, k_prev, max_c, p_cnt)
             if p_cnt > 1:
-                c_sims = (c_sims * 16.0).masked_fill(~sel_pm.view(bsz, k_prev, max_c, p_cnt), -1e4)
-                c_scores = torch.logsumexp(c_sims, dim=-1) / 16.0
+                c_scores = torch.logsumexp((c_sims * 16.0).masked_fill(~sel_pm.view(bsz, k_prev, max_c, p_cnt), -1e4), dim=-1) / 16.0
             else:
                 c_scores = c_sims.squeeze(-1)
             c_scores = c_scores.masked_fill(~eff_cm, -1e9)
@@ -439,12 +377,7 @@ class PackedHTMemIndex:
         lm = t["leaf_slot_mask"].index_select(0, flat_l) & curr_valid.reshape(-1, 1)
 
         q_lexp = q_t.unsqueeze(1).expand(bsz, k_leaves, dim).reshape(bsz * k_leaves, dim, 1)
-        scores = torch.bmm(lk, q_lexp).squeeze(-1)
-        if relax_alpha > 0.0 and "leaf_relax" in t:
-            lr = t["leaf_relax"].index_select(0, flat_l)
-            rel_s = torch.bmm(lr, scores.masked_fill(~lm, 0.0).unsqueeze(-1)).squeeze(-1)
-            scores = (1.0 - relax_alpha) * scores + relax_alpha * rel_s
-        scores = scores.masked_fill(~lm, -1e9).view(bsz, k_leaves * self.max_slot)
+        scores = torch.bmm(lk, q_lexp).squeeze(-1).masked_fill(~lm, -1e9).view(bsz, k_leaves * self.max_slot)
 
         active_docs = float(lm.view(bsz, -1).sum(dim=1).float().mean().item())
         active_pct = min(100.0, 100.0 * active_docs / max(1, self.n_docs))
@@ -471,92 +404,13 @@ class PackedHTMemIndex:
                     break
         return out_ids, out_scores, active_pct
 
-    @torch.no_grad()
-    def exact_pointing_r1(
-        self,
-        probe_indices: np.ndarray,
-        beams: tuple[int, ...] | None = None,
-        device: torch.device | None = None,
-    ) -> tuple[float, float]:
-        if self.doc_keys_np is None or self.leaf_exact_m_np is None:
-            raise RuntimeError("Index must be built with compute_exact=True for exact pointing")
-        dev = device or torch.device("cpu")
-        t = self.get_device_tensors(dev)
-        probes = np.asarray(probe_indices, dtype=np.int64)
-        q_t = torch.from_numpy(self.doc_keys_np[probes]).to(dev)
-        bsz = len(probes)
-
-        if beams is None:
-            if self.depth == 2:
-                beams = (min(8, self.n_branches_actual), min(32, self.n_leaves_total))
-            else:
-                beams = (min(8, self.n_branches_actual),) + (24,) * (self.depth - 2) + (min(48, self.n_leaves_total),)
-
-        rp = t["root_protos"]
-        rpm = t["root_proto_mask"]
-        n_b, n_p, dim = rp.shape
-        sims0 = torch.mm(q_t, rp.reshape(n_b * n_p, dim).T).view(bsz, n_b, n_p)
-        sims0 = (sims0 * 16.0).masked_fill(~rpm.unsqueeze(0), -1e4)
-        _, curr_ids = torch.topk(torch.logsumexp(sims0, dim=-1) / 16.0, k=min(beams[0], n_b), dim=1)
-
-        curr_valid = torch.ones_like(curr_ids, dtype=torch.bool)
-        for li in range(len(t["level_protos"])):
-            lp = t["level_protos"][li]
-            lpm = t["level_proto_mask"][li]
-            lcids = t["level_child_ids"][li]
-            lcm = t["level_child_mask"][li]
-            flat_p = curr_ids.reshape(-1)
-            sel_p = lp.index_select(0, flat_p)
-            sel_pm = lpm.index_select(0, flat_p)
-            sel_cids = lcids.index_select(0, flat_p)
-            sel_cm = lcm.index_select(0, flat_p)
-            k_prev = curr_ids.shape[1]
-            max_c = sel_p.shape[1]
-            p_cnt = sel_p.shape[2]
-            eff_cm = sel_cm.view(bsz, k_prev, max_c) & curr_valid.unsqueeze(-1)
-            q_exp = q_t.unsqueeze(1).expand(bsz, k_prev, dim).reshape(bsz * k_prev, dim, 1)
-            c_sims = torch.bmm(sel_p.reshape(bsz * k_prev, max_c * p_cnt, dim), q_exp).view(bsz, k_prev, max_c, p_cnt)
-            if p_cnt > 1:
-                c_scores = torch.logsumexp((c_sims * 16.0).masked_fill(~sel_pm.view(bsz, k_prev, max_c, p_cnt), -1e4), dim=-1) / 16.0
-            else:
-                c_scores = c_sims.squeeze(-1)
-            c_scores = c_scores.masked_fill(~eff_cm, -1e9)
-            k_next = min(beams[li + 1], k_prev * max_c)
-            _, top_pos = torch.topk(c_scores.reshape(bsz, -1), k=k_next, dim=1)
-            curr_ids = torch.gather(sel_cids.view(bsz, -1), 1, top_pos)
-            curr_valid = torch.gather(eff_cm.reshape(bsz, -1), 1, top_pos)
-
-        k_leaves = curr_ids.shape[1]
-        flat_l = curr_ids.reshape(-1)
-        lk = t["leaf_keys"].index_select(0, flat_l)
-        lm = t["leaf_slot_mask"].index_select(0, flat_l) & curr_valid.reshape(-1, 1)
-        q_lexp = q_t.unsqueeze(1).expand(bsz, k_leaves, dim).reshape(bsz * k_leaves, dim, 1)
-        cos_scores = torch.bmm(lk, q_lexp).squeeze(-1).masked_fill(~lm, -1e9).view(bsz, k_leaves, self.max_slot)
-        leaf_energy = cos_scores.max(dim=-1).values
-        win_pos = torch.argmax(leaf_energy, dim=1)
-        win_leaf = torch.gather(curr_ids, 1, win_pos.unsqueeze(1)).squeeze(1)
-
-        win_m = t["leaf_exact_m"].index_select(0, win_leaf)
-        win_mask = t["leaf_slot_mask"].index_select(0, win_leaf)
-        win_docs = t["leaf_doc_ids"].index_select(0, win_leaf)
-        delta_out = torch.bmm(win_m, q_t.unsqueeze(-1)).squeeze(-1).masked_fill(~win_mask, -1e9)
-        slot_idx = torch.argmax(delta_out, dim=1)
-        pred_ids = torch.gather(win_docs, 1, slot_idx.unsqueeze(1)).squeeze(1).cpu().numpy()
-
-        id_acc = float(np.mean(pred_ids == probes))
-        vec_cos = np.sum(self.doc_keys_np[pred_ids] * self.doc_keys_np[probes], axis=1)
-        vec_acc = float(np.mean(vec_cos >= 0.9999))
-        return id_acc, vec_acc
-
-    def add_document(self, doc_emb: np.ndarray, doc_text: str | None = None) -> int:
+    def add_document(self, doc_emb: np.ndarray) -> int:
         if self.depth != 2 or self.doc_keys_np is None or self.root_protos_np is None:
             raise RuntimeError("Online add_document requires a built depth=2 index")
         vec = l2_normalize_np(doc_emb.reshape(1, -1))[0]
         new_id = self.n_docs
         self.doc_keys_np = np.vstack([self.doc_keys_np, vec[None, :]])
         self.n_docs += 1
-        if self.use_lexical and doc_text is not None:
-            self.bm25.add_document(new_id, doc_text)
 
         p_sims = np.einsum("d,npd->np", vec, self.root_protos_np)
         p_sims = np.where(self.root_proto_mask_np, p_sims * 16.0, -1e4)
@@ -619,16 +473,11 @@ class PackedHTMemIndex:
         z_k = np.zeros((1, self.max_slot, self.dim), dtype=np.float32)
         z_d = np.full((1, self.max_slot), -1, dtype=np.int32)
         z_m = np.zeros((1, self.max_slot), dtype=bool)
-        z_r = np.zeros((1, self.max_slot, self.max_slot), dtype=np.float32)
         z_c = np.zeros((1, self.dim), dtype=np.float32)
         self.leaf_keys_np = np.concatenate([self.leaf_keys_np, z_k], axis=0)
         self.leaf_doc_ids_np = np.concatenate([self.leaf_doc_ids_np, z_d], axis=0)
         self.leaf_slot_mask_np = np.concatenate([self.leaf_slot_mask_np, z_m], axis=0)
-        if self.leaf_relax_np is not None:
-            self.leaf_relax_np = np.concatenate([self.leaf_relax_np, z_r], axis=0)
         self.leaf_centroids_flat_np = np.concatenate([self.leaf_centroids_flat_np, z_c], axis=0)
-        if self.leaf_exact_m_np is not None:
-            self.leaf_exact_m_np = np.concatenate([self.leaf_exact_m_np, z_k.copy()], axis=0)
 
     def _grow_branch_leaf_capacity(self):
         nb = self.n_branches_actual
@@ -652,19 +501,12 @@ class PackedHTMemIndex:
         self.leaf_keys_np[global_li] = 0.0
         self.leaf_doc_ids_np[global_li] = -1
         self.leaf_slot_mask_np[global_li] = False
-        if self.leaf_relax_np is not None:
-            self.leaf_relax_np[global_li] = 0.0
         self.leaf_keys_np[global_li, :cnt] = lk
         self.leaf_doc_ids_np[global_li, :cnt] = d_arr
         self.leaf_slot_mask_np[global_li, :cnt] = True
         cent = l2_normalize_np(lk.mean(axis=0, keepdims=True))[0]
         self.leaf_centroids_flat_np[global_li] = cent
         self.branch_leaf_centroids_np[b_idx, local_li] = cent
-        if self.leaf_relax_np is not None and cnt > 1:
-            self.leaf_relax_np[global_li, :cnt, :cnt] = compute_leaf_relax_matrix(lk, beta=12.0)
-        if self.leaf_exact_m_np is not None:
-            self.leaf_exact_m_np[global_li] = 0.0
-            self.leaf_exact_m_np[global_li, :cnt] = compute_leaf_delta_memory(lk, reg=self.exact_reg)
 
     def state_dict(self) -> dict:
         return {
@@ -674,8 +516,6 @@ class PackedHTMemIndex:
                 "max_leaf_docs": self.max_leaf_docs,
                 "root_overlap_ratio": self.root_overlap_ratio,
                 "n_prototypes": self.n_prototypes,
-                "exact_reg": self.exact_reg,
-                "use_lexical": self.use_lexical,
                 "seed": self.seed,
                 "n_docs": self.n_docs,
                 "dim": self.dim,
@@ -702,16 +542,7 @@ class PackedHTMemIndex:
             "leaf_keys_np": self.leaf_keys_np,
             "leaf_doc_ids_np": self.leaf_doc_ids_np,
             "leaf_slot_mask_np": self.leaf_slot_mask_np,
-            "leaf_relax_np": self.leaf_relax_np,
-            "leaf_exact_m_np": self.leaf_exact_m_np,
             "leaf_centroids_flat_np": self.leaf_centroids_flat_np,
-            "bm25": {
-                "doc_tf": self.bm25.doc_tf,
-                "doc_len": self.bm25.doc_len,
-                "df": dict(self.bm25.df),
-                "n_docs": self.bm25.n_docs,
-                "total_len": self.bm25.total_len,
-            },
         }
 
     @classmethod
@@ -723,8 +554,6 @@ class PackedHTMemIndex:
             max_leaf_docs=meta["max_leaf_docs"],
             root_overlap_ratio=meta["root_overlap_ratio"],
             n_prototypes=meta["n_prototypes"],
-            exact_reg=meta["exact_reg"],
-            use_lexical=meta["use_lexical"],
             seed=meta["seed"],
         )
         obj.n_docs = meta["n_docs"]
@@ -752,16 +581,7 @@ class PackedHTMemIndex:
             "leaf_keys_np",
             "leaf_doc_ids_np",
             "leaf_slot_mask_np",
-            "leaf_relax_np",
-            "leaf_exact_m_np",
             "leaf_centroids_flat_np",
         ]:
             setattr(obj, attr, state[attr])
-        b_st = state.get("bm25")
-        if b_st is not None:
-            obj.bm25.doc_tf = b_st["doc_tf"]
-            obj.bm25.doc_len = b_st["doc_len"]
-            obj.bm25.df.update(b_st["df"])
-            obj.bm25.n_docs = b_st["n_docs"]
-            obj.bm25.total_len = b_st["total_len"]
         return obj

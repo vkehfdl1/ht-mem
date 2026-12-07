@@ -1,11 +1,6 @@
 import math
-import re
-from collections import Counter, defaultdict
 import numpy as np
 import torch
-
-
-TOKEN_PATTERN = re.compile(r"[a-z0-9]+")
 
 
 def resolve_device(device: str = "auto") -> torch.device:
@@ -32,77 +27,6 @@ def l2_normalize_np(mat: np.ndarray, eps: float = 1e-12) -> np.ndarray:
         return (arr / max(nrm, eps)).astype(np.float32, copy=False)
     norms = np.linalg.norm(arr, axis=1, keepdims=True)
     return (arr / np.maximum(norms, eps)).astype(np.float32, copy=False)
-
-
-def tokenize_lexical(text: str) -> list[str]:
-    return TOKEN_PATTERN.findall(text.lower())
-
-
-class DynamicBM25Index:
-    def __init__(self, k1: float = 1.5, b: float = 0.75):
-        self.k1 = k1
-        self.b = b
-        self.doc_tf: list[dict[str, int]] = []
-        self.doc_len: list[int] = []
-        self.df: Counter[str] = Counter()
-        self.postings: dict[str, list[tuple[int, int]]] = defaultdict(list)
-        self.n_docs = 0
-        self.total_len = 0
-
-    def add_document(self, doc_idx: int, text: str):
-        tokens = tokenize_lexical(text)
-        tf = Counter(tokens)
-        while len(self.doc_tf) <= doc_idx:
-            self.doc_tf.append({})
-            self.doc_len.append(0)
-        self.doc_tf[doc_idx] = dict(tf)
-        self.doc_len[doc_idx] = len(tokens)
-        self.n_docs = max(self.n_docs, doc_idx + 1)
-        self.total_len += len(tokens)
-        for term, cnt in tf.items():
-            self.df[term] += 1
-            self.postings[term].append((doc_idx, cnt))
-
-    def build(self, doc_texts: list[str]):
-        self.doc_tf = []
-        self.doc_len = []
-        self.df = Counter()
-        self.postings = defaultdict(list)
-        self.n_docs = 0
-        self.total_len = 0
-        for idx, txt in enumerate(doc_texts):
-            self.add_document(idx, txt)
-
-    def score_subset(self, query_text: str, candidate_ids: np.ndarray | list[int]) -> np.ndarray:
-        cands = np.asarray(candidate_ids, dtype=np.int64)
-        out = np.zeros(len(cands), dtype=np.float32)
-        if self.n_docs == 0 or len(cands) == 0:
-            return out
-        q_terms = set(tokenize_lexical(query_text))
-        if not q_terms:
-            return out
-        avgdl = max(1.0, self.total_len / float(self.n_docs))
-        idfs = {}
-        for t in q_terms:
-            df_t = self.df.get(t, 0)
-            if df_t > 0:
-                idfs[t] = math.log((self.n_docs - df_t + 0.5) / (df_t + 0.5) + 1.0)
-        if not idfs:
-            return out
-        for pos, di in enumerate(cands):
-            di_int = int(di)
-            if di_int < 0 or di_int >= self.n_docs:
-                continue
-            tf_map = self.doc_tf[di_int]
-            dl = self.doc_len[di_int]
-            denom_base = self.k1 * (1.0 - self.b + self.b * (dl / avgdl))
-            s = 0.0
-            for t, idf in idfs.items():
-                f = tf_map.get(t, 0)
-                if f > 0:
-                    s += idf * (f * (self.k1 + 1.0)) / (f + denom_base)
-            out[pos] = float(s)
-        return out
 
 
 def fast_spherical_kmeans(
@@ -258,28 +182,3 @@ def split_to_bounded_leaves(
         else:
             out.extend(split_to_bounded_leaves(doc_ids[grp], keys[grp], max_leaf_docs, seed + gi * 17 + 3))
     return out
-
-
-def compute_leaf_delta_memory(leaf_keys: np.ndarray, reg: float = 1e-3) -> np.ndarray:
-    n = len(leaf_keys)
-    if n == 0:
-        return np.zeros((0, leaf_keys.shape[1]), dtype=np.float32)
-    if n == 1:
-        return leaf_keys.astype(np.float32, copy=True)
-    kf = leaf_keys.astype(np.float64)
-    gram = kf @ kf.T
-    gram[np.diag_indices(n)] += reg
-    return np.linalg.solve(gram, kf).astype(np.float32)
-
-
-def compute_leaf_relax_matrix(leaf_keys: np.ndarray, beta: float = 12.0) -> np.ndarray:
-    n = len(leaf_keys)
-    if n <= 1:
-        return np.zeros((n, n), dtype=np.float32)
-    g = (leaf_keys @ leaf_keys.T).astype(np.float64)
-    np.fill_diagonal(g, -1e9)
-    sc = beta * g
-    sc -= sc.max(axis=1, keepdims=True)
-    ex = np.exp(sc)
-    np.fill_diagonal(ex, 0.0)
-    return (ex / (ex.sum(axis=1, keepdims=True) + 1e-12)).astype(np.float32)
