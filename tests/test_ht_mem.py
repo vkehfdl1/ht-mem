@@ -1,0 +1,144 @@
+import os
+import tempfile
+import unittest
+import numpy as np
+from ht_mem import (
+    HTMemConfig,
+    HTMemEngine,
+    assert_zero_leakage,
+    l2_normalize_np,
+)
+
+
+def _make_clustered_corpus(n_docs: int = 240, dim: int = 64, n_clusters: int = 8, seed: int = 42):
+    rng = np.random.default_rng(seed)
+    centers = l2_normalize_np(rng.normal(0.0, 1.0, size=(n_clusters, dim)).astype(np.float32))
+    embs = np.empty((n_docs, dim), dtype=np.float32)
+    labels = np.empty(n_docs, dtype=np.int32)
+    texts = []
+    for i in range(n_docs):
+        c = i % n_clusters
+        labels[i] = c
+        embs[i] = centers[c] + 0.28 * rng.normal(0.0, 1.0, size=dim).astype(np.float32)
+        texts.append(f"topic_{c} document_{i} entity_{i % 19} token_{c}_{i % 7}")
+    return l2_normalize_np(embs), labels, texts
+
+
+class TestHTMemEngine(unittest.TestCase):
+    def test_packed_depth2_and_depth3_exact_pointing(self):
+        embs, _, texts = _make_clustered_corpus(n_docs=320, dim=64, n_clusters=8, seed=7)
+        probes = np.arange(0, 320, 4)
+        for depth in (2, 3):
+            cfg = HTMemConfig(depth=depth, n_branches=8, max_leaf_docs=24, root_overlap_ratio=0.95, device="cpu")
+            eng = HTMemEngine(cfg).fit_index(embs, doc_texts=texts, compute_exact=True)
+            id_acc, vec_acc = eng.exact_pointing_r1(probes)
+            self.assertEqual(id_acc, 1.0)
+            self.assertEqual(vec_acc, 1.0)
+            ids, scores, act_pct = eng.search(embs[10], top_k=5)
+            self.assertEqual(int(ids[0]), 10)
+            self.assertGreaterEqual(scores[0], scores[-1])
+            self.assertGreater(act_pct, 0.0)
+            self.assertLessEqual(act_pct, 100.0)
+
+    def test_collinear_leaf_two_stage_delta_stability(self):
+        embs, _, _ = _make_clustered_corpus(n_docs=180, dim=64, n_clusters=6, seed=11)
+        base = embs[0].copy()
+        rng = np.random.default_rng(12)
+        for i in range(1, 20):
+            embs[i] = l2_normalize_np(base + 1e-4 * rng.normal(0.0, 1.0, size=64).astype(np.float32))
+        cfg = HTMemConfig(depth=2, n_branches=6, max_leaf_docs=24, device="cpu")
+        eng = HTMemEngine(cfg).fit_index(embs, compute_exact=True)
+        unique_probes = np.arange(25, 180, 5)
+        id_acc, vec_acc = eng.exact_pointing_r1(unique_probes)
+        self.assertEqual(id_acc, 1.0)
+        self.assertEqual(vec_acc, 1.0)
+
+    def test_online_add_document_and_local_leaf_split(self):
+        embs, _, texts = _make_clustered_corpus(n_docs=96, dim=48, n_clusters=4, seed=21)
+        cfg = HTMemConfig(depth=2, n_branches=4, max_leaf_docs=12, root_overlap_ratio=1.0, device="cpu")
+        eng = HTMemEngine(cfg).fit_index(embs, doc_texts=texts, compute_exact=True)
+        orig_leaves = eng.index.n_leaves_total
+
+        rng = np.random.default_rng(99)
+        added_ids = []
+        for k in range(25):
+            v = l2_normalize_np(embs[0] + 0.15 * rng.normal(0.0, 1.0, size=48).astype(np.float32))
+            did = eng.add_document(v, doc_text=f"topic_0 fresh_doc_{k}")
+            added_ids.append(did)
+
+        self.assertEqual(eng.index.n_docs, 121)
+        self.assertGreater(eng.index.n_leaves_total, orig_leaves)
+        probes = np.concatenate([np.arange(0, 96, 6), np.asarray(added_ids)])
+        id_acc, vec_acc = eng.exact_pointing_r1(probes, beams=(4, eng.index.n_leaves_total))
+        self.assertEqual(id_acc, 1.0)
+        self.assertEqual(vec_acc, 1.0)
+
+    def test_zero_label_and_vector_e2e_and_save_load_roundtrip(self):
+        embs, _, texts = _make_clustered_corpus(n_docs=160, dim=48, n_clusters=6, seed=33)
+        rng = np.random.default_rng(44)
+        span_embs = l2_normalize_np(embs + 0.12 * rng.normal(0.0, 1.0, size=embs.shape).astype(np.float32))
+        pseudo_q = l2_normalize_np(embs[:60] + 0.18 * rng.normal(0.0, 1.0, size=(60, 48)).astype(np.float32))
+
+        cfg_zl = HTMemConfig(depth=2, n_branches=6, max_leaf_docs=24, device="cpu")
+        eng_zl = HTMemEngine(cfg_zl).fit_index(embs, doc_texts=texts, compute_exact=True)
+        eng_zl.fit_zero_label(pseudo_q, span_mean_embs=span_embs, focal_beta=0.2, epochs=2, batch_size=16)
+        ids_zl, _, _ = eng_zl.search(embs[5], top_k=5)
+        self.assertIn(5, set(ids_zl.tolist()))
+
+        doc_ids = [f"d{i}" for i in range(160)]
+        tr_pos = [[i, (i + 6) % 160] for i in range(60)]
+        tr_q = l2_normalize_np(0.55 * embs[:60] + 0.45 * embs[np.arange(6, 66) % 160])
+        va_pos = [[i, (i + 6) % 160] for i in range(60, 80)]
+        va_q = l2_normalize_np(0.55 * embs[60:80] + 0.45 * embs[np.arange(66, 86) % 160])
+        va_qids = [f"vq{i}" for i in range(20)]
+        va_qrels = {f"vq{i}": {f"d{60 + i}": 1, f"d{(66 + i) % 160}": 1} for i in range(20)}
+
+        cfg_v3 = HTMemConfig(
+            depth=2,
+            n_branches=6,
+            max_leaf_docs=24,
+            n_facets=3,
+            root_hidden=32,
+            aux_hidden=16,
+            branch_hidden=16,
+            soft_depth=6,
+            soft_asym_rank=8,
+            device="cpu",
+        )
+        eng = HTMemEngine(cfg_v3).fit_index(embs, doc_texts=texts, compute_exact=True)
+        eng.fit_vector_e2e(
+            tr_q,
+            tr_pos,
+            val_q_embs=va_q,
+            val_pos_lists=va_pos,
+            val_q_texts=[texts[i] for i in range(60, 80)],
+            val_qids=va_qids,
+            doc_ids=doc_ids,
+            val_qrels=va_qrels,
+            beam_branches=4,
+            beam_leaves=10,
+            epochs=3,
+            soft_epochs=4,
+            batch_size=16,
+        )
+        ids_before, sc_before, _ = eng.search(va_q[0], q_text=texts[60], beam_branches=4, beam_leaves=10, top_k=10)
+        self.assertGreater(len(ids_before), 0)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ckpt = os.path.join(tmp, "htmem.pt")
+            eng.save(ckpt)
+            reloaded = HTMemEngine.load(ckpt, device="cpu")
+            ids_after, sc_after, _ = reloaded.search(va_q[0], q_text=texts[60], beam_branches=4, beam_leaves=10, top_k=10)
+            self.assertTrue(np.array_equal(ids_before, ids_after))
+            self.assertTrue(np.allclose(sc_before, sc_after, atol=1e-4))
+
+    def test_zero_leakage_guard(self):
+        assert_zero_leakage(["q1", "q2"], ["Hello World", "Second Query"], ["q3"], ["Third Query"])
+        with self.assertRaises(AssertionError):
+            assert_zero_leakage(["q1"], ["Hello World"], ["q1"], ["Different Text"])
+        with self.assertRaises(AssertionError):
+            assert_zero_leakage(["q1"], ["  hello world "], ["q2"], ["Hello World"])
+
+
+if __name__ == "__main__":
+    unittest.main()
