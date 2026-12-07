@@ -66,10 +66,16 @@ flowchart TD
 | **HERB 3B 30-Prod (`bge`, 38.5k)** | `0.2676` | `0.2658` (`133.2s`) | `0.3032` (`218.1s`) | **`0.3710`** *(+6.78%p, `50.1s`)* |
 | **Orthogonal Synergy (`MultiHop bge`)** | — | — | `Sym-Top3 Full-Scan: 0.8395` | **`Sym-Top3 Docs + HierTokTree: 0.8784` (`AllG 87.55%`!)** |
 
-### 4. Zero-Query (`0` Real Queries) & Few-Shot Warm-Start (`Track 10`)
-- **0.0s Zero-Training**: `Cold Dense Tree + SPLADE Leaf Scalpel` beats 100% Frozen Dense Full-Scan on 4/6 suites (`MultiHop EG2 103.1%`, `MultiHop bge 108.2%`, `HERB 3A 102.8%`, `HERB 3B 114.4%`).
-- **Zero-Query Synthetic Self-Training (`Qwen2.5-1.5B` Single+NeighborPair)**: `MultiHop EG2` hits **`0.7207`** (`103.0%`, beating 100% Hybrid & 100% Zero-Query Full-Scan LoRA).
-- **Synthetic Pretrain + `10–25` Real Queries Warm-Start (`2–7s` fine-tune)**: Eliminates few-shot collapse (`+6.0%p to +13.5%p` at `10` queries) and delivers a **`2×` real-label multiplier** (`MultiHop EG2 Synth+25 Real = 0.7527 > Cold 50 Real 0.7319`).
+### 4. Zero-Query (`0` Real Queries), Zero-LLM Pure-Document Cold-Start & Few-Shot Warm-Start (`Tracks 10 & 13`)
+- **0.0s Zero-Training (`P0`)**: Balanced Dense Tree + Symmetric Branch-Local Centering + `Leaf-Local-IDF / Residual 0.25` beats 100% Frozen Dense Full-Scan on **6/6 splits** (`MultiHop EG2 0.7282 [104.1%]`, `Legal 0.4399 [101.6%]`, `HERB 3B 0.1774 [115.1%]`).
+- **Zero-LLM Pure-Document Self-Training (`0.6–19.9s` prep, `25×–880×` faster than `Qwen2.5-1.5B` LLM synth)**:
+  - **`CoIR/cosqa`**: `1.3s` Python AST docstring+signature crop + 2-doc concat (`P2`) hits **`0.4604` (`MRR 0.3687`)** at `4.24%` active — matching `9,020` real-query supervised 100% Full-Scan LoRA (`0.4607`) with **0 real queries & 0 LLM calls**.
+  - **`MultiHop-RAG (EG2)`**: `0.6s` 2-doc sentence concatenation (`P2 + Res25`) reaches **`0.7384` (`AllGold 0.6189`)**, beating 8-minute `Qwen2.5-1.5B` LLM-Synth (`0.7203`) on Day 0 (`+1.81%p`) AND at `10 / 25 / 50` real-query warm-start (`0.7398 / 0.7583 / 0.7715` vs `Qwen 0.6792 / 0.7527 / 0.7686`).
+
+### 5. Official `LIMIT` Theorem 1 Proof, Fair 5-Seed ICML Competitors & `300k` Real `MS MARCO` (`Track 14`, RTX PRO 6000)
+- **Official `LIMIT` (Weller et al., ICLR 2026 — Theorem 1)**: At `d=8` (`LIMIT-small`), flat single-vector hits `R@2 = 0.5550 (hard_rank=8)` while `HT-MEM` over the identical frozen `V_8` reaches **`R@2 = 0.9975 (+44.25%p, hard_rank=45 [5.6× d], eff_rank=33.18)`**. On `LIMIT-full` (`50k` docs), breaks through at `d=64/128` (`15×` Poly / `4.4×` LoRA, `hard_rank=150 > d`) and achieves **#1 frozen-index `R@2`** at full dim (`0.1000` BGE / `0.1067` EG2 at `2.0%` active).
+- **5-Seed Unseen-Product Rigor (`HERB 3A`, 0% overlap, `p=0.0001` paired bootstrap `n=10,000` — Theorem 2)**: `ReTreever-CA (ICML 2026)` collapses `-98%` (`0.3245 → 0.0073 ± 0.0040`) and `Search-Adaptor (ACL 2024)` collapses `-86%` (`0.4065 → 0.0559 ± 0.0014`), while **`HT-MEM v4.1 Dual` finishes #1 overall (`0.2360 ± 0.0171`, `MRR 0.3816`, `R@20 0.0810`, `2.3%` active, `3.63ms`)**, beating `Poly-Encoder` (`0.2307`) at `43×` fewer scanned docs.
+- **Real `MS MARCO 300,000` Passages vs. C++ `FAISS`**: `HT-MEM v4.1 depth=3` builds in **`14.34s` (`25.6×` faster than `FAISS HNSWFlat` `367.18s`)** at **`97.1%` fill** (`649 MB`), running in **`2.47ms` (`405 QPS`, `Dev 0.7832`, `DL19 0.6948`)** — `3.0×–14.1×` faster than `FAISS IVFFlat` (`34.8ms`) and `+4.91%p` Dev / `+2.95%p` DL19 above `FAISS IVFPQ`.
 
 ---
 
@@ -83,6 +89,8 @@ flowchart TD
 - [docs/TRACK10_ZERO_QUERY_SELF_TRAINING.md](docs/TRACK10_ZERO_QUERY_SELF_TRAINING.md) — Zero-Query Synthetic Self-Training & Few-Shot Bridge Curves
 - [docs/TRACK11_DOMAIN_BENCHMARKS.md](docs/TRACK11_DOMAIN_BENCHMARKS.md) — Specialist Domain Suite (`LegalBench-RAG`, `FiQA`, `CoSQA`, `NFCorpus`)
 - [docs/TRACK12_SYMMETRIC_LORA_SHOWDOWN.md](docs/TRACK12_SYMMETRIC_LORA_SHOWDOWN.md) — Symmetric Full-Reindex LoRA vs. Query-Only LoRA vs. `TextE2E-O1` & Synergy Proof
+- [docs/TRACK13_PURE_DOC_COLDSTART.md](docs/TRACK13_PURE_DOC_COLDSTART.md) — Zero-LLM Pure-Document Cold-Start Self-Training (`0.0–19.9s` vs 8-min LLM Synth)
+- [docs/TRACK14_LIMIT_COMPETITORS_AND_MSMARCO.md](docs/TRACK14_LIMIT_COMPETITORS_AND_MSMARCO.md) — Official `LIMIT` Theorem 1 Proof, 5-Seed Fair ICML Competitors (`ReTreever-CA`, `Poly-Encoder`, `Search-Adaptor`), & `300k` Real `MS MARCO` vs. `FAISS`
 
 ---
 
