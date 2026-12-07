@@ -1,0 +1,203 @@
+[
+  {
+    "title": "TRACK 7 JOINT SINGLE-TREE | HERB | bge-small 384d + kure_sparse_nano",
+    "dataset": "herb",
+    "track4_refs": [
+      {
+        "method": "SparseHTMem E2E (1-Hop, TermGate+Latent)",
+        "nDCG@10": 0.4407,
+        "MRR@10": 0.6684,
+        "Recall@10": 0.1136,
+        "Recall@20": 0.1721,
+        "ExactR1": " 99.5/100.0",
+        "Act%": 2.09,
+        "Q_ms": 4.55,
+        "Params": 4212343,
+        "Fit_s": 128.9
+      },
+      {
+        "method": "SparseHTMem E2E Full (Soft=0.08,H2=0.65)",
+        "nDCG@10": 0.4542,
+        "MRR@10": 0.6523,
+        "Recall@10": 0.1218,
+        "Recall@20": 0.1851,
+        "ExactR1": " 99.5/100.0",
+        "Act%": 5.39,
+        "Q_ms": 16.21,
+        "Params": 4828665,
+        "Fit_s": 128.9
+      },
+      {
+        "method": "Dense HT-MEM v4 (bge-small 384d)",
+        "nDCG@10": 0.3591,
+        "MRR@10": 0.5749,
+        "Recall@10": 0.0835,
+        "Recall@20": 0.137,
+        "ExactR1": " 98.5/100.0",
+        "Act%": 1.7,
+        "Q_ms": 6.05,
+        "Params": 6941541,
+        "Fit_s": 107.9
+      },
+      {
+        "method": "Hybrid HT-MEM (zscore,ws=0.55)",
+        "nDCG@10": 0.4855,
+        "MRR@10": 0.7108,
+        "Recall@10": 0.1336,
+        "Recall@20": 0.2059,
+        "ExactR1": " 99.5/100.0",
+        "Act%": 7.09,
+        "Q_ms": 22.26,
+        "Params": 11770206,
+        "Fit_s": 236.8
+      }
+    ],
+    "rows": [
+      {
+        "method": "Joint Single-Tree Cold (Zero-Label)",
+        "nDCG@10": 0.1426,
+        "MRR@10": 0.2729,
+        "Recall@10": 0.0183,
+        "Recall@20": 0.0298,
+        "ExactR1": " 98.5/100.0",
+        "Act%": 2.01,
+        "Q_ms": 1.77,
+        "Params": 0,
+        "Fit_s": 11.6
+      },
+      {
+        "method": "Joint Single-Tree HT-MEM (1-Hop, Adaptive Gate)",
+        "nDCG@10": 0.4399,
+        "MRR@10": 0.6351,
+        "Recall@10": 0.1161,
+        "Recall@20": 0.1819,
+        "ExactR1": " 98.5/100.0",
+        "Act%": 1.97,
+        "Q_ms": 4.09,
+        "Params": 3050461,
+        "Fit_s": 144.1
+      },
+      {
+        "method": "Joint Single-Tree HT-MEM Full (S=0.15,H2=0.75)",
+        "nDCG@10": 0.434,
+        "MRR@10": 0.6306,
+        "Recall@10": 0.1169,
+        "Recall@20": 0.1841,
+        "ExactR1": " 98.5/100.0",
+        "Act%": 6.26,
+        "Q_ms": 9.15,
+        "Params": 4044224,
+        "Fit_s": 144.1
+      }
+    ],
+    "details": {
+      "active_vocab": 13929,
+      "n_branches": 32,
+      "n_leaves": 1571,
+      "max_leaves_per_branch": 102,
+      "learned_len_pow": 0.2267,
+      "rho_root": 0.6099,
+      "rho_score": 0.7023,
+      "soft_alpha_bar": 0.4932,
+      "branch_route_bias": {
+        "mean": -0.066,
+        "std": 0.0853,
+        "min": -0.2794,
+        "p10": -0.1697,
+        "p50": -0.0703,
+        "p90": 0.0747,
+        "max": 0.1075
+      },
+      "branch_score_bias": {
+        "mean": 0.3588,
+        "std": 0.0705,
+        "min": 0.2231,
+        "p10": 0.2738,
+        "p50": 0.3528,
+        "p90": 0.462,
+        "max": 0.5059
+      },
+      "val_cal": {
+        "delta_r": -0.5,
+        "delta_s": -0.8,
+        "use_soft_rescue": 1.0,
+        "w_soft": 0.15,
+        "w_hop2": 0.75,
+        "hop2_delta": 0.0,
+        "prf_beta": 0.0,
+        "hop2_lat_w": 0.85,
+        "val_obj": 0.37459
+      },
+      "gate_test_stats": {
+        "alpha_route": {
+          "mean": 0.3575,
+          "std": 0.0315,
+          "min": 0.3025,
+          "p10": 0.3248,
+          "p50": 0.3496,
+          "p90": 0.4054,
+          "max": 0.4484
+        },
+        "alpha_score": {
+          "mean": 0.485,
+          "std": 0.055,
+          "min": 0.3731,
+          "p10": 0.403,
+          "p50": 0.4936,
+          "p90": 0.5484,
+          "max": 0.6164
+        },
+        "alpha_score_branch_mean": {
+          "mean": 0.5765,
+          "std": 0.0586,
+          "min": 0.4459,
+          "p10": 0.486,
+          "p50": 0.5881,
+          "p90": 0.644,
+          "max": 0.7046
+        },
+        "lowest_alpha_dense_queries": [
+          {
+            "qid": "WorkFlowGenie_ans_005",
+            "alpha_score": 0.3731,
+            "alpha_route": 0.4225,
+            "text": "Could you provide the links to the PRs for integrating GraphQL for enhanced data querying in WorkFlowGenie tha"
+          },
+          {
+            "qid": "ConnectForce_ans_008",
+            "alpha_score": 0.3749,
+            "alpha_route": 0.4285,
+            "text": "Could you provide the links to the PRs for the AI-driven data anomaly detection feature in ConnectForce that n"
+          },
+          {
+            "qid": "SearchFlow_ans_017",
+            "alpha_score": 0.3843,
+            "alpha_route": 0.4298,
+            "text": "Could you provide links to the approved PRs for the NLP enhancements in SearchFlow that need to be closed?"
+          }
+        ],
+        "highest_alpha_sparse_queries": [
+          {
+            "qid": "FlowForce_ans_004",
+            "alpha_score": 0.6164,
+            "alpha_route": 0.3095,
+            "text": "What issues were reported by customers for the previous release of FlowForce?"
+          },
+          {
+            "qid": "ContextForce_ans_007",
+            "alpha_score": 0.6131,
+            "alpha_route": 0.3257,
+            "text": "Find names of companies that reported issues with the previous release of ContextForce?"
+          },
+          {
+            "qid": "LeadForce_ans_006",
+            "alpha_score": 0.6009,
+            "alpha_route": 0.3049,
+            "text": "What strengths were highlighted by customers for the previous release of LeadForce?"
+          }
+        ]
+      },
+      "ablations": {}
+    }
+  }
+]

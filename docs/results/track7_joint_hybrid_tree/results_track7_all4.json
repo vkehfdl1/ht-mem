@@ -1,0 +1,1262 @@
+[
+  {
+    "title": "TRACK 7 JOINT SINGLE-TREE | MULTIHOP | EG3-300M 768d + kure_sparse_nano",
+    "dataset": "multihop",
+    "track4_refs": [
+      {
+        "method": "SparseHTMem E2E (1-Hop, TermGate+Latent)",
+        "nDCG@10": 0.8766,
+        "MRR@10": 0.9374,
+        "Recall@10": 0.9292,
+        "AllGold@10": 0.8566,
+        "ExactR1": "100.0/100.0",
+        "Act%": 27.21,
+        "Q_ms": 2.07,
+        "Params": 617151,
+        "Fit_s": 44.3
+      },
+      {
+        "method": "SparseHTMem E2E Full (Soft=0.15,H2=0.25)",
+        "nDCG@10": 0.8786,
+        "MRR@10": 0.939,
+        "Recall@10": 0.9358,
+        "AllGold@10": 0.8642,
+        "ExactR1": "100.0/100.0",
+        "Act%": 32.53,
+        "Q_ms": 2.94,
+        "Params": 1036353,
+        "Fit_s": 44.3
+      },
+      {
+        "method": "Dense HT-MEM v4 (EG3-300M 768d)",
+        "nDCG@10": 0.9181,
+        "MRR@10": 0.9613,
+        "Recall@10": 0.9648,
+        "AllGold@10": 0.9208,
+        "ExactR1": "100.0/100.0",
+        "Act%": 30.12,
+        "Q_ms": 1.58,
+        "Params": 1716325,
+        "Fit_s": 48.9
+      },
+      {
+        "method": "Hybrid HT-MEM (minmax,ws=0.25)",
+        "nDCG@10": 0.9204,
+        "MRR@10": 0.9613,
+        "Recall@10": 0.966,
+        "AllGold@10": 0.9245,
+        "ExactR1": "100.0/100.0",
+        "Act%": 62.66,
+        "Q_ms": 4.52,
+        "Params": 2752678,
+        "Fit_s": 93.2
+      }
+    ],
+    "rows": [
+      {
+        "method": "Joint Single-Tree Cold (Zero-Label)",
+        "nDCG@10": 0.7133,
+        "MRR@10": 0.7907,
+        "Recall@10": 0.8314,
+        "AllGold@10": 0.5887,
+        "ExactR1": "100.0/100.0",
+        "Act%": 27.72,
+        "Q_ms": 0.99,
+        "Params": 0,
+        "Fit_s": 0.4
+      },
+      {
+        "method": "Abl 1: Joint Tree + Fixed Scalar Gate (1-Hop)",
+        "nDCG@10": 0.9154,
+        "MRR@10": 0.9604,
+        "Recall@10": 0.9623,
+        "AllGold@10": 0.9132,
+        "ExactR1": "100.0/100.0",
+        "Act%": 26.96,
+        "Q_ms": 1.99,
+        "Params": 1294021,
+        "Fit_s": 77.7
+      },
+      {
+        "method": "Abl 1: Joint Tree + Fixed Scalar Gate (Full)",
+        "nDCG@10": 0.917,
+        "MRR@10": 0.9607,
+        "Recall@10": 0.966,
+        "AllGold@10": 0.9208,
+        "ExactR1": "100.0/100.0",
+        "Act%": 31.06,
+        "Q_ms": 2.57,
+        "Params": 2378152,
+        "Fit_s": 77.7
+      },
+      {
+        "method": "Abl 2: Dense-Only Tree + Sparse Keys (1-Hop)",
+        "nDCG@10": 0.9179,
+        "MRR@10": 0.9648,
+        "Recall@10": 0.9613,
+        "AllGold@10": 0.9094,
+        "ExactR1": "100.0/100.0",
+        "Act%": 24.78,
+        "Q_ms": 1.8,
+        "Params": 1324153,
+        "Fit_s": 80.3
+      },
+      {
+        "method": "Abl 2: Dense-Only Tree + Sparse Keys (Full)",
+        "nDCG@10": 0.9206,
+        "MRR@10": 0.9645,
+        "Recall@10": 0.9692,
+        "AllGold@10": 0.9245,
+        "ExactR1": "100.0/100.0",
+        "Act%": 31.66,
+        "Q_ms": 3.27,
+        "Params": 2408284,
+        "Fit_s": 80.3
+      },
+      {
+        "method": "Joint Single-Tree HT-MEM (1-Hop, Adaptive Gate)",
+        "nDCG@10": 0.9157,
+        "MRR@10": 0.9583,
+        "Recall@10": 0.9623,
+        "AllGold@10": 0.9132,
+        "ExactR1": "100.0/100.0",
+        "Act%": 27.28,
+        "Q_ms": 1.75,
+        "Params": 1319033,
+        "Fit_s": 74.7
+      },
+      {
+        "method": "Joint Single-Tree HT-MEM Full (S=0.00,H2=0.00)",
+        "nDCG@10": 0.9157,
+        "MRR@10": 0.9583,
+        "Recall@10": 0.9623,
+        "AllGold@10": 0.9132,
+        "ExactR1": "100.0/100.0",
+        "Act%": 27.28,
+        "Q_ms": 1.74,
+        "Params": 2403164,
+        "Fit_s": 74.7
+      }
+    ],
+    "details": {
+      "active_vocab": 14001,
+      "sp_latent_dim": 256,
+      "n_branches": 10,
+      "n_leaves": 49,
+      "max_leaves_per_branch": 8,
+      "learned_len_pow": 0.2112,
+      "rho_root": 0.6398,
+      "rho_score": 0.6971,
+      "soft_alpha_bar": 0.3865,
+      "branch_route_bias": {
+        "mean": -0.0757,
+        "std": 0.1144,
+        "min": -0.3167,
+        "p10": -0.2239,
+        "p50": -0.0238,
+        "p90": 0.021,
+        "max": 0.0667
+      },
+      "branch_score_bias": {
+        "mean": -0.2211,
+        "std": 0.1318,
+        "min": -0.4054,
+        "p10": -0.3561,
+        "p50": -0.2646,
+        "p90": -0.0333,
+        "max": -0.0143
+      },
+      "val_cal": {
+        "delta_r": -0.5,
+        "delta_s": 0.0,
+        "use_soft_rescue": 0.0,
+        "w_soft": 0.0,
+        "w_hop2": 0.0,
+        "hop2_delta": 0.0,
+        "prf_beta": 0.0,
+        "hop2_lat_w": 0.0,
+        "val_obj": 0.94122
+      },
+      "gate_test_stats": {
+        "alpha_route": {
+          "mean": 0.3161,
+          "std": 0.014,
+          "min": 0.2721,
+          "p10": 0.2971,
+          "p50": 0.3163,
+          "p90": 0.334,
+          "max": 0.3522
+        },
+        "alpha_score": {
+          "mean": 0.3882,
+          "std": 0.0341,
+          "min": 0.2934,
+          "p10": 0.3506,
+          "p50": 0.3863,
+          "p90": 0.4323,
+          "max": 0.507
+        },
+        "alpha_score_branch_mean": {
+          "mean": 0.3329,
+          "std": 0.0367,
+          "min": 0.2276,
+          "p10": 0.2922,
+          "p50": 0.3271,
+          "p90": 0.379,
+          "max": 0.4582
+        },
+        "lowest_alpha_dense_queries": [
+          {
+            "qid": "q_1551",
+            "alpha_score": 0.2934,
+            "alpha_route": 0.3073,
+            "text": "Which platform, featured on Sporting News, provides a $1,000 Bonus Bet to new Vermont sign-ups for their first"
+          },
+          {
+            "qid": "q_0136",
+            "alpha_score": 0.3059,
+            "alpha_route": 0.3463,
+            "text": "Who is the San Francisco 49ers player that has recently been a valuable fantasy football pick according to Spo"
+          },
+          {
+            "qid": "q_1805",
+            "alpha_score": 0.312,
+            "alpha_route": 0.3522,
+            "text": "Who is the player recognized by Sporting News as the top wide receiver for Week 14 and might face challenges i"
+          }
+        ],
+        "highest_alpha_sparse_queries": [
+          {
+            "qid": "q_0754",
+            "alpha_score": 0.507,
+            "alpha_route": 0.3063,
+            "text": "Does the article from The Age suggest that 'People with an Aboriginal ancestor' have the same process to ident"
+          },
+          {
+            "qid": "q_0182",
+            "alpha_score": 0.4946,
+            "alpha_route": 0.3248,
+            "text": "Does 'The Guardian' article suggest that Manchester United has been successful in their recent matches, in con"
+          },
+          {
+            "qid": "q_0459",
+            "alpha_score": 0.4891,
+            "alpha_route": 0.3258,
+            "text": "Does 'The Guardian' article suggest that Manchester United's commercial operation is less successful than Manc"
+          }
+        ]
+      },
+      "ablations": {
+        "fixed_scalar_gate": {
+          "val_cal": {
+            "delta_r": 0.0,
+            "delta_s": 0.0,
+            "use_soft_rescue": 1.0,
+            "w_soft": 0.65,
+            "w_hop2": 0.0,
+            "hop2_delta": 0.0,
+            "prf_beta": 0.0,
+            "hop2_lat_w": 0.0,
+            "val_obj": 0.94406
+          },
+          "alpha_route": {
+            "mean": 0.4319,
+            "std": 0.0,
+            "min": 0.4319,
+            "p10": 0.4319,
+            "p50": 0.4319,
+            "p90": 0.4319,
+            "max": 0.4319
+          },
+          "alpha_score": {
+            "mean": 0.3709,
+            "std": 0.0,
+            "min": 0.3709,
+            "p10": 0.3709,
+            "p50": 0.3709,
+            "p90": 0.3709,
+            "max": 0.3709
+          }
+        },
+        "dense_only_tree": {
+          "val_cal": {
+            "delta_r": -1.0,
+            "delta_s": 0.4,
+            "use_soft_rescue": 1.0,
+            "w_soft": 0.06,
+            "w_hop2": 0.75,
+            "hop2_delta": 0.0,
+            "prf_beta": 0.0,
+            "hop2_lat_w": 0.85,
+            "val_obj": 0.93773
+          },
+          "n_leaves": 54,
+          "max_leaves_per_branch": 9,
+          "alpha_route": {
+            "mean": 0.2145,
+            "std": 0.0116,
+            "min": 0.1809,
+            "p10": 0.1996,
+            "p50": 0.2146,
+            "p90": 0.2288,
+            "max": 0.2446
+          },
+          "alpha_score": {
+            "mean": 0.4702,
+            "std": 0.0307,
+            "min": 0.3745,
+            "p10": 0.4262,
+            "p50": 0.4751,
+            "p90": 0.5053,
+            "max": 0.5682
+          }
+        }
+      }
+    }
+  },
+  {
+    "title": "TRACK 7 JOINT SINGLE-TREE | HIPPOCAMP | EG3-300M 768d + kure_sparse_nano",
+    "dataset": "hippocamp",
+    "track4_refs": [
+      {
+        "method": "SparseHTMem E2E (1-Hop, TermGate+Latent)",
+        "nDCG@10": 0.6152,
+        "MRR@10": 0.6421,
+        "Recall@10": 0.6718,
+        "AllGold@10": 0.6034,
+        "ExactR1": "100.0/100.0",
+        "Act%": 20.47,
+        "Q_ms": 1.66,
+        "Params": 834642,
+        "Fit_s": 25.4
+      },
+      {
+        "method": "SparseHTMem E2E Full (Soft=0.04,H2=0.00)",
+        "nDCG@10": 0.6322,
+        "MRR@10": 0.6582,
+        "Recall@10": 0.6851,
+        "AllGold@10": 0.6207,
+        "ExactR1": "100.0/100.0",
+        "Act%": 23.1,
+        "Q_ms": 2.51,
+        "Params": 1450964,
+        "Fit_s": 25.4
+      },
+      {
+        "method": "Dense HT-MEM v4 (EG3-300M 768d)",
+        "nDCG@10": 0.7526,
+        "MRR@10": 0.7744,
+        "Recall@10": 0.801,
+        "AllGold@10": 0.7241,
+        "ExactR1": "100.0/100.0",
+        "Act%": 18.71,
+        "Q_ms": 2.11,
+        "Params": 2480229,
+        "Fit_s": 20.6
+      },
+      {
+        "method": "Hybrid HT-MEM (zscore,ws=0.20)",
+        "nDCG@10": 0.7606,
+        "MRR@10": 0.7848,
+        "Recall@10": 0.8022,
+        "AllGold@10": 0.7241,
+        "ExactR1": "100.0/100.0",
+        "Act%": 41.81,
+        "Q_ms": 4.62,
+        "Params": 3931193,
+        "Fit_s": 46.0
+      }
+    ],
+    "rows": [
+      {
+        "method": "Joint Single-Tree Cold (Zero-Label)",
+        "nDCG@10": 0.6778,
+        "MRR@10": 0.7063,
+        "Recall@10": 0.7289,
+        "AllGold@10": 0.6552,
+        "ExactR1": "100.0/100.0",
+        "Act%": 16.45,
+        "Q_ms": 0.7,
+        "Params": 0,
+        "Fit_s": 0.8
+      },
+      {
+        "method": "Abl 1: Joint Tree + Fixed Scalar Gate (1-Hop)",
+        "nDCG@10": 0.7337,
+        "MRR@10": 0.7728,
+        "Recall@10": 0.7761,
+        "AllGold@10": 0.7069,
+        "ExactR1": "100.0/100.0",
+        "Act%": 17.22,
+        "Q_ms": 2.08,
+        "Params": 1757528,
+        "Fit_s": 37.4
+      },
+      {
+        "method": "Abl 1: Joint Tree + Fixed Scalar Gate (Full)",
+        "nDCG@10": 0.7369,
+        "MRR@10": 0.7732,
+        "Recall@10": 0.7836,
+        "AllGold@10": 0.7126,
+        "ExactR1": "100.0/100.0",
+        "Act%": 17.9,
+        "Q_ms": 2.73,
+        "Params": 3366459,
+        "Fit_s": 37.4
+      },
+      {
+        "method": "Abl 2: Dense-Only Tree + Sparse Keys (1-Hop)",
+        "nDCG@10": 0.7463,
+        "MRR@10": 0.7832,
+        "Recall@10": 0.7879,
+        "AllGold@10": 0.7069,
+        "ExactR1": "100.0/100.0",
+        "Act%": 18.19,
+        "Q_ms": 2.25,
+        "Params": 1779478,
+        "Fit_s": 37.8
+      },
+      {
+        "method": "Abl 2: Dense-Only Tree + Sparse Keys (Full)",
+        "nDCG@10": 0.7528,
+        "MRR@10": 0.7908,
+        "Recall@10": 0.7942,
+        "AllGold@10": 0.7126,
+        "ExactR1": "100.0/100.0",
+        "Act%": 19.73,
+        "Q_ms": 2.93,
+        "Params": 3388409,
+        "Fit_s": 37.8
+      },
+      {
+        "method": "Joint Single-Tree HT-MEM (1-Hop, Adaptive Gate)",
+        "nDCG@10": 0.7333,
+        "MRR@10": 0.7681,
+        "Recall@10": 0.7832,
+        "AllGold@10": 0.7126,
+        "ExactR1": "100.0/100.0",
+        "Act%": 17.42,
+        "Q_ms": 2.12,
+        "Params": 1782550,
+        "Fit_s": 37.5
+      },
+      {
+        "method": "Joint Single-Tree HT-MEM Full (S=0.35,H2=0.65)",
+        "nDCG@10": 0.7497,
+        "MRR@10": 0.7802,
+        "Recall@10": 0.7988,
+        "AllGold@10": 0.7299,
+        "ExactR1": "100.0/100.0",
+        "Act%": 20.22,
+        "Q_ms": 4.37,
+        "Params": 3391481,
+        "Fit_s": 37.5
+      }
+    ],
+    "details": {
+      "active_vocab": 15172,
+      "sp_latent_dim": 256,
+      "n_branches": 15,
+      "n_leaves": 108,
+      "max_leaves_per_branch": 14,
+      "learned_len_pow": 0.215,
+      "rho_root": 0.5292,
+      "rho_score": 0.474,
+      "soft_alpha_bar": 0.4351,
+      "branch_route_bias": {
+        "mean": -0.0295,
+        "std": 0.0154,
+        "min": -0.05,
+        "p10": -0.0476,
+        "p50": -0.0336,
+        "p90": -0.0057,
+        "max": -0.0
+      },
+      "branch_score_bias": {
+        "mean": -0.0285,
+        "std": 0.0171,
+        "min": -0.0485,
+        "p10": -0.0463,
+        "p50": -0.0301,
+        "p90": -0.0131,
+        "max": 0.0179
+      },
+      "val_cal": {
+        "delta_r": 1.0,
+        "delta_s": 0.0,
+        "use_soft_rescue": 1.0,
+        "w_soft": 0.35,
+        "w_hop2": 0.65,
+        "hop2_delta": 0.0,
+        "prf_beta": 0.55,
+        "hop2_lat_w": 0.75,
+        "val_obj": 0.81648
+      },
+      "gate_test_stats": {
+        "alpha_route": {
+          "mean": 0.6651,
+          "std": 0.0456,
+          "min": 0.5909,
+          "p10": 0.6068,
+          "p50": 0.6663,
+          "p90": 0.7279,
+          "max": 0.7451
+        },
+        "alpha_score": {
+          "mean": 0.4429,
+          "std": 0.0524,
+          "min": 0.3659,
+          "p10": 0.3793,
+          "p50": 0.4366,
+          "p90": 0.5165,
+          "max": 0.5417
+        },
+        "alpha_score_branch_mean": {
+          "mean": 0.4352,
+          "std": 0.0517,
+          "min": 0.3598,
+          "p10": 0.3729,
+          "p50": 0.4306,
+          "p90": 0.508,
+          "max": 0.5346
+        },
+        "lowest_alpha_dense_queries": [
+          {
+            "qid": "Victoria_profiling_3",
+            "alpha_score": 0.3659,
+            "alpha_route": 0.5918,
+            "text": "What might be a good way for me to spend the afternoon on Friday, November 14, 2025?"
+          },
+          {
+            "qid": "Bei_factual_retention_169",
+            "alpha_score": 0.3708,
+            "alpha_route": 0.5934,
+            "text": "What are the course hours of SC4001?"
+          },
+          {
+            "qid": "Victoria_profiling_13",
+            "alpha_score": 0.3726,
+            "alpha_route": 0.6028,
+            "text": "Please formulate a work plan for the user from 12:00 noon to 5:00 p.m. on December 5, 2025."
+          }
+        ],
+        "highest_alpha_sparse_queries": [
+          {
+            "qid": "Adam_factual_retention_9",
+            "alpha_score": 0.5417,
+            "alpha_route": 0.7434,
+            "text": "A client asked if, after returning or destroying confidential information under the InfoMagnet NDA, they can s"
+          },
+          {
+            "qid": "Adam_factual_retention_44",
+            "alpha_score": 0.5399,
+            "alpha_route": 0.743,
+            "text": "A client asked what happens under the joint venture agreement between Fujitsu and Transphorm if one of the com"
+          },
+          {
+            "qid": "Adam_factual_retention_55",
+            "alpha_score": 0.5391,
+            "alpha_route": 0.7451,
+            "text": "A client asked whether the sponsorship agreement between Ford and iVillage includes any clause that gives eith"
+          }
+        ]
+      },
+      "ablations": {
+        "fixed_scalar_gate": {
+          "val_cal": {
+            "delta_r": 0.0,
+            "delta_s": -0.4,
+            "use_soft_rescue": 0.0,
+            "w_soft": 0.0,
+            "w_hop2": 0.35,
+            "hop2_delta": 0.0,
+            "prf_beta": 0.0,
+            "hop2_lat_w": 0.85,
+            "val_obj": 0.81079
+          },
+          "alpha_route": {
+            "mean": 0.4853,
+            "std": 0.0,
+            "min": 0.4853,
+            "p10": 0.4853,
+            "p50": 0.4853,
+            "p90": 0.4853,
+            "max": 0.4853
+          },
+          "alpha_score": {
+            "mean": 0.3859,
+            "std": 0.0,
+            "min": 0.3859,
+            "p10": 0.3859,
+            "p50": 0.3859,
+            "p90": 0.3859,
+            "max": 0.3859
+          }
+        },
+        "dense_only_tree": {
+          "val_cal": {
+            "delta_r": 0.5,
+            "delta_s": 0.0,
+            "use_soft_rescue": 1.0,
+            "w_soft": 0.35,
+            "w_hop2": 0.0,
+            "hop2_delta": 0.0,
+            "prf_beta": 0.0,
+            "hop2_lat_w": 0.0,
+            "val_obj": 0.81873
+          },
+          "n_leaves": 105,
+          "max_leaves_per_branch": 15,
+          "alpha_route": {
+            "mean": 0.5584,
+            "std": 0.0653,
+            "min": 0.471,
+            "p10": 0.4818,
+            "p50": 0.5503,
+            "p90": 0.6513,
+            "max": 0.6754
+          },
+          "alpha_score": {
+            "mean": 0.4453,
+            "std": 0.0659,
+            "min": 0.3536,
+            "p10": 0.3659,
+            "p50": 0.4403,
+            "p90": 0.5378,
+            "max": 0.56
+          }
+        }
+      }
+    }
+  },
+  {
+    "title": "TRACK 7 JOINT SINGLE-TREE | SCIFACT | EG3-300M 768d + kure_sparse_nano",
+    "dataset": "scifact",
+    "track4_refs": [
+      {
+        "method": "SparseHTMem E2E (1-Hop, TermGate+Latent)",
+        "nDCG@10": 0.7985,
+        "MRR@10": 0.7842,
+        "Recall@10": 0.8619,
+        "AllGold@10": 0.8533,
+        "ExactR1": "100.0/100.0",
+        "Act%": 10.99,
+        "Q_ms": 2.66,
+        "Params": 1348930,
+        "Fit_s": 71.0
+      },
+      {
+        "method": "SparseHTMem E2E Full (Soft=0.04,H2=0.25)",
+        "nDCG@10": 0.7953,
+        "MRR@10": 0.7773,
+        "Recall@10": 0.8646,
+        "AllGold@10": 0.8567,
+        "ExactR1": "100.0/100.0",
+        "Act%": 16.51,
+        "Q_ms": 7.77,
+        "Params": 1965252,
+        "Fit_s": 71.0
+      },
+      {
+        "method": "Dense HT-MEM v4 (EG3-300M 768d)",
+        "nDCG@10": 0.8414,
+        "MRR@10": 0.8257,
+        "Recall@10": 0.9042,
+        "AllGold@10": 0.8967,
+        "ExactR1": "100.0/100.0",
+        "Act%": 11.35,
+        "Q_ms": 3.01,
+        "Params": 3176037,
+        "Fit_s": 34.8
+      },
+      {
+        "method": "Hybrid HT-MEM (zscore,ws=0.10)",
+        "nDCG@10": 0.8483,
+        "MRR@10": 0.834,
+        "Recall@10": 0.9076,
+        "AllGold@10": 0.9,
+        "ExactR1": "100.0/100.0",
+        "Act%": 27.86,
+        "Q_ms": 10.78,
+        "Params": 5141289,
+        "Fit_s": 105.7
+      }
+    ],
+    "rows": [
+      {
+        "method": "Joint Single-Tree Cold (Zero-Label)",
+        "nDCG@10": 0.7362,
+        "MRR@10": 0.708,
+        "Recall@10": 0.8461,
+        "AllGold@10": 0.8333,
+        "ExactR1": "100.0/100.0",
+        "Act%": 9.58,
+        "Q_ms": 1.17,
+        "Params": 0,
+        "Fit_s": 2.3
+      },
+      {
+        "method": "Abl 1: Joint Tree + Fixed Scalar Gate (1-Hop)",
+        "nDCG@10": 0.8486,
+        "MRR@10": 0.8312,
+        "Recall@10": 0.9186,
+        "AllGold@10": 0.91,
+        "ExactR1": "100.0/100.0",
+        "Act%": 9.72,
+        "Q_ms": 3.51,
+        "Params": 2719048,
+        "Fit_s": 85.5
+      },
+      {
+        "method": "Abl 1: Joint Tree + Fixed Scalar Gate (Full)",
+        "nDCG@10": 0.8507,
+        "MRR@10": 0.8329,
+        "Recall@10": 0.9219,
+        "AllGold@10": 0.9133,
+        "ExactR1": "100.0/100.0",
+        "Act%": 10.23,
+        "Q_ms": 5.28,
+        "Params": 4327979,
+        "Fit_s": 85.5
+      },
+      {
+        "method": "Abl 2: Dense-Only Tree + Sparse Keys (1-Hop)",
+        "nDCG@10": 0.8505,
+        "MRR@10": 0.8348,
+        "Recall@10": 0.9056,
+        "AllGold@10": 0.9,
+        "ExactR1": "100.0/100.0",
+        "Act%": 9.64,
+        "Q_ms": 3.2,
+        "Params": 2734872,
+        "Fit_s": 89.2
+      },
+      {
+        "method": "Abl 2: Dense-Only Tree + Sparse Keys (Full)",
+        "nDCG@10": 0.8505,
+        "MRR@10": 0.8348,
+        "Recall@10": 0.9056,
+        "AllGold@10": 0.9,
+        "ExactR1": "100.0/100.0",
+        "Act%": 9.64,
+        "Q_ms": 3.21,
+        "Params": 4343803,
+        "Fit_s": 89.2
+      },
+      {
+        "method": "Joint Single-Tree HT-MEM (1-Hop, Adaptive Gate)",
+        "nDCG@10": 0.8397,
+        "MRR@10": 0.8204,
+        "Recall@10": 0.9089,
+        "AllGold@10": 0.9033,
+        "ExactR1": "100.0/100.0",
+        "Act%": 9.76,
+        "Q_ms": 3.07,
+        "Params": 2744088,
+        "Fit_s": 85.8
+      },
+      {
+        "method": "Joint Single-Tree HT-MEM Full (S=0.06,H2=0.35)",
+        "nDCG@10": 0.846,
+        "MRR@10": 0.8242,
+        "Recall@10": 0.9249,
+        "AllGold@10": 0.92,
+        "ExactR1": "100.0/100.0",
+        "Act%": 14.25,
+        "Q_ms": 6.14,
+        "Params": 4353019,
+        "Fit_s": 85.8
+      }
+    ],
+    "details": {
+      "active_vocab": 15668,
+      "sp_latent_dim": 256,
+      "n_branches": 24,
+      "n_leaves": 340,
+      "max_leaves_per_branch": 23,
+      "learned_len_pow": 0.2047,
+      "rho_root": 0.6332,
+      "rho_score": 0.5273,
+      "soft_alpha_bar": 0.12,
+      "branch_route_bias": {
+        "mean": -0.1364,
+        "std": 0.0435,
+        "min": -0.2035,
+        "p10": -0.1927,
+        "p50": -0.1449,
+        "p90": -0.0743,
+        "max": -0.0568
+      },
+      "branch_score_bias": {
+        "mean": -0.1365,
+        "std": 0.0535,
+        "min": -0.2698,
+        "p10": -0.2069,
+        "p50": -0.1367,
+        "p90": -0.0742,
+        "max": -0.0388
+      },
+      "val_cal": {
+        "delta_r": -0.5,
+        "delta_s": -2.0,
+        "use_soft_rescue": 1.0,
+        "w_soft": 0.06,
+        "w_hop2": 0.35,
+        "hop2_delta": 0.0,
+        "prf_beta": 0.0,
+        "hop2_lat_w": 0.85,
+        "val_obj": 0.9461
+      },
+      "gate_test_stats": {
+        "alpha_route": {
+          "mean": 0.3158,
+          "std": 0.0334,
+          "min": 0.2472,
+          "p10": 0.2805,
+          "p50": 0.3104,
+          "p90": 0.3641,
+          "max": 0.4714
+        },
+        "alpha_score": {
+          "mean": 0.0903,
+          "std": 0.0133,
+          "min": 0.0589,
+          "p10": 0.0719,
+          "p50": 0.09,
+          "p90": 0.1085,
+          "max": 0.1239
+        },
+        "alpha_score_branch_mean": {
+          "mean": 0.0792,
+          "std": 0.0122,
+          "min": 0.0518,
+          "p10": 0.0631,
+          "p50": 0.0788,
+          "p90": 0.0958,
+          "max": 0.1077
+        },
+        "lowest_alpha_dense_queries": [
+          {
+            "qid": "1213",
+            "alpha_score": 0.0589,
+            "alpha_route": 0.2954,
+            "text": "The deregulated and prolonged activation of monocytes has deleterious effects in inflammatory diseases."
+          },
+          {
+            "qid": "975",
+            "alpha_score": 0.0626,
+            "alpha_route": 0.2486,
+            "text": "Primary pro-inflammatory cytokines induce secondary pro- and anti-inflammatory mediators."
+          },
+          {
+            "qid": "873",
+            "alpha_score": 0.0632,
+            "alpha_route": 0.323,
+            "text": "Obesity is determined solely by environmental factors."
+          }
+        ],
+        "highest_alpha_sparse_queries": [
+          {
+            "qid": "198",
+            "alpha_score": 0.1239,
+            "alpha_route": 0.2983,
+            "text": "CCL19 is absent within dLNs."
+          },
+          {
+            "qid": "1163",
+            "alpha_score": 0.1184,
+            "alpha_route": 0.2815,
+            "text": "The DdrB protein from Deinococcus radiodurans is an alternative SSB."
+          },
+          {
+            "qid": "1086",
+            "alpha_score": 0.118,
+            "alpha_route": 0.3864,
+            "text": "Sildenafil improves erectile function in men who experience sexual dysfunction as a result of the use of SSRI "
+          }
+        ]
+      },
+      "ablations": {
+        "fixed_scalar_gate": {
+          "val_cal": {
+            "delta_r": 0.0,
+            "delta_s": -0.8,
+            "use_soft_rescue": 0.0,
+            "w_soft": 0.0,
+            "w_hop2": 0.35,
+            "hop2_delta": 0.0,
+            "prf_beta": 0.0,
+            "hop2_lat_w": 0.85,
+            "val_obj": 0.93501
+          },
+          "alpha_route": {
+            "mean": 0.4369,
+            "std": 0.0,
+            "min": 0.4369,
+            "p10": 0.4369,
+            "p50": 0.4369,
+            "p90": 0.4369,
+            "max": 0.4369
+          },
+          "alpha_score": {
+            "mean": 0.2517,
+            "std": 0.0,
+            "min": 0.2517,
+            "p10": 0.2517,
+            "p50": 0.2517,
+            "p90": 0.2517,
+            "max": 0.2517
+          }
+        },
+        "dense_only_tree": {
+          "val_cal": {
+            "delta_r": -0.5,
+            "delta_s": -2.0,
+            "use_soft_rescue": 0.0,
+            "w_soft": 0.0,
+            "w_hop2": 0.0,
+            "hop2_delta": 0.0,
+            "prf_beta": 0.0,
+            "hop2_lat_w": 0.0,
+            "val_obj": 0.94366
+          },
+          "n_leaves": 331,
+          "max_leaves_per_branch": 23,
+          "alpha_route": {
+            "mean": 0.3087,
+            "std": 0.0221,
+            "min": 0.2582,
+            "p10": 0.283,
+            "p50": 0.3049,
+            "p90": 0.3386,
+            "max": 0.3864
+          },
+          "alpha_score": {
+            "mean": 0.0904,
+            "std": 0.0084,
+            "min": 0.0642,
+            "p10": 0.0803,
+            "p50": 0.0906,
+            "p90": 0.1009,
+            "max": 0.1164
+          }
+        }
+      }
+    }
+  },
+  {
+    "title": "TRACK 7 JOINT SINGLE-TREE | HERB | bge-small 384d + kure_sparse_nano",
+    "dataset": "herb",
+    "track4_refs": [
+      {
+        "method": "SparseHTMem E2E (1-Hop, TermGate+Latent)",
+        "nDCG@10": 0.4407,
+        "MRR@10": 0.6684,
+        "Recall@10": 0.1136,
+        "Recall@20": 0.1721,
+        "ExactR1": " 99.5/100.0",
+        "Act%": 2.09,
+        "Q_ms": 4.55,
+        "Params": 4212343,
+        "Fit_s": 128.9
+      },
+      {
+        "method": "SparseHTMem E2E Full (Soft=0.08,H2=0.65)",
+        "nDCG@10": 0.4542,
+        "MRR@10": 0.6523,
+        "Recall@10": 0.1218,
+        "Recall@20": 0.1851,
+        "ExactR1": " 99.5/100.0",
+        "Act%": 5.39,
+        "Q_ms": 16.21,
+        "Params": 4828665,
+        "Fit_s": 128.9
+      },
+      {
+        "method": "Dense HT-MEM v4 (bge-small 384d)",
+        "nDCG@10": 0.3591,
+        "MRR@10": 0.5749,
+        "Recall@10": 0.0835,
+        "Recall@20": 0.137,
+        "ExactR1": " 98.5/100.0",
+        "Act%": 1.7,
+        "Q_ms": 6.05,
+        "Params": 6941541,
+        "Fit_s": 107.9
+      },
+      {
+        "method": "Hybrid HT-MEM (zscore,ws=0.55)",
+        "nDCG@10": 0.4855,
+        "MRR@10": 0.7108,
+        "Recall@10": 0.1336,
+        "Recall@20": 0.2059,
+        "ExactR1": " 99.5/100.0",
+        "Act%": 7.09,
+        "Q_ms": 22.26,
+        "Params": 11770206,
+        "Fit_s": 236.8
+      }
+    ],
+    "rows": [
+      {
+        "method": "Joint Single-Tree Cold (Zero-Label)",
+        "nDCG@10": 0.1471,
+        "MRR@10": 0.2817,
+        "Recall@10": 0.0199,
+        "Recall@20": 0.0313,
+        "ExactR1": " 98.5/100.0",
+        "Act%": 1.97,
+        "Q_ms": 1.66,
+        "Params": 0,
+        "Fit_s": 13.9
+      },
+      {
+        "method": "Abl 1: Joint Tree + Fixed Scalar Gate (1-Hop)",
+        "nDCG@10": 0.4213,
+        "MRR@10": 0.6375,
+        "Recall@10": 0.11,
+        "Recall@20": 0.1754,
+        "ExactR1": " 98.5/100.0",
+        "Act%": 2.03,
+        "Q_ms": 4.39,
+        "Params": 3604093,
+        "Fit_s": 140.8
+      },
+      {
+        "method": "Abl 1: Joint Tree + Fixed Scalar Gate (Full)",
+        "nDCG@10": 0.4189,
+        "MRR@10": 0.6384,
+        "Recall@10": 0.1079,
+        "Recall@20": 0.1735,
+        "ExactR1": " 98.5/100.0",
+        "Act%": 2.19,
+        "Q_ms": 5.9,
+        "Params": 4786528,
+        "Fit_s": 140.8
+      },
+      {
+        "method": "Abl 2: Dense-Only Tree + Sparse Keys (1-Hop)",
+        "nDCG@10": 0.4821,
+        "MRR@10": 0.7022,
+        "Recall@10": 0.1342,
+        "Recall@20": 0.2022,
+        "ExactR1": " 98.5/100.0",
+        "Act%": 1.96,
+        "Q_ms": 3.65,
+        "Params": 3704413,
+        "Fit_s": 141.0
+      },
+      {
+        "method": "Abl 2: Dense-Only Tree + Sparse Keys (Full)",
+        "nDCG@10": 0.4815,
+        "MRR@10": 0.6844,
+        "Recall@10": 0.1346,
+        "Recall@20": 0.2061,
+        "ExactR1": " 98.5/100.0",
+        "Act%": 5.88,
+        "Q_ms": 8.73,
+        "Params": 4886848,
+        "Fit_s": 141.0
+      },
+      {
+        "method": "Joint Single-Tree HT-MEM (1-Hop, Adaptive Gate)",
+        "nDCG@10": 0.4626,
+        "MRR@10": 0.6668,
+        "Recall@10": 0.1293,
+        "Recall@20": 0.1959,
+        "ExactR1": " 98.5/100.0",
+        "Act%": 2.03,
+        "Q_ms": 4.08,
+        "Params": 3623005,
+        "Fit_s": 138.8
+      },
+      {
+        "method": "Joint Single-Tree HT-MEM Full (S=0.00,H2=0.00)",
+        "nDCG@10": 0.4626,
+        "MRR@10": 0.6668,
+        "Recall@10": 0.1293,
+        "Recall@20": 0.1959,
+        "ExactR1": " 98.5/100.0",
+        "Act%": 2.03,
+        "Q_ms": 3.63,
+        "Params": 4805440,
+        "Fit_s": 138.8
+      }
+    ],
+    "details": {
+      "active_vocab": 13929,
+      "sp_latent_dim": 384,
+      "n_branches": 32,
+      "n_leaves": 1560,
+      "max_leaves_per_branch": 123,
+      "learned_len_pow": 0.2358,
+      "rho_root": 0.6107,
+      "rho_score": 0.7142,
+      "soft_alpha_bar": 0.5909,
+      "branch_route_bias": {
+        "mean": -0.013,
+        "std": 0.1052,
+        "min": -0.2434,
+        "p10": -0.1325,
+        "p50": -0.0232,
+        "p90": 0.1439,
+        "max": 0.1812
+      },
+      "branch_score_bias": {
+        "mean": 0.3486,
+        "std": 0.0991,
+        "min": 0.0044,
+        "p10": 0.2555,
+        "p50": 0.363,
+        "p90": 0.4368,
+        "max": 0.5505
+      },
+      "val_cal": {
+        "delta_r": 0.0,
+        "delta_s": -0.4,
+        "use_soft_rescue": 0.0,
+        "w_soft": 0.0,
+        "w_hop2": 0.0,
+        "hop2_delta": 0.0,
+        "prf_beta": 0.0,
+        "hop2_lat_w": 0.0,
+        "val_obj": 0.34083
+      },
+      "gate_test_stats": {
+        "alpha_route": {
+          "mean": 0.5119,
+          "std": 0.0182,
+          "min": 0.4537,
+          "p10": 0.4876,
+          "p50": 0.5138,
+          "p90": 0.5325,
+          "max": 0.5576
+        },
+        "alpha_score": {
+          "mean": 0.5843,
+          "std": 0.0456,
+          "min": 0.4911,
+          "p10": 0.5203,
+          "p50": 0.5863,
+          "p90": 0.6467,
+          "max": 0.6804
+        },
+        "alpha_score_branch_mean": {
+          "mean": 0.67,
+          "std": 0.0447,
+          "min": 0.568,
+          "p10": 0.605,
+          "p50": 0.673,
+          "p90": 0.7291,
+          "max": 0.7639
+        },
+        "lowest_alpha_dense_queries": [
+          {
+            "qid": "SearchFlow_ans_038",
+            "alpha_score": 0.4911,
+            "alpha_route": 0.5011,
+            "text": "Find all PR links submitted by eid_a4fa6150 to resolve bugs reported by FusionTech in SearchFlow"
+          },
+          {
+            "qid": "SentimentForce_ans_018",
+            "alpha_score": 0.4925,
+            "alpha_route": 0.5506,
+            "text": "Can you provide links to PRs related to data compliance and security enhancement in SentimentForce that were n"
+          },
+          {
+            "qid": "CollaborateForce_ans_022",
+            "alpha_score": 0.4935,
+            "alpha_route": 0.5298,
+            "text": "Can you find the links to the PRs for the WebRTC optimization in CollaborateForce that need to be merged?"
+          }
+        ],
+        "highest_alpha_sparse_queries": [
+          {
+            "qid": "LeadForce_ans_001",
+            "alpha_score": 0.6804,
+            "alpha_route": 0.4973,
+            "text": "Find employee IDs of Product Managers who worked on the previous release of LeadForce?"
+          },
+          {
+            "qid": "LeadForce_ans_008",
+            "alpha_score": 0.6727,
+            "alpha_route": 0.4839,
+            "text": "Find employee IDs of QA specialists who worked on the previous release of LeadForce?"
+          },
+          {
+            "qid": "ProposalForce_ans_005",
+            "alpha_score": 0.6692,
+            "alpha_route": 0.5272,
+            "text": "What are the changes suggested by UX Researcher to improve the Product Vision Document for ProposalForce?"
+          }
+        ]
+      },
+      "ablations": {
+        "fixed_scalar_gate": {
+          "val_cal": {
+            "delta_r": 0.0,
+            "delta_s": 0.8,
+            "use_soft_rescue": 0.0,
+            "w_soft": 0.0,
+            "w_hop2": 0.35,
+            "hop2_delta": 0.0,
+            "prf_beta": 0.0,
+            "hop2_lat_w": 0.85,
+            "val_obj": 0.34911
+          },
+          "alpha_route": {
+            "mean": 0.5111,
+            "std": 0.0,
+            "min": 0.5111,
+            "p10": 0.5111,
+            "p50": 0.5111,
+            "p90": 0.5111,
+            "max": 0.5111
+          },
+          "alpha_score": {
+            "mean": 0.7726,
+            "std": 0.0,
+            "min": 0.7726,
+            "p10": 0.7726,
+            "p50": 0.7726,
+            "p90": 0.7726,
+            "max": 0.7726
+          }
+        },
+        "dense_only_tree": {
+          "val_cal": {
+            "delta_r": -1.0,
+            "delta_s": 0.0,
+            "use_soft_rescue": 1.0,
+            "w_soft": 0.15,
+            "w_hop2": 0.45,
+            "hop2_delta": 0.0,
+            "prf_beta": 0.45,
+            "hop2_lat_w": 0.7,
+            "val_obj": 0.41296
+          },
+          "n_leaves": 1666,
+          "max_leaves_per_branch": 120,
+          "alpha_route": {
+            "mean": 0.2689,
+            "std": 0.0252,
+            "min": 0.2159,
+            "p10": 0.2368,
+            "p50": 0.2652,
+            "p90": 0.3025,
+            "max": 0.3369
+          },
+          "alpha_score": {
+            "mean": 0.679,
+            "std": 0.047,
+            "min": 0.5817,
+            "p10": 0.6082,
+            "p50": 0.6834,
+            "p90": 0.7351,
+            "max": 0.7977
+          }
+        }
+      }
+    }
+  }
+]

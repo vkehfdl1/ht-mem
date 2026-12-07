@@ -1,0 +1,810 @@
+[
+  {
+    "title": "TRACK 7 JOINT SINGLE-TREE | MULTIHOP | EG3-300M 768d + kure_sparse_nano",
+    "dataset": "multihop",
+    "track4_refs": [
+      {
+        "method": "SparseHTMem E2E (1-Hop, TermGate+Latent)",
+        "nDCG@10": 0.8766,
+        "MRR@10": 0.9374,
+        "Recall@10": 0.9292,
+        "AllGold@10": 0.8566,
+        "ExactR1": "100.0/100.0",
+        "Act%": 27.21,
+        "Q_ms": 2.07,
+        "Params": 617151,
+        "Fit_s": 44.3
+      },
+      {
+        "method": "SparseHTMem E2E Full (Soft=0.15,H2=0.25)",
+        "nDCG@10": 0.8786,
+        "MRR@10": 0.939,
+        "Recall@10": 0.9358,
+        "AllGold@10": 0.8642,
+        "ExactR1": "100.0/100.0",
+        "Act%": 32.53,
+        "Q_ms": 2.94,
+        "Params": 1036353,
+        "Fit_s": 44.3
+      },
+      {
+        "method": "Dense HT-MEM v4 (EG3-300M 768d)",
+        "nDCG@10": 0.9181,
+        "MRR@10": 0.9613,
+        "Recall@10": 0.9648,
+        "AllGold@10": 0.9208,
+        "ExactR1": "100.0/100.0",
+        "Act%": 30.12,
+        "Q_ms": 1.58,
+        "Params": 1716325,
+        "Fit_s": 48.9
+      },
+      {
+        "method": "Hybrid HT-MEM (minmax,ws=0.25)",
+        "nDCG@10": 0.9204,
+        "MRR@10": 0.9613,
+        "Recall@10": 0.966,
+        "AllGold@10": 0.9245,
+        "ExactR1": "100.0/100.0",
+        "Act%": 62.66,
+        "Q_ms": 4.52,
+        "Params": 2752678,
+        "Fit_s": 93.2
+      }
+    ],
+    "rows": [
+      {
+        "method": "Joint Single-Tree Cold (Zero-Label)",
+        "nDCG@10": 0.711,
+        "MRR@10": 0.7872,
+        "Recall@10": 0.8274,
+        "AllGold@10": 0.5849,
+        "ExactR1": "100.0/100.0",
+        "Act%": 27.27,
+        "Q_ms": 0.64,
+        "Params": 0,
+        "Fit_s": 0.4
+      },
+      {
+        "method": "Joint Single-Tree HT-MEM (1-Hop, Adaptive Gate)",
+        "nDCG@10": 0.905,
+        "MRR@10": 0.9585,
+        "Recall@10": 0.9601,
+        "AllGold@10": 0.9057,
+        "ExactR1": "100.0/100.0",
+        "Act%": 26.52,
+        "Q_ms": 1.6,
+        "Params": 1313913,
+        "Fit_s": 64.6
+      },
+      {
+        "method": "Joint Single-Tree HT-MEM Full (S=0.06,H2=0.55)",
+        "nDCG@10": 0.907,
+        "MRR@10": 0.9586,
+        "Recall@10": 0.9654,
+        "AllGold@10": 0.9208,
+        "ExactR1": "100.0/100.0",
+        "Act%": 31.31,
+        "Q_ms": 2.66,
+        "Params": 2398044,
+        "Fit_s": 64.6
+      }
+    ],
+    "details": {
+      "active_vocab": 14001,
+      "sp_latent_dim": 256,
+      "n_branches": 10,
+      "n_leaves": 44,
+      "max_leaves_per_branch": 7,
+      "learned_len_pow": 0.2146,
+      "rho_root": 0.6252,
+      "rho_score": 0.6479,
+      "soft_alpha_bar": 0.3968,
+      "branch_route_bias": {
+        "mean": -0.1037,
+        "std": 0.0875,
+        "min": -0.2799,
+        "p10": -0.1813,
+        "p50": -0.1165,
+        "p90": 0.0065,
+        "max": 0.0172
+      },
+      "branch_score_bias": {
+        "mean": -0.1869,
+        "std": 0.1087,
+        "min": -0.4076,
+        "p10": -0.3077,
+        "p50": -0.1436,
+        "p90": -0.0776,
+        "max": -0.0726
+      },
+      "val_cal": {
+        "delta_r": 0.5,
+        "delta_s": 0.0,
+        "use_soft_rescue": 1.0,
+        "w_soft": 0.06,
+        "w_hop2": 0.55,
+        "hop2_delta": 0.0,
+        "prf_beta": 0.0,
+        "hop2_lat_w": 0.85,
+        "val_obj": 0.94595
+      },
+      "gate_test_stats": {
+        "alpha_route": {
+          "mean": 0.5717,
+          "std": 0.0202,
+          "min": 0.5036,
+          "p10": 0.5476,
+          "p50": 0.5711,
+          "p90": 0.5977,
+          "max": 0.6258
+        },
+        "alpha_score": {
+          "mean": 0.4001,
+          "std": 0.0327,
+          "min": 0.3049,
+          "p10": 0.3611,
+          "p50": 0.3978,
+          "p90": 0.4442,
+          "max": 0.4964
+        },
+        "alpha_score_branch_mean": {
+          "mean": 0.3512,
+          "std": 0.0339,
+          "min": 0.2726,
+          "p10": 0.3107,
+          "p50": 0.3481,
+          "p90": 0.3954,
+          "max": 0.4543
+        },
+        "lowest_alpha_dense_queries": [
+          {
+            "qid": "q_1551",
+            "alpha_score": 0.3049,
+            "alpha_route": 0.5539,
+            "text": "Which platform, featured on Sporting News, provides a $1,000 Bonus Bet to new Vermont sign-ups for their first"
+          },
+          {
+            "qid": "q_0481",
+            "alpha_score": 0.3096,
+            "alpha_route": 0.5989,
+            "text": "Who, according to various articles from Sporting News, can make money by engaging in activities such as placin"
+          },
+          {
+            "qid": "q_2205",
+            "alpha_score": 0.3196,
+            "alpha_route": 0.5781,
+            "text": "Does the article from 'The Independent - Life and Style' about Taylor Swift being Time\u2019s Person of the Year cl"
+          }
+        ],
+        "highest_alpha_sparse_queries": [
+          {
+            "qid": "q_2096",
+            "alpha_score": 0.4964,
+            "alpha_route": 0.587,
+            "text": "Does the article from Fortune suggest that the Federal Reserve's interest rate hikes are a response to past co"
+          },
+          {
+            "qid": "q_0754",
+            "alpha_score": 0.4884,
+            "alpha_route": 0.6041,
+            "text": "Does the article from The Age suggest that 'People with an Aboriginal ancestor' have the same process to ident"
+          },
+          {
+            "qid": "q_1352",
+            "alpha_score": 0.4865,
+            "alpha_route": 0.5902,
+            "text": "Does \"The Sydney Morning Herald\" article suggesting that the Federal Reserve is basing interest rate decisions"
+          }
+        ]
+      },
+      "ablations": {}
+    }
+  },
+  {
+    "title": "TRACK 7 JOINT SINGLE-TREE | HIPPOCAMP | EG3-300M 768d + kure_sparse_nano",
+    "dataset": "hippocamp",
+    "track4_refs": [
+      {
+        "method": "SparseHTMem E2E (1-Hop, TermGate+Latent)",
+        "nDCG@10": 0.6152,
+        "MRR@10": 0.6421,
+        "Recall@10": 0.6718,
+        "AllGold@10": 0.6034,
+        "ExactR1": "100.0/100.0",
+        "Act%": 20.47,
+        "Q_ms": 1.66,
+        "Params": 834642,
+        "Fit_s": 25.4
+      },
+      {
+        "method": "SparseHTMem E2E Full (Soft=0.04,H2=0.00)",
+        "nDCG@10": 0.6322,
+        "MRR@10": 0.6582,
+        "Recall@10": 0.6851,
+        "AllGold@10": 0.6207,
+        "ExactR1": "100.0/100.0",
+        "Act%": 23.1,
+        "Q_ms": 2.51,
+        "Params": 1450964,
+        "Fit_s": 25.4
+      },
+      {
+        "method": "Dense HT-MEM v4 (EG3-300M 768d)",
+        "nDCG@10": 0.7526,
+        "MRR@10": 0.7744,
+        "Recall@10": 0.801,
+        "AllGold@10": 0.7241,
+        "ExactR1": "100.0/100.0",
+        "Act%": 18.71,
+        "Q_ms": 2.11,
+        "Params": 2480229,
+        "Fit_s": 20.6
+      },
+      {
+        "method": "Hybrid HT-MEM (zscore,ws=0.20)",
+        "nDCG@10": 0.7606,
+        "MRR@10": 0.7848,
+        "Recall@10": 0.8022,
+        "AllGold@10": 0.7241,
+        "ExactR1": "100.0/100.0",
+        "Act%": 41.81,
+        "Q_ms": 4.62,
+        "Params": 3931193,
+        "Fit_s": 46.0
+      }
+    ],
+    "rows": [
+      {
+        "method": "Joint Single-Tree Cold (Zero-Label)",
+        "nDCG@10": 0.683,
+        "MRR@10": 0.7198,
+        "Recall@10": 0.7303,
+        "AllGold@10": 0.6494,
+        "ExactR1": "100.0/100.0",
+        "Act%": 15.67,
+        "Q_ms": 0.64,
+        "Params": 0,
+        "Fit_s": 0.7
+      },
+      {
+        "method": "Joint Single-Tree HT-MEM (1-Hop, Adaptive Gate)",
+        "nDCG@10": 0.7243,
+        "MRR@10": 0.7708,
+        "Recall@10": 0.7596,
+        "AllGold@10": 0.6839,
+        "ExactR1": "100.0/100.0",
+        "Act%": 16.3,
+        "Q_ms": 1.93,
+        "Params": 1788694,
+        "Fit_s": 34.5
+      },
+      {
+        "method": "Joint Single-Tree HT-MEM Full (S=0.65,H2=0.00)",
+        "nDCG@10": 0.7463,
+        "MRR@10": 0.7925,
+        "Recall@10": 0.7838,
+        "AllGold@10": 0.7126,
+        "ExactR1": "100.0/100.0",
+        "Act%": 18.05,
+        "Q_ms": 2.68,
+        "Params": 3397625,
+        "Fit_s": 34.5
+      }
+    ],
+    "details": {
+      "active_vocab": 15172,
+      "sp_latent_dim": 256,
+      "n_branches": 15,
+      "n_leaves": 114,
+      "max_leaves_per_branch": 14,
+      "learned_len_pow": 0.2125,
+      "rho_root": 0.5251,
+      "rho_score": 0.4748,
+      "soft_alpha_bar": 0.4243,
+      "branch_route_bias": {
+        "mean": -0.0191,
+        "std": 0.0164,
+        "min": -0.0547,
+        "p10": -0.035,
+        "p50": -0.0184,
+        "p90": 0.0013,
+        "max": 0.0063
+      },
+      "branch_score_bias": {
+        "mean": -0.0286,
+        "std": 0.0147,
+        "min": -0.0538,
+        "p10": -0.0471,
+        "p50": -0.0243,
+        "p90": -0.012,
+        "max": -0.0069
+      },
+      "val_cal": {
+        "delta_r": -1.0,
+        "delta_s": 0.0,
+        "use_soft_rescue": 1.0,
+        "w_soft": 0.65,
+        "w_hop2": 0.0,
+        "hop2_delta": 0.0,
+        "prf_beta": 0.0,
+        "hop2_lat_w": 0.0,
+        "val_obj": 0.79712
+      },
+      "gate_test_stats": {
+        "alpha_route": {
+          "mean": 0.213,
+          "std": 0.0223,
+          "min": 0.1751,
+          "p10": 0.1834,
+          "p50": 0.2136,
+          "p90": 0.2419,
+          "max": 0.257
+        },
+        "alpha_score": {
+          "mean": 0.4328,
+          "std": 0.0569,
+          "min": 0.3526,
+          "p10": 0.3616,
+          "p50": 0.4316,
+          "p90": 0.5125,
+          "max": 0.528
+        },
+        "alpha_score_branch_mean": {
+          "mean": 0.4255,
+          "std": 0.0568,
+          "min": 0.3443,
+          "p10": 0.3548,
+          "p50": 0.425,
+          "p90": 0.5053,
+          "max": 0.52
+        },
+        "lowest_alpha_dense_queries": [
+          {
+            "qid": "Bei_factual_retention_61",
+            "alpha_score": 0.3526,
+            "alpha_route": 0.1751,
+            "text": "As of November 7, 2025, can you list the video files I haven't touched in eight years so I can review them for"
+          },
+          {
+            "qid": "Bei_factual_retention_169",
+            "alpha_score": 0.3535,
+            "alpha_route": 0.1762,
+            "text": "What are the course hours of SC4001?"
+          },
+          {
+            "qid": "Bei_factual_retention_165",
+            "alpha_score": 0.3544,
+            "alpha_route": 0.1842,
+            "text": "Does adding more Few-Shot examples always benefit?"
+          }
+        ],
+        "highest_alpha_sparse_queries": [
+          {
+            "qid": "Adam_factual_retention_68",
+            "alpha_score": 0.528,
+            "alpha_route": 0.2424,
+            "text": "A client asked whether, under the merger agreement between Devon and WPX, there is any exception to the \u201cno-sh"
+          },
+          {
+            "qid": "Adam_factual_retention_9",
+            "alpha_score": 0.5245,
+            "alpha_route": 0.2382,
+            "text": "A client asked if, after returning or destroying confidential information under the InfoMagnet NDA, they can s"
+          },
+          {
+            "qid": "Victoria_factual_retention_164",
+            "alpha_score": 0.522,
+            "alpha_route": 0.2484,
+            "text": "Did JnJ's net earnings as a percent of sales increase in Q2 of FY2023 compared to Q2 of FY2022"
+          }
+        ]
+      },
+      "ablations": {}
+    }
+  },
+  {
+    "title": "TRACK 7 JOINT SINGLE-TREE | SCIFACT | EG3-300M 768d + kure_sparse_nano",
+    "dataset": "scifact",
+    "track4_refs": [
+      {
+        "method": "SparseHTMem E2E (1-Hop, TermGate+Latent)",
+        "nDCG@10": 0.7985,
+        "MRR@10": 0.7842,
+        "Recall@10": 0.8619,
+        "AllGold@10": 0.8533,
+        "ExactR1": "100.0/100.0",
+        "Act%": 10.99,
+        "Q_ms": 2.66,
+        "Params": 1348930,
+        "Fit_s": 71.0
+      },
+      {
+        "method": "SparseHTMem E2E Full (Soft=0.04,H2=0.25)",
+        "nDCG@10": 0.7953,
+        "MRR@10": 0.7773,
+        "Recall@10": 0.8646,
+        "AllGold@10": 0.8567,
+        "ExactR1": "100.0/100.0",
+        "Act%": 16.51,
+        "Q_ms": 7.77,
+        "Params": 1965252,
+        "Fit_s": 71.0
+      },
+      {
+        "method": "Dense HT-MEM v4 (EG3-300M 768d)",
+        "nDCG@10": 0.8414,
+        "MRR@10": 0.8257,
+        "Recall@10": 0.9042,
+        "AllGold@10": 0.8967,
+        "ExactR1": "100.0/100.0",
+        "Act%": 11.35,
+        "Q_ms": 3.01,
+        "Params": 3176037,
+        "Fit_s": 34.8
+      },
+      {
+        "method": "Hybrid HT-MEM (zscore,ws=0.10)",
+        "nDCG@10": 0.8483,
+        "MRR@10": 0.834,
+        "Recall@10": 0.9076,
+        "AllGold@10": 0.9,
+        "ExactR1": "100.0/100.0",
+        "Act%": 27.86,
+        "Q_ms": 10.78,
+        "Params": 5141289,
+        "Fit_s": 105.7
+      }
+    ],
+    "rows": [
+      {
+        "method": "Joint Single-Tree Cold (Zero-Label)",
+        "nDCG@10": 0.7534,
+        "MRR@10": 0.7239,
+        "Recall@10": 0.8642,
+        "AllGold@10": 0.8533,
+        "ExactR1": "100.0/100.0",
+        "Act%": 9.56,
+        "Q_ms": 1.11,
+        "Params": 0,
+        "Fit_s": 2.1
+      },
+      {
+        "method": "Joint Single-Tree HT-MEM (1-Hop, Adaptive Gate)",
+        "nDCG@10": 0.8295,
+        "MRR@10": 0.8103,
+        "Recall@10": 0.9066,
+        "AllGold@10": 0.9,
+        "ExactR1": "100.0/100.0",
+        "Act%": 10.15,
+        "Q_ms": 3.06,
+        "Params": 2737944,
+        "Fit_s": 76.9
+      },
+      {
+        "method": "Joint Single-Tree HT-MEM Full (S=0.65,H2=0.00)",
+        "nDCG@10": 0.84,
+        "MRR@10": 0.8176,
+        "Recall@10": 0.9239,
+        "AllGold@10": 0.9167,
+        "ExactR1": "100.0/100.0",
+        "Act%": 14.43,
+        "Q_ms": 5.42,
+        "Params": 4346875,
+        "Fit_s": 76.9
+      }
+    ],
+    "details": {
+      "active_vocab": 15668,
+      "sp_latent_dim": 256,
+      "n_branches": 24,
+      "n_leaves": 334,
+      "max_leaves_per_branch": 24,
+      "learned_len_pow": 0.2158,
+      "rho_root": 0.5638,
+      "rho_score": 0.4739,
+      "soft_alpha_bar": 0.12,
+      "branch_route_bias": {
+        "mean": -0.0703,
+        "std": 0.0296,
+        "min": -0.1185,
+        "p10": -0.1005,
+        "p50": -0.0717,
+        "p90": -0.0305,
+        "max": 0.003
+      },
+      "branch_score_bias": {
+        "mean": -0.054,
+        "std": 0.0278,
+        "min": -0.1027,
+        "p10": -0.0803,
+        "p50": -0.0618,
+        "p90": -0.0111,
+        "max": 0.0073
+      },
+      "val_cal": {
+        "delta_r": 0.0,
+        "delta_s": -2.0,
+        "use_soft_rescue": 1.0,
+        "w_soft": 0.65,
+        "w_hop2": 0.0,
+        "hop2_delta": 0.0,
+        "prf_beta": 0.0,
+        "hop2_lat_w": 0.0,
+        "val_obj": 0.94221
+      },
+      "gate_test_stats": {
+        "alpha_route": {
+          "mean": 0.4349,
+          "std": 0.0153,
+          "min": 0.4013,
+          "p10": 0.4132,
+          "p50": 0.4355,
+          "p90": 0.4543,
+          "max": 0.4731
+        },
+        "alpha_score": {
+          "mean": 0.0934,
+          "std": 0.0077,
+          "min": 0.0748,
+          "p10": 0.0822,
+          "p50": 0.0936,
+          "p90": 0.103,
+          "max": 0.1123
+        },
+        "alpha_score_branch_mean": {
+          "mean": 0.0888,
+          "std": 0.0075,
+          "min": 0.0714,
+          "p10": 0.078,
+          "p50": 0.0893,
+          "p90": 0.0988,
+          "max": 0.1073
+        },
+        "lowest_alpha_dense_queries": [
+          {
+            "qid": "887",
+            "alpha_score": 0.0748,
+            "alpha_route": 0.4532,
+            "text": "Only a minority of cells survive development after differentiation into stress-resistant spores."
+          },
+          {
+            "qid": "587",
+            "alpha_score": 0.0774,
+            "alpha_route": 0.4436,
+            "text": "In transgenic mice harboring green florescent protein under the control of the Sox2 promoter, less than ten pe"
+          },
+          {
+            "qid": "3",
+            "alpha_score": 0.0778,
+            "alpha_route": 0.4483,
+            "text": "1,000 genomes project enables mapping of genetic sequence variation consisting of rare variants with larger pe"
+          }
+        ],
+        "highest_alpha_sparse_queries": [
+          {
+            "qid": "115",
+            "alpha_score": 0.1123,
+            "alpha_route": 0.4194,
+            "text": "Anthrax spores can be disposed of easily after they are dispersed."
+          },
+          {
+            "qid": "1281",
+            "alpha_score": 0.1119,
+            "alpha_route": 0.4133,
+            "text": "The ureABIEFGH gene cluster is induced by nickel (II) ion."
+          },
+          {
+            "qid": "742",
+            "alpha_score": 0.1114,
+            "alpha_route": 0.4133,
+            "text": "Macrolides have no protective effect against myocardial infarction."
+          }
+        ]
+      },
+      "ablations": {}
+    }
+  },
+  {
+    "title": "TRACK 7 JOINT SINGLE-TREE | HERB | bge-small 384d + kure_sparse_nano",
+    "dataset": "herb",
+    "track4_refs": [
+      {
+        "method": "SparseHTMem E2E (1-Hop, TermGate+Latent)",
+        "nDCG@10": 0.4407,
+        "MRR@10": 0.6684,
+        "Recall@10": 0.1136,
+        "Recall@20": 0.1721,
+        "ExactR1": " 99.5/100.0",
+        "Act%": 2.09,
+        "Q_ms": 4.55,
+        "Params": 4212343,
+        "Fit_s": 128.9
+      },
+      {
+        "method": "SparseHTMem E2E Full (Soft=0.08,H2=0.65)",
+        "nDCG@10": 0.4542,
+        "MRR@10": 0.6523,
+        "Recall@10": 0.1218,
+        "Recall@20": 0.1851,
+        "ExactR1": " 99.5/100.0",
+        "Act%": 5.39,
+        "Q_ms": 16.21,
+        "Params": 4828665,
+        "Fit_s": 128.9
+      },
+      {
+        "method": "Dense HT-MEM v4 (bge-small 384d)",
+        "nDCG@10": 0.3591,
+        "MRR@10": 0.5749,
+        "Recall@10": 0.0835,
+        "Recall@20": 0.137,
+        "ExactR1": " 98.5/100.0",
+        "Act%": 1.7,
+        "Q_ms": 6.05,
+        "Params": 6941541,
+        "Fit_s": 107.9
+      },
+      {
+        "method": "Hybrid HT-MEM (zscore,ws=0.55)",
+        "nDCG@10": 0.4855,
+        "MRR@10": 0.7108,
+        "Recall@10": 0.1336,
+        "Recall@20": 0.2059,
+        "ExactR1": " 99.5/100.0",
+        "Act%": 7.09,
+        "Q_ms": 22.26,
+        "Params": 11770206,
+        "Fit_s": 236.8
+      }
+    ],
+    "rows": [
+      {
+        "method": "Joint Single-Tree Cold (Zero-Label)",
+        "nDCG@10": 0.1427,
+        "MRR@10": 0.2736,
+        "Recall@10": 0.02,
+        "Recall@20": 0.0294,
+        "ExactR1": " 98.5/100.0",
+        "Act%": 1.98,
+        "Q_ms": 1.65,
+        "Params": 0,
+        "Fit_s": 13.9
+      },
+      {
+        "method": "Joint Single-Tree HT-MEM (1-Hop, Adaptive Gate)",
+        "nDCG@10": 0.482,
+        "MRR@10": 0.7095,
+        "Recall@10": 0.1344,
+        "Recall@20": 0.2047,
+        "ExactR1": " 98.5/100.0",
+        "Act%": 1.96,
+        "Q_ms": 3.59,
+        "Params": 3638365,
+        "Fit_s": 136.0
+      },
+      {
+        "method": "Joint Single-Tree HT-MEM Full (S=0.00,H2=0.65)",
+        "nDCG@10": 0.4937,
+        "MRR@10": 0.713,
+        "Recall@10": 0.1391,
+        "Recall@20": 0.2139,
+        "ExactR1": " 98.5/100.0",
+        "Act%": 2.19,
+        "Q_ms": 4.96,
+        "Params": 4820800,
+        "Fit_s": 136.0
+      }
+    ],
+    "details": {
+      "active_vocab": 13929,
+      "sp_latent_dim": 384,
+      "n_branches": 32,
+      "n_leaves": 1580,
+      "max_leaves_per_branch": 96,
+      "learned_len_pow": 0.2418,
+      "rho_root": 0.5965,
+      "rho_score": 0.7011,
+      "soft_alpha_bar": 0.5881,
+      "branch_route_bias": {
+        "mean": -0.0355,
+        "std": 0.1078,
+        "min": -0.2066,
+        "p10": -0.1674,
+        "p50": -0.0444,
+        "p90": 0.1305,
+        "max": 0.2118
+      },
+      "branch_score_bias": {
+        "mean": 0.3629,
+        "std": 0.0825,
+        "min": 0.1455,
+        "p10": 0.2485,
+        "p50": 0.3969,
+        "p90": 0.4491,
+        "max": 0.512
+      },
+      "val_cal": {
+        "delta_r": -1.0,
+        "delta_s": -0.4,
+        "use_soft_rescue": 0.0,
+        "w_soft": 0.0,
+        "w_hop2": 0.65,
+        "hop2_delta": 0.0,
+        "prf_beta": 0.55,
+        "hop2_lat_w": 0.75,
+        "val_obj": 0.40244
+      },
+      "gate_test_stats": {
+        "alpha_route": {
+          "mean": 0.2689,
+          "std": 0.0174,
+          "min": 0.2173,
+          "p10": 0.2451,
+          "p50": 0.2707,
+          "p90": 0.2892,
+          "max": 0.304
+        },
+        "alpha_score": {
+          "mean": 0.5825,
+          "std": 0.0604,
+          "min": 0.4592,
+          "p10": 0.4996,
+          "p50": 0.5805,
+          "p90": 0.6619,
+          "max": 0.727
+        },
+        "alpha_score_branch_mean": {
+          "mean": 0.6663,
+          "std": 0.0592,
+          "min": 0.535,
+          "p10": 0.5827,
+          "p50": 0.6677,
+          "p90": 0.7442,
+          "max": 0.7946
+        },
+        "lowest_alpha_dense_queries": [
+          {
+            "qid": "SentimentForce_ans_019",
+            "alpha_score": 0.4592,
+            "alpha_route": 0.2874,
+            "text": "Can you provide links to the approved PRs for the data compliance and security enhancement feature in Sentimen"
+          },
+          {
+            "qid": "ConnectForce_ans_008",
+            "alpha_score": 0.4599,
+            "alpha_route": 0.2995,
+            "text": "Could you provide the links to the PRs for the AI-driven data anomaly detection feature in ConnectForce that n"
+          },
+          {
+            "qid": "SecurityForce_ans_014",
+            "alpha_score": 0.4625,
+            "alpha_route": 0.2879,
+            "text": "Could you provide links to the approved PRs for integrating advanced threat intelligence capabilities in Secur"
+          }
+        ],
+        "highest_alpha_sparse_queries": [
+          {
+            "qid": "LeadForce_ans_008",
+            "alpha_score": 0.727,
+            "alpha_route": 0.2305,
+            "text": "Find employee IDs of QA specialists who worked on the previous release of LeadForce?"
+          },
+          {
+            "qid": "LeadForce_ans_006",
+            "alpha_score": 0.7124,
+            "alpha_route": 0.2341,
+            "text": "What strengths were highlighted by customers for the previous release of LeadForce?"
+          },
+          {
+            "qid": "ContextForce_ans_008",
+            "alpha_score": 0.7086,
+            "alpha_route": 0.2352,
+            "text": "Find employee IDs of QA specialists who worked on the previous release of ContextForce?"
+          }
+        ]
+      },
+      "ablations": {}
+    }
+  }
+]
