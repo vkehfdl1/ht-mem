@@ -1,0 +1,370 @@
+{
+  "real_115k_median_nn_cos": 0.769532322883606,
+  "manifold_1m_median_nn_cos": 0.7968544960021973,
+  "scales": [
+    {
+      "scale": "38.5k HERB",
+      "data_kind": "100% Real",
+      "n_docs": 38540,
+      "dim": 384,
+      "load_factor": 100.36458333333333,
+      "depth": 2,
+      "branch_factors": [
+        28,
+        64
+      ],
+      "beam_widths": [
+        10,
+        44
+      ],
+      "n_leaves": 2738,
+      "max_slot": 48,
+      "level_shapes": [
+        [
+          1,
+          28,
+          6
+        ],
+        [
+          28,
+          398,
+          1
+        ]
+      ],
+      "build_s": 3.023222000003443,
+      "overlap": 1.7107161390762844,
+      "semantic_mb": 229.35754013061523,
+      "full_mb": 421.87316513061523,
+      "active_pct": 3.2092874286455633,
+      "cpu_1q_ms": 0.7369854164911279,
+      "cpu_b64_ms": 0.4377102891339746,
+      "mps_1q_ms": 1.3569583332961581,
+      "mps_b64_ms": 0.11196972661764448,
+      "full_scan_cpu_1q_t1_ms": 0.3812021001067478,
+      "full_scan_cpu_1q_t4_ms": 0.3492937503324356,
+      "full_scan_mps_1q_ms": 0.24739030001607412,
+      "full_scan_mps_b64_ms": 0.022783635434583022,
+      "exact_id_r1": 0.98,
+      "exact_vec_r1": 1.0,
+      "ann_recall_at_10": 0.9648437500000001
+    },
+    {
+      "scale": "57.6k FiQA",
+      "data_kind": "100% Real",
+      "n_docs": 57638,
+      "dim": 384,
+      "load_factor": 150.09895833333334,
+      "depth": 2,
+      "branch_factors": [
+        28,
+        64
+      ],
+      "beam_widths": [
+        10,
+        44
+      ],
+      "n_leaves": 3750,
+      "max_slot": 48,
+      "level_shapes": [
+        [
+          1,
+          28,
+          6
+        ],
+        [
+          28,
+          281,
+          1
+        ]
+      ],
+      "build_s": 4.197007541995845,
+      "overlap": 1.5801207536694541,
+      "semantic_mb": 291.12424087524414,
+      "full_mb": 554.7961158752441,
+      "active_pct": 2.225758722544155,
+      "cpu_1q_ms": 0.5746819498502495,
+      "cpu_b64_ms": 0.38514420305091335,
+      "mps_1q_ms": 1.3673027666906516,
+      "mps_b64_ms": 0.09055403904767445,
+      "full_scan_cpu_1q_t1_ms": 0.5323958503140602,
+      "full_scan_cpu_1q_t4_ms": 0.5483542001456954,
+      "full_scan_mps_1q_ms": 0.3465041668581155,
+      "full_scan_mps_b64_ms": 0.037781901028210996,
+      "exact_id_r1": 1.0,
+      "exact_vec_r1": 1.0,
+      "ann_recall_at_10": 0.9140625
+    },
+    {
+      "scale": "115.8k RealMix",
+      "data_kind": "100% Real",
+      "n_docs": 115809,
+      "dim": 384,
+      "load_factor": 301.5859375,
+      "depth": 3,
+      "branch_factors": [
+        24,
+        24,
+        24
+      ],
+      "beam_widths": [
+        8,
+        24,
+        48
+      ],
+      "n_leaves": 6342,
+      "max_slot": 48,
+      "level_shapes": [
+        [
+          1,
+          25,
+          6
+        ],
+        [
+          25,
+          20,
+          1
+        ],
+        [
+          312,
+          59,
+          1
+        ]
+      ],
+      "build_s": 7.308961250004359,
+      "overlap": 1.3163743750485712,
+      "semantic_mb": 506.0979175567627,
+      "full_mb": 952.0197925567627,
+      "active_pct": 1.1810057400547453,
+      "cpu_1q_ms": 0.5171611165375604,
+      "cpu_b64_ms": 0.19655208598123863,
+      "mps_1q_ms": 1.5309305665141437,
+      "mps_b64_ms": 0.10709505465911207,
+      "full_scan_cpu_1q_t1_ms": 1.2887000004411675,
+      "full_scan_cpu_1q_t4_ms": 1.3018541496421676,
+      "full_scan_mps_1q_ms": 0.6057277671061456,
+      "full_scan_mps_b64_ms": 0.06687673430860741,
+      "exact_id_r1": 0.995,
+      "exact_vec_r1": 1.0,
+      "ann_recall_at_10": 0.890625
+    },
+    {
+      "scale": "250k Scaled",
+      "data_kind": "Manifold",
+      "n_docs": 250000,
+      "dim": 384,
+      "load_factor": 651.0416666666666,
+      "depth": 3,
+      "branch_factors": [
+        24,
+        24,
+        24
+      ],
+      "beam_widths": [
+        8,
+        28,
+        56
+      ],
+      "n_leaves": 17651,
+      "max_slot": 48,
+      "level_shapes": [
+        [
+          1,
+          25,
+          6
+        ],
+        [
+          25,
+          26,
+          1
+        ],
+        [
+          427,
+          292,
+          1
+        ]
+      ],
+      "build_s": 26.147811167000327,
+      "overlap": 1.190076,
+      "semantic_mb": 1616.7465648651123,
+      "full_mb": 2857.8325023651123,
+      "active_pct": 0.624121875,
+      "cpu_1q_ms": 1.2744784832951457,
+      "cpu_b64_ms": 1.0189407578309329,
+      "mps_1q_ms": 2.172547216711488,
+      "mps_b64_ms": 0.3544667968071735,
+      "full_scan_cpu_1q_t1_ms": 2.8930500004207715,
+      "full_scan_cpu_1q_t4_ms": 3.0485646006127354,
+      "full_scan_mps_1q_ms": 1.179079166710532,
+      "full_scan_mps_b64_ms": 0.1353055520212365,
+      "exact_id_r1": 0.995,
+      "exact_vec_r1": 1.0,
+      "ann_recall_at_10": 0.8968750000000001
+    },
+    {
+      "scale": "500k Scaled",
+      "data_kind": "Manifold",
+      "n_docs": 500000,
+      "dim": 384,
+      "load_factor": 1302.0833333333333,
+      "depth": 3,
+      "branch_factors": [
+        32,
+        32,
+        32
+      ],
+      "beam_widths": [
+        8,
+        28,
+        56
+      ],
+      "n_leaves": 34708,
+      "max_slot": 48,
+      "level_shapes": [
+        [
+          1,
+          34,
+          6
+        ],
+        [
+          34,
+          33,
+          1
+        ],
+        [
+          732,
+          256,
+          1
+        ]
+      ],
+      "build_s": 44.254337541991845,
+      "overlap": 1.217226,
+      "semantic_mb": 3006.8164253234863,
+      "full_mb": 5447.222675323486,
+      "active_pct": 0.322421875,
+      "cpu_1q_ms": 0.6920118001289666,
+      "cpu_b64_ms": 0.8228431015595561,
+      "mps_1q_ms": 1.3153833334702842,
+      "mps_b64_ms": 0.16154166405613068,
+      "full_scan_cpu_1q_t1_ms": 4.534345849970123,
+      "full_scan_cpu_1q_t4_ms": 4.492277050303528,
+      "full_scan_mps_1q_ms": 2.7444249998855716,
+      "full_scan_mps_b64_ms": 0.31178493751819286,
+      "exact_id_r1": 1.0,
+      "exact_vec_r1": 1.0,
+      "ann_recall_at_10": 0.8875000000000001
+    },
+    {
+      "scale": "1,000k L=3",
+      "data_kind": "Manifold",
+      "n_docs": 1000000,
+      "dim": 384,
+      "load_factor": 2604.1666666666665,
+      "depth": 3,
+      "branch_factors": [
+        32,
+        32,
+        32
+      ],
+      "beam_widths": [
+        8,
+        28,
+        56
+      ],
+      "n_leaves": 61331,
+      "max_slot": 48,
+      "level_shapes": [
+        [
+          1,
+          34,
+          6
+        ],
+        [
+          34,
+          36,
+          1
+        ],
+        [
+          961,
+          505,
+          1
+        ]
+      ],
+      "build_s": 61.82853699999396,
+      "overlap": 1.156957,
+      "semantic_mb": 5760.975664138794,
+      "full_mb": 10073.311601638794,
+      "active_pct": 0.16605546875,
+      "cpu_1q_ms": 1.2117048499931116,
+      "cpu_b64_ms": 1.117987960924438,
+      "mps_1q_ms": 1.4477882000695292,
+      "mps_b64_ms": 0.5388821640508468,
+      "full_scan_cpu_1q_t1_ms": 7.410520849953173,
+      "full_scan_cpu_1q_t4_ms": 7.4954583498765714,
+      "full_scan_mps_1q_ms": 3.9961889002976627,
+      "full_scan_mps_b64_ms": 0.5084472656259701,
+      "exact_id_r1": 1.0,
+      "exact_vec_r1": 1.0,
+      "ann_recall_at_10": 0.92109375
+    },
+    {
+      "scale": "1,000k L=4",
+      "data_kind": "Manifold",
+      "n_docs": 1000000,
+      "dim": 384,
+      "load_factor": 2604.1666666666665,
+      "depth": 4,
+      "branch_factors": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "beam_widths": [
+        6,
+        16,
+        32,
+        56
+      ],
+      "n_leaves": 59097,
+      "max_slot": 48,
+      "level_shapes": [
+        [
+          1,
+          17,
+          6
+        ],
+        [
+          17,
+          18,
+          1
+        ],
+        [
+          204,
+          19,
+          1
+        ],
+        [
+          2423,
+          288,
+          1
+        ]
+      ],
+      "build_s": 79.22979304099863,
+      "overlap": 1.115447,
+      "semantic_mb": 6234.786817550659,
+      "full_mb": 10390.04463005066,
+      "active_pct": 0.16503046875,
+      "cpu_1q_ms": 1.29815138328316,
+      "cpu_b64_ms": 1.2500152969323608,
+      "mps_1q_ms": 1.8320076499852196,
+      "mps_b64_ms": 0.2676832656334227,
+      "full_scan_cpu_1q_t1_ms": 8.59887710030307,
+      "full_scan_cpu_1q_t4_ms": 8.1153354003618,
+      "full_scan_mps_1q_ms": 4.345197233002788,
+      "full_scan_mps_b64_ms": 0.5842085521029124,
+      "exact_id_r1": 1.0,
+      "exact_vec_r1": 1.0,
+      "ann_recall_at_10": 0.8812500000000001
+    }
+  ]
+}

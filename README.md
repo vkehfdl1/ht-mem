@@ -51,7 +51,18 @@ Executed via `benchmarks/run_v4_benchmark.py` on Apple M4 Max (`LEAKAGE=0` verif
 | **HERB 3A CrossProd (0% ov)** | 0.1314 | 0.1572 | **0.2063** *(+4.9%p vs LoRA Full!)* | 0.3127 | 0.0453 | 0.0707 *(R@20)* | **1.9%** | **3.40ms** | **98.5% / 100.0%** |
 | **HERB 3B IntraCorp (30p)** | 0.1477 | 0.2676 | **0.2635** *(178.4%)* | 0.4219 | 0.0501 | 0.0893 *(R@20)* | **1.9%** | **4.03ms** | **98.5% / 100.0%** |
 
-### 3. Packed $L$-Depth Scaling (`depth=3`, Zero Labeled Queries)
+### 3. Sparse-Native SPLADE HT-MEM (`KURE-Sparse-nano`) & Hybrid (`Dense + SPLADE`) HT-MEM
+| Benchmark | `KURE-Sparse-nano` Full-Scan | **`SparseHTMem` (`KURE`)** | Dense `HT-MEM v4` | **Hybrid `HT-MEM` (Dense + SPLADE)** |
+|---|---:|---:|---:|---:|
+| **HERB 38.5k** (`seed=42`, bge) | 0.1784 | **0.4542** *(+27.6%p, 1H `0.4407` [2.1%])* | 0.3591 | **0.4855** *(MRR `0.7108`, R@20 `0.2059` [6.5×])* |
+| **HERB 38.5k** (`seed=77` check) | 0.1905 | **0.4572** *(beats Dense v3 `0.4085`!)* | 0.3762 | **0.4815** *(R@20 `0.1981`)* |
+| **MultiHop-RAG** (`609d`, EG3) | 0.6577 | **0.8786** *(+22.1%p, AllG `86.4%`)* | 0.9181 | **0.9204** (`KURE`) / **0.9205** (`splade-v3`) |
+| **BEIR SciFact** (`5,183d`, EG3) | 0.6959 | **0.7985** *(1H, beats 300M Dense Full!)* | 0.8414 | **0.8483** (`KURE`, MRR `0.8340`) |
+| **HippoCamp** (`1,532d`, EG3) | 0.5962 | **0.6322** *(splade-v3: `0.6635`)* | 0.7526 | **0.7606** (`KURE`) / **0.7707** (`splade-v3`) |
+
+Full visual report with all 5 publication figures & raw JSON logs: [docs/HT_MEM_BENCHMARK_REPORT.md](docs/HT_MEM_BENCHMARK_REPORT.md) and [docs/results/](docs/results/).
+
+### 4. Packed $L$-Depth Scaling (`depth=3`, Zero Labeled Queries)
 | Corpus | Load $N/d$ | Build | Active % | CPU 1q Latency | Exact Pointing R@1 (ID / Vec) |
 |---|---:|---:|---:|---:|---:|
 | **FiQA 57,638** (`bge-small`, live v4) | 150.1× | 6.6s | 2.2% | **0.35ms** | **100.0% / 100.0%** |

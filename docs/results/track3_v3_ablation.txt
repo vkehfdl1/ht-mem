@@ -1,0 +1,68 @@
+
+==================== HT-MEM v3 ABLATION | MultiHop-RAG (609d, EG3 768d) ====================
+Docs=609 (d=768) | Train=750 | Val=132 | Test=265 | LEAKAGE=0 (removed 0)
+Method                                         | nDCG@10 | MRR@10  | R@10    | AllGold10 | ExactR1 | Act%   | Q(ms)  | Params  | Fit(s)
+---------------------------------------------------------------------------------------------------------------------------------------
+Exact Full-Scan Dense (100% Baseline)          |  0.6995 |  0.7759 |  0.8176 |    0.5736 |  100.0% | 100.0% |   0.00 |      0K |    0.0
+ReTreever-2025 Sym (D=9)                       |  0.7826 |  0.8202 |  0.9013 |    0.7962 |  100.0% | 100.0% |   0.20 |    393K |    1.5
+ReTreever-2025 Asym+DenseRerank (D=9)          |  0.7712 |  0.8340 |  0.8792 |    0.6792 |   52.0% | 100.0% |   0.01 |    786K |    1.3
+E2E Neural HT-MEM v2 (1-Hop Dense-Only)        |  0.7870 |  0.9417 |  0.8302 |    0.6189 |  100.0% |  29.1% |  12.07 |    675K |   14.2
+E2E Neural HT-MEM v2 (2-Hop+Lex)               |  0.8117 |  0.9415 |  0.8607 |    0.6717 |  100.0% |  49.8% |  25.45 |    675K |   14.2
+Abl: Anchored Sparse Soft-Tree Only (D=9)      |  0.7817 |  0.8387 |  0.8972 |    0.8075 |    0.0% |  14.3% |   0.39 |    434K |   32.6
+Abl 1: MultiFacet+IntraLeaf+CountProp (Fixed)  |  0.9099 |  0.9606 |  0.9465 |    0.8868 |  100.0% |  26.4% |   0.53 |    823K |   32.6
+Abl 2: +Entropy-Adaptive Beam (1-Hop)          |  0.9113 |  0.9606 |  0.9484 |    0.8906 |  100.0% |  28.0% |   0.57 |    823K |   32.6
+Abl 3: +Sparse Soft-Tree (ws=0.08, 1H)         |  0.9103 |  0.9542 |  0.9497 |    0.8906 |  100.0% |  31.8% |   1.13 |   1.26M |   32.6
+HT-MEM v3 Dense-Only (ws=0.08,wh=0.65)         |  0.9113 |  0.9546 |  0.9566 |    0.9019 |  100.0% |  34.0% |   1.59 |   1.63M |   32.6
+HT-MEM v3 +ValLex (wl=0.00)                    |  0.9113 |  0.9546 |  0.9566 |    0.9019 |  100.0% |  34.0% |   2.78 |   1.63M |   32.6
+Details: ExactR@1(gated_pinv=100.0%, raw_pinv=100.0%) | SoftSparse(kd=6, kq=17) | ValCal(Dense): {'use_soft_rescue': 1.0, 'w_soft': 0.08, 'w_hop2': 0.65, 'hop2_delta': 0.0, 'w_lex': 0.0, 'val_obj': 0.9428103474963568} | ValCal(+Lex): {'use_soft_rescue': 1.0, 'w_soft': 0.08, 'w_hop2': 0.65, 'hop2_delta': 0.0, 'w_lex': 0.0, 'val_obj': 0.9428103474963568}
+
+==================== HT-MEM v3 ABLATION | HippoCamp MultiDomain (1,532d, EG3 768d) ====================
+Docs=1,532 (d=768) | Train=346 | Val=60 | Test=174 | LEAKAGE=0 (removed 0)
+Method                                         | nDCG@10 | MRR@10  | R@10    | AllGold10 | ExactR1 | Act%   | Q(ms)  | Params  | Fit(s)
+---------------------------------------------------------------------------------------------------------------------------------------
+Exact Full-Scan Dense (100% Baseline)          |  0.6908 |  0.7209 |  0.7514 |    0.6667 |  100.0% | 100.0% |   0.00 |      0K |    0.0
+ReTreever-2025 Sym (D=10)                      |  0.5382 |  0.5230 |  0.6669 |    0.6092 |  100.0% | 100.0% |   0.01 |    787K |    0.7
+ReTreever-2025 Asym+DenseRerank (D=10)         |  0.7199 |  0.7362 |  0.7940 |    0.7011 |    8.0% | 100.0% |   0.01 |   1.57M |    0.7
+E2E Neural HT-MEM v2 (1-Hop Dense-Only)        |  0.7252 |  0.7553 |  0.7840 |    0.6897 |   93.0% |  20.6% |  15.94 |    894K |    6.7
+E2E Neural HT-MEM v2 (2-Hop+Lex)               |  0.7063 |  0.7617 |  0.7542 |    0.6724 |   93.0% |  33.2% |  29.82 |    894K |    6.7
+Abl: Anchored Sparse Soft-Tree Only (D=10)     |  0.6320 |  0.6125 |  0.7523 |    0.6954 |    0.0% |   6.6% |   0.50 |    845K |   15.7
+Abl 1: MultiFacet+IntraLeaf+CountProp (Fixed)  |  0.7276 |  0.7520 |  0.7839 |    0.7069 |  100.0% |  19.3% |   0.65 |   1.04M |   15.7
+Abl 2: +Entropy-Adaptive Beam (1-Hop)          |  0.7291 |  0.7531 |  0.7846 |    0.7069 |  100.0% |  21.3% |   0.71 |   1.04M |   15.7
+Abl 3: +Sparse Soft-Tree (ws=0.22, 1H)         |  0.7308 |  0.7455 |  0.7898 |    0.7184 |  100.0% |  22.0% |   1.37 |   1.89M |   15.7
+HT-MEM v3 Dense-Only (ws=0.22,wh=0.50)         |  0.7356 |  0.7524 |  0.7925 |    0.7184 |  100.0% |  22.9% |   3.80 |   2.26M |   15.7
+HT-MEM v3 +ValLex (wl=0.00)                    |  0.7356 |  0.7524 |  0.7925 |    0.7184 |  100.0% |  22.9% |   1.91 |   2.26M |   15.7
+Details: ExactR@1(gated_pinv=100.0%, raw_pinv=93.0%) | SoftSparse(kd=6, kq=14) | ValCal(Dense): {'use_soft_rescue': 1.0, 'w_soft': 0.22, 'w_hop2': 0.5, 'hop2_delta': 0.0, 'w_lex': 0.0, 'val_obj': 0.7971256920754815} | ValCal(+Lex): {'use_soft_rescue': 1.0, 'w_soft': 0.22, 'w_hop2': 0.5, 'hop2_delta': 0.0, 'w_lex': 0.0, 'val_obj': 0.7971256920754815}
+
+==================== HT-MEM v3 ABLATION | HERB Enterprise 38,540 Artifacts (Intra-Corpus 70/30, bge-small 384d) ====================
+Docs=38,540 (d=384) | Train=485 | Val=85 | Test=245 | LEAKAGE=0 (removed 0)
+Method                                         | nDCG@10 | MRR@10  | R@10    | Recall@20 | ExactR1 | Act%   | Q(ms)  | Params  | Fit(s)
+---------------------------------------------------------------------------------------------------------------------------------------
+Exact Full-Scan Dense (100% Baseline)          |  0.1541 |  0.2804 |  0.0214 |    0.0336 |  100.0% | 100.0% |   0.02 |      0K |    0.0
+ReTreever-2025 Sym (D=10)                      |  0.2759 |  0.3990 |  0.0503 |    0.0894 |   99.0% | 100.0% |   0.06 |    394K |    1.1
+ReTreever-2025 Asym+DenseRerank (D=10)         |  0.2392 |  0.3748 |  0.0465 |    0.0809 |    0.5% | 100.0% |   0.06 |    788K |    1.1
+E2E Neural HT-MEM v2 (1-Hop Dense-Only)        |  0.3784 |  0.6124 |  0.0676 |    0.1046 |    3.5% |   3.6% | 101.98 |   1.53M |   35.2
+E2E Neural HT-MEM v2 (2-Hop+Lex)               |  0.3557 |  0.5996 |  0.0652 |    0.1041 |    3.5% |   5.4% | 143.26 |   1.53M |   35.2
+Abl: Anchored Sparse Soft-Tree Only (D=10)     |  0.2393 |  0.3686 |  0.0390 |    0.0756 |    0.0% |   5.3% |   0.80 |    440K |   57.9
+Abl 1: MultiFacet+IntraLeaf+CountProp (Fixed)  |  0.3900 |  0.6038 |  0.0840 |    0.1332 |   98.0% |   2.6% |   1.54 |   1.60M |   57.9
+Abl 2: +Entropy-Adaptive Beam (1-Hop)          |  0.3908 |  0.6036 |  0.0841 |    0.1333 |   98.0% |   3.2% |   1.84 |   1.60M |   57.9
+Abl 3: +Sparse Soft-Tree (ws=0.00, 1H)         |  0.3908 |  0.6036 |  0.0841 |    0.1333 |   98.0% |   3.2% |   1.91 |   2.04M |   57.9
+HT-MEM v3 Dense-Only (ws=0.00,wh=0.00)         |  0.3908 |  0.6036 |  0.0841 |    0.1333 |   98.0% |   3.2% |   1.80 |   2.23M |   57.9
+HT-MEM v3 +ValLex (wl=0.08)                    |  0.4085 |  0.6314 |  0.0886 |    0.1362 |   98.0% |   3.2% |   4.97 |   2.23M |   57.9
+Details: ExactR@1(gated_pinv=98.0%, raw_pinv=3.5%) | SoftSparse(kd=4, kq=9) | ValCal(Dense): {'use_soft_rescue': 0.0, 'w_soft': 0.0, 'w_hop2': 0.0, 'hop2_delta': 0.02, 'w_lex': 0.0, 'val_obj': 0.27013262341796423} | ValCal(+Lex): {'use_soft_rescue': 0.0, 'w_soft': 0.0, 'w_hop2': 0.0, 'hop2_delta': 0.02, 'w_lex': 0.08, 'val_obj': 0.2804707783317526}
+
+==================== HT-MEM v3 ABLATION | BEIR SciFact (5,183d, EG3 768d) ====================
+Docs=5,183 (d=768) | Train=686 | Val=121 | Test=300 | LEAKAGE=0 (removed 2)
+Method                                         | nDCG@10 | MRR@10  | R@10    | AllGold10 | ExactR1 | Act%   | Q(ms)  | Params  | Fit(s)
+---------------------------------------------------------------------------------------------------------------------------------------
+Exact Full-Scan Dense (100% Baseline)          |  0.7921 |  0.7547 |  0.9219 |    0.9133 |  100.0% | 100.0% |   0.01 |      0K |    0.0
+ReTreever-2025 Sym (D=10)                      |  0.6222 |  0.5937 |  0.7246 |    0.7167 |  100.0% | 100.0% |   0.02 |    787K |    1.4
+ReTreever-2025 Asym+DenseRerank (D=10)         |  0.7948 |  0.7648 |  0.9032 |    0.8967 |   38.5% | 100.0% |   0.01 |   1.57M |    1.5
+E2E Neural HT-MEM v2 (1-Hop Dense-Only)        |  0.8127 |  0.7933 |  0.8982 |    0.8900 |  100.0% |  14.1% |  38.64 |   1.09M |   13.9
+E2E Neural HT-MEM v2 (2-Hop+Lex)               |  0.7981 |  0.7846 |  0.8738 |    0.8600 |  100.0% |  21.0% |  61.64 |   1.09M |   13.9
+Abl: Anchored Sparse Soft-Tree Only (D=10)     |  0.5798 |  0.5356 |  0.7204 |    0.7167 |    0.0% |   5.3% |   0.56 |    845K |   30.5
+Abl 1: MultiFacet+IntraLeaf+CountProp (Fixed)  |  0.8309 |  0.8123 |  0.9050 |    0.9000 |  100.0% |  13.1% |   1.06 |   1.24M |   30.5
+Abl 2: +Entropy-Adaptive Beam (1-Hop)          |  0.8376 |  0.8190 |  0.9117 |    0.9067 |  100.0% |  14.2% |   1.12 |   1.24M |   30.5
+Abl 3: +Sparse Soft-Tree (ws=0.04, 1H)         |  0.8415 |  0.8231 |  0.9150 |    0.9100 |  100.0% |  15.8% |   3.01 |   2.08M |   30.5
+HT-MEM v3 Dense-Only (ws=0.04,wh=0.80)         |  0.8426 |  0.8222 |  0.9183 |    0.9133 |  100.0% |  16.4% |   3.70 |   2.45M |   30.5
+HT-MEM v3 +ValLex (wl=0.04)                    |  0.8405 |  0.8180 |  0.9223 |    0.9200 |  100.0% |  16.4% |   6.01 |   2.45M |   30.5
+Details: ExactR@1(gated_pinv=100.0%, raw_pinv=100.0%) | SoftSparse(kd=6, kq=11) | ValCal(Dense): {'use_soft_rescue': 1.0, 'w_soft': 0.04, 'w_hop2': 0.8, 'hop2_delta': 0.0, 'w_lex': 0.0, 'val_obj': 0.9247982316323115} | ValCal(+Lex): {'use_soft_rescue': 1.0, 'w_soft': 0.04, 'w_hop2': 0.8, 'hop2_delta': 0.0, 'w_lex': 0.04, 'val_obj': 0.9267727420806011}

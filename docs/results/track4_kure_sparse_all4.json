@@ -1,0 +1,738 @@
+[
+  {
+    "title": "MULTIHOP | kure_sparse_nano vs EG3-300M 768d (herb_seed=42)",
+    "dataset": "multihop",
+    "model": "kure_sparse_nano",
+    "rows": [
+      {
+        "method": "Exact Full-Scan kure_sparse_nano (raw dot)",
+        "nDCG@10": 0.6577,
+        "MRR@10": 0.76,
+        "Recall@10": 0.761,
+        "AllGold@10": 0.4906,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 0.08,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "Exact Full-Scan kure_sparse_nano (d_sqrt)",
+        "nDCG@10": 0.6573,
+        "MRR@10": 0.7547,
+        "Recall@10": 0.7682,
+        "AllGold@10": 0.5019,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 0.08,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "Exact Full-Scan kure_sparse_nano (cosine)",
+        "nDCG@10": 0.6512,
+        "MRR@10": 0.7443,
+        "Recall@10": 0.767,
+        "AllGold@10": 0.4906,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 0.08,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "SparseHTMem Cold (Zero-Label, Sparse Tree)",
+        "nDCG@10": 0.6564,
+        "MRR@10": 0.7597,
+        "Recall@10": 0.7638,
+        "AllGold@10": 0.4906,
+        "ExactR1": "100.0/100.0",
+        "Act%": 26.45,
+        "Q_ms": 0.3,
+        "Params": 0,
+        "Fit_s": 0.6
+      },
+      {
+        "method": "Abl A: SparseHTMem (TermGate+BranchExp Only)",
+        "nDCG@10": 0.798,
+        "MRR@10": 0.8768,
+        "Recall@10": 0.8871,
+        "AllGold@10": 0.7472,
+        "ExactR1": "100.0/100.0",
+        "Act%": 33.6,
+        "Q_ms": 0.81,
+        "Params": 162495,
+        "Fit_s": 20.7
+      },
+      {
+        "method": "Abl B: SparseHTMem (Latent MultiFacet Only)",
+        "nDCG@10": 0.8744,
+        "MRR@10": 0.9366,
+        "Recall@10": 0.9242,
+        "AllGold@10": 0.8415,
+        "ExactR1": "100.0/100.0",
+        "Act%": 27.64,
+        "Q_ms": 1.03,
+        "Params": 454669,
+        "Fit_s": 18.7
+      },
+      {
+        "method": "SparseHTMem E2E (1-Hop, TermGate+Latent)",
+        "nDCG@10": 0.8766,
+        "MRR@10": 0.9374,
+        "Recall@10": 0.9292,
+        "AllGold@10": 0.8566,
+        "ExactR1": "100.0/100.0",
+        "Act%": 27.21,
+        "Q_ms": 2.07,
+        "Params": 617151,
+        "Fit_s": 44.3
+      },
+      {
+        "method": "SparseHTMem E2E Full (Soft=0.15,H2=0.25)",
+        "nDCG@10": 0.8786,
+        "MRR@10": 0.939,
+        "Recall@10": 0.9358,
+        "AllGold@10": 0.8642,
+        "ExactR1": "100.0/100.0",
+        "Act%": 32.53,
+        "Q_ms": 2.94,
+        "Params": 1036353,
+        "Fit_s": 44.3
+      },
+      {
+        "method": "Exact Full-Scan Dense (EG3-300M 768d)",
+        "nDCG@10": 0.6995,
+        "MRR@10": 0.7759,
+        "Recall@10": 0.8176,
+        "AllGold@10": 0.5736,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 0.04,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "Hybrid Full-Scan (minmax,ws=0.10)",
+        "nDCG@10": 0.7102,
+        "MRR@10": 0.7839,
+        "Recall@10": 0.8299,
+        "AllGold@10": 0.5849,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 0.11,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "Dense HT-MEM v4 (EG3-300M 768d)",
+        "nDCG@10": 0.9181,
+        "MRR@10": 0.9613,
+        "Recall@10": 0.9648,
+        "AllGold@10": 0.9208,
+        "ExactR1": "100.0/100.0",
+        "Act%": 30.12,
+        "Q_ms": 1.58,
+        "Params": 1716325,
+        "Fit_s": 48.9
+      },
+      {
+        "method": "Hybrid HT-MEM (minmax,ws=0.25)",
+        "nDCG@10": 0.9204,
+        "MRR@10": 0.9613,
+        "Recall@10": 0.966,
+        "AllGold@10": 0.9245,
+        "ExactR1": "100.0/100.0",
+        "Act%": 62.66,
+        "Q_ms": 4.52,
+        "Params": 2752678,
+        "Fit_s": 93.2
+      }
+    ],
+    "details": {
+      "active_vocab": 14001,
+      "learned_len_pow": 0.208,
+      "alpha_sp": 0.991,
+      "alpha_lat": 0.903,
+      "sparse_val_cal": {
+        "use_soft_rescue": 1.0,
+        "w_soft": 0.15,
+        "w_hop2": 0.25,
+        "prf_beta": 0.45,
+        "hop2_lat_w": 0.65,
+        "val_obj": 0.90142
+      },
+      "dense_v4_cal": {
+        "use_soft_rescue": 0.0,
+        "w_soft": 0.0,
+        "w_hop2": 0.8,
+        "hop2_delta": 0.0,
+        "w_lex": 0.14
+      },
+      "hybrid_full_cal": {
+        "mode": "minmax",
+        "w_sparse": 0.1,
+        "rrf_k": 0.0,
+        "val_obj": 0.76614
+      },
+      "hybrid_ht_cal": {
+        "mode": "minmax",
+        "w_sparse": 0.25,
+        "rrf_k": 0.0,
+        "val_obj": 0.94504
+      }
+    }
+  },
+  {
+    "title": "HIPPOCAMP | kure_sparse_nano vs EG3-300M 768d (herb_seed=42)",
+    "dataset": "hippocamp",
+    "model": "kure_sparse_nano",
+    "rows": [
+      {
+        "method": "Exact Full-Scan kure_sparse_nano (raw dot)",
+        "nDCG@10": 0.5962,
+        "MRR@10": 0.6214,
+        "Recall@10": 0.6558,
+        "AllGold@10": 0.5862,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 0.1,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "Exact Full-Scan kure_sparse_nano (d_sqrt)",
+        "nDCG@10": 0.583,
+        "MRR@10": 0.6053,
+        "Recall@10": 0.6398,
+        "AllGold@10": 0.5805,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 0.11,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "Exact Full-Scan kure_sparse_nano (cosine)",
+        "nDCG@10": 0.5539,
+        "MRR@10": 0.5672,
+        "Recall@10": 0.6295,
+        "AllGold@10": 0.5747,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 0.11,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "SparseHTMem Cold (Zero-Label, Sparse Tree)",
+        "nDCG@10": 0.5182,
+        "MRR@10": 0.5509,
+        "Recall@10": 0.5481,
+        "AllGold@10": 0.4943,
+        "ExactR1": "100.0/100.0",
+        "Act%": 17.65,
+        "Q_ms": 0.41,
+        "Params": 0,
+        "Fit_s": 1.2
+      },
+      {
+        "method": "Abl A: SparseHTMem (TermGate+BranchExp Only)",
+        "nDCG@10": 0.4985,
+        "MRR@10": 0.5224,
+        "Recall@10": 0.5258,
+        "AllGold@10": 0.4713,
+        "ExactR1": "100.0/100.0",
+        "Act%": 24.83,
+        "Q_ms": 1.08,
+        "Params": 237906,
+        "Fit_s": 13.5
+      },
+      {
+        "method": "Abl B: SparseHTMem (Latent MultiFacet Only)",
+        "nDCG@10": 0.6148,
+        "MRR@10": 0.6484,
+        "Recall@10": 0.658,
+        "AllGold@10": 0.5977,
+        "ExactR1": "100.0/100.0",
+        "Act%": 19.85,
+        "Q_ms": 1.48,
+        "Params": 596749,
+        "Fit_s": 11.3
+      },
+      {
+        "method": "SparseHTMem E2E (1-Hop, TermGate+Latent)",
+        "nDCG@10": 0.6152,
+        "MRR@10": 0.6421,
+        "Recall@10": 0.6718,
+        "AllGold@10": 0.6034,
+        "ExactR1": "100.0/100.0",
+        "Act%": 20.47,
+        "Q_ms": 1.66,
+        "Params": 834642,
+        "Fit_s": 25.4
+      },
+      {
+        "method": "SparseHTMem E2E Full (Soft=0.04,H2=0.00)",
+        "nDCG@10": 0.6322,
+        "MRR@10": 0.6582,
+        "Recall@10": 0.6851,
+        "AllGold@10": 0.6207,
+        "ExactR1": "100.0/100.0",
+        "Act%": 23.1,
+        "Q_ms": 2.51,
+        "Params": 1450964,
+        "Fit_s": 25.4
+      },
+      {
+        "method": "Exact Full-Scan Dense (EG3-300M 768d)",
+        "nDCG@10": 0.6908,
+        "MRR@10": 0.7209,
+        "Recall@10": 0.7514,
+        "AllGold@10": 0.6667,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 0.05,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "Hybrid Full-Scan (minmax,ws=0.20)",
+        "nDCG@10": 0.7033,
+        "MRR@10": 0.7384,
+        "Recall@10": 0.7556,
+        "AllGold@10": 0.6782,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 0.15,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "Dense HT-MEM v4 (EG3-300M 768d)",
+        "nDCG@10": 0.7526,
+        "MRR@10": 0.7744,
+        "Recall@10": 0.801,
+        "AllGold@10": 0.7241,
+        "ExactR1": "100.0/100.0",
+        "Act%": 18.71,
+        "Q_ms": 2.11,
+        "Params": 2480229,
+        "Fit_s": 20.6
+      },
+      {
+        "method": "Hybrid HT-MEM (zscore,ws=0.20)",
+        "nDCG@10": 0.7606,
+        "MRR@10": 0.7848,
+        "Recall@10": 0.8022,
+        "AllGold@10": 0.7241,
+        "ExactR1": "100.0/100.0",
+        "Act%": 41.81,
+        "Q_ms": 4.62,
+        "Params": 3931193,
+        "Fit_s": 46.0
+      }
+    ],
+    "details": {
+      "active_vocab": 15172,
+      "learned_len_pow": 0.22,
+      "alpha_sp": 0.861,
+      "alpha_lat": 0.674,
+      "sparse_val_cal": {
+        "use_soft_rescue": 1.0,
+        "w_soft": 0.04,
+        "w_hop2": 0.0,
+        "prf_beta": 0.0,
+        "hop2_lat_w": 0.0,
+        "val_obj": 0.69548
+      },
+      "dense_v4_cal": {
+        "use_soft_rescue": 1.0,
+        "w_soft": 0.14,
+        "w_hop2": 0.0,
+        "hop2_delta": 0.0,
+        "w_lex": 0.04
+      },
+      "hybrid_full_cal": {
+        "mode": "minmax",
+        "w_sparse": 0.2,
+        "rrf_k": 0.0,
+        "val_obj": 0.79738
+      },
+      "hybrid_ht_cal": {
+        "mode": "zscore",
+        "w_sparse": 0.2,
+        "rrf_k": 0.0,
+        "val_obj": 0.77396
+      }
+    }
+  },
+  {
+    "title": "SCIFACT | kure_sparse_nano vs EG3-300M 768d (herb_seed=42)",
+    "dataset": "scifact",
+    "model": "kure_sparse_nano",
+    "rows": [
+      {
+        "method": "Exact Full-Scan kure_sparse_nano (raw dot)",
+        "nDCG@10": 0.6959,
+        "MRR@10": 0.6712,
+        "Recall@10": 0.7963,
+        "AllGold@10": 0.78,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 0.26,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "Exact Full-Scan kure_sparse_nano (d_sqrt)",
+        "nDCG@10": 0.6927,
+        "MRR@10": 0.6672,
+        "Recall@10": 0.7938,
+        "AllGold@10": 0.7733,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 0.26,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "Exact Full-Scan kure_sparse_nano (cosine)",
+        "nDCG@10": 0.6908,
+        "MRR@10": 0.6677,
+        "Recall@10": 0.7877,
+        "AllGold@10": 0.7633,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 0.27,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "SparseHTMem Cold (Zero-Label, Sparse Tree)",
+        "nDCG@10": 0.6405,
+        "MRR@10": 0.6189,
+        "Recall@10": 0.7329,
+        "AllGold@10": 0.7133,
+        "ExactR1": "100.0/100.0",
+        "Act%": 9.68,
+        "Q_ms": 0.74,
+        "Params": 0,
+        "Fit_s": 4.0
+      },
+      {
+        "method": "Abl A: SparseHTMem (TermGate+BranchExp Only)",
+        "nDCG@10": 0.7256,
+        "MRR@10": 0.708,
+        "Recall@10": 0.8034,
+        "AllGold@10": 0.7933,
+        "ExactR1": "100.0/100.0",
+        "Act%": 13.1,
+        "Q_ms": 1.66,
+        "Params": 372034,
+        "Fit_s": 28.6
+      },
+      {
+        "method": "Abl B: SparseHTMem (Latent MultiFacet Only)",
+        "nDCG@10": 0.7912,
+        "MRR@10": 0.7746,
+        "Recall@10": 0.8586,
+        "AllGold@10": 0.85,
+        "ExactR1": "100.0/100.0",
+        "Act%": 11.12,
+        "Q_ms": 2.27,
+        "Params": 976909,
+        "Fit_s": 28.8
+      },
+      {
+        "method": "SparseHTMem E2E (1-Hop, TermGate+Latent)",
+        "nDCG@10": 0.7985,
+        "MRR@10": 0.7842,
+        "Recall@10": 0.8619,
+        "AllGold@10": 0.8533,
+        "ExactR1": "100.0/100.0",
+        "Act%": 10.99,
+        "Q_ms": 2.66,
+        "Params": 1348930,
+        "Fit_s": 71.0
+      },
+      {
+        "method": "SparseHTMem E2E Full (Soft=0.04,H2=0.25)",
+        "nDCG@10": 0.7953,
+        "MRR@10": 0.7773,
+        "Recall@10": 0.8646,
+        "AllGold@10": 0.8567,
+        "ExactR1": "100.0/100.0",
+        "Act%": 16.51,
+        "Q_ms": 7.77,
+        "Params": 1965252,
+        "Fit_s": 71.0
+      },
+      {
+        "method": "Exact Full-Scan Dense (EG3-300M 768d)",
+        "nDCG@10": 0.7921,
+        "MRR@10": 0.7547,
+        "Recall@10": 0.9219,
+        "AllGold@10": 0.9133,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 0.13,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "Hybrid Full-Scan (zscore,ws=0.05)",
+        "nDCG@10": 0.8005,
+        "MRR@10": 0.767,
+        "Recall@10": 0.9226,
+        "AllGold@10": 0.9167,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 0.39,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "Dense HT-MEM v4 (EG3-300M 768d)",
+        "nDCG@10": 0.8414,
+        "MRR@10": 0.8257,
+        "Recall@10": 0.9042,
+        "AllGold@10": 0.8967,
+        "ExactR1": "100.0/100.0",
+        "Act%": 11.35,
+        "Q_ms": 3.01,
+        "Params": 3176037,
+        "Fit_s": 34.8
+      },
+      {
+        "method": "Hybrid HT-MEM (zscore,ws=0.10)",
+        "nDCG@10": 0.8483,
+        "MRR@10": 0.834,
+        "Recall@10": 0.9076,
+        "AllGold@10": 0.9,
+        "ExactR1": "100.0/100.0",
+        "Act%": 27.86,
+        "Q_ms": 10.78,
+        "Params": 5141289,
+        "Fit_s": 105.7
+      }
+    ],
+    "details": {
+      "active_vocab": 15668,
+      "learned_len_pow": 0.207,
+      "alpha_sp": 0.952,
+      "alpha_lat": 0.824,
+      "sparse_val_cal": {
+        "use_soft_rescue": 1.0,
+        "w_soft": 0.04,
+        "w_hop2": 0.25,
+        "prf_beta": 0.45,
+        "hop2_lat_w": 0.65,
+        "val_obj": 0.83135
+      },
+      "dense_v4_cal": {
+        "use_soft_rescue": 0.0,
+        "w_soft": 0.0,
+        "w_hop2": 0.8,
+        "hop2_delta": 0.0,
+        "w_lex": 0.04
+      },
+      "hybrid_full_cal": {
+        "mode": "zscore",
+        "w_sparse": 0.05,
+        "rrf_k": 0.0,
+        "val_obj": 0.9366
+      },
+      "hybrid_ht_cal": {
+        "mode": "zscore",
+        "w_sparse": 0.1,
+        "rrf_k": 0.0,
+        "val_obj": 0.92728
+      }
+    }
+  },
+  {
+    "title": "HERB | kure_sparse_nano vs bge-small 384d (herb_seed=42)",
+    "dataset": "herb",
+    "model": "kure_sparse_nano",
+    "rows": [
+      {
+        "method": "Exact Full-Scan kure_sparse_nano (raw dot)",
+        "nDCG@10": 0.1784,
+        "MRR@10": 0.3527,
+        "Recall@10": 0.0278,
+        "Recall@20": 0.0382,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 1.31,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "Exact Full-Scan kure_sparse_nano (d_sqrt)",
+        "nDCG@10": 0.155,
+        "MRR@10": 0.3063,
+        "Recall@10": 0.0213,
+        "Recall@20": 0.0329,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 1.32,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "Exact Full-Scan kure_sparse_nano (cosine)",
+        "nDCG@10": 0.1377,
+        "MRR@10": 0.2534,
+        "Recall@10": 0.0164,
+        "Recall@20": 0.0296,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 1.41,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "SparseHTMem Cold (Zero-Label, Sparse Tree)",
+        "nDCG@10": 0.1305,
+        "MRR@10": 0.246,
+        "Recall@10": 0.0155,
+        "Recall@20": 0.0257,
+        "ExactR1": " 99.5/100.0",
+        "Act%": 1.84,
+        "Q_ms": 2.03,
+        "Params": 0,
+        "Fit_s": 17.8
+      },
+      {
+        "method": "Abl A: SparseHTMem (TermGate+BranchExp Only)",
+        "nDCG@10": 0.1597,
+        "MRR@10": 0.3093,
+        "Recall@10": 0.0209,
+        "Recall@20": 0.0357,
+        "ExactR1": " 99.5/100.0",
+        "Act%": 2.61,
+        "Q_ms": 2.68,
+        "Params": 489079,
+        "Fit_s": 77.7
+      },
+      {
+        "method": "Abl B: SparseHTMem (Latent MultiFacet Only)",
+        "nDCG@10": 0.4235,
+        "MRR@10": 0.632,
+        "Recall@10": 0.1128,
+        "Recall@20": 0.1797,
+        "ExactR1": " 99.5/100.0",
+        "Act%": 2.11,
+        "Q_ms": 3.07,
+        "Params": 3723277,
+        "Fit_s": 69.4
+      },
+      {
+        "method": "SparseHTMem E2E (1-Hop, TermGate+Latent)",
+        "nDCG@10": 0.4407,
+        "MRR@10": 0.6684,
+        "Recall@10": 0.1136,
+        "Recall@20": 0.1721,
+        "ExactR1": " 99.5/100.0",
+        "Act%": 2.09,
+        "Q_ms": 4.55,
+        "Params": 4212343,
+        "Fit_s": 128.9
+      },
+      {
+        "method": "SparseHTMem E2E Full (Soft=0.08,H2=0.65)",
+        "nDCG@10": 0.4542,
+        "MRR@10": 0.6523,
+        "Recall@10": 0.1218,
+        "Recall@20": 0.1851,
+        "ExactR1": " 99.5/100.0",
+        "Act%": 5.39,
+        "Q_ms": 16.21,
+        "Params": 4828665,
+        "Fit_s": 128.9
+      },
+      {
+        "method": "Exact Full-Scan Dense (bge-small 384d)",
+        "nDCG@10": 0.1477,
+        "MRR@10": 0.2879,
+        "Recall@10": 0.0208,
+        "Recall@20": 0.0316,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 0.57,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "Hybrid Full-Scan (rrf,ws=0.85)",
+        "nDCG@10": 0.1722,
+        "MRR@10": 0.3371,
+        "Recall@10": 0.0269,
+        "Recall@20": 0.0376,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 1.88,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "Dense HT-MEM v4 (bge-small 384d)",
+        "nDCG@10": 0.3591,
+        "MRR@10": 0.5749,
+        "Recall@10": 0.0835,
+        "Recall@20": 0.137,
+        "ExactR1": " 98.5/100.0",
+        "Act%": 1.7,
+        "Q_ms": 6.05,
+        "Params": 6941541,
+        "Fit_s": 107.9
+      },
+      {
+        "method": "Hybrid HT-MEM (zscore,ws=0.55)",
+        "nDCG@10": 0.4855,
+        "MRR@10": 0.7108,
+        "Recall@10": 0.1336,
+        "Recall@20": 0.2059,
+        "ExactR1": " 99.5/100.0",
+        "Act%": 7.09,
+        "Q_ms": 22.26,
+        "Params": 11770206,
+        "Fit_s": 236.8
+      }
+    ],
+    "details": {
+      "active_vocab": 13929,
+      "learned_len_pow": 0.237,
+      "alpha_sp": 1.017,
+      "alpha_lat": 0.891,
+      "sparse_val_cal": {
+        "use_soft_rescue": 1.0,
+        "w_soft": 0.08,
+        "w_hop2": 0.65,
+        "prf_beta": 0.55,
+        "hop2_lat_w": 0.75,
+        "val_obj": 0.3643
+      },
+      "dense_v4_cal": {
+        "use_soft_rescue": 0.0,
+        "w_soft": 0.0,
+        "w_hop2": 0.0,
+        "hop2_delta": 0.0,
+        "w_lex": 0.08
+      },
+      "hybrid_full_cal": {
+        "mode": "rrf",
+        "w_sparse": 0.85,
+        "rrf_k": 40.0,
+        "val_obj": 0.18451
+      },
+      "hybrid_ht_cal": {
+        "mode": "zscore",
+        "w_sparse": 0.55,
+        "rrf_k": 0.0,
+        "val_obj": 0.39408
+      }
+    }
+  }
+]

@@ -1,0 +1,162 @@
+[
+  {
+    "title": "HERB | kure_sparse_nano vs bge-small 384d (herb_seed=77)",
+    "dataset": "herb",
+    "model": "kure_sparse_nano",
+    "rows": [
+      {
+        "method": "Exact Full-Scan kure_sparse_nano (raw dot)",
+        "nDCG@10": 0.1905,
+        "MRR@10": 0.3541,
+        "Recall@10": 0.0291,
+        "Recall@20": 0.0426,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 1.53,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "Exact Full-Scan kure_sparse_nano (d_sqrt)",
+        "nDCG@10": 0.1618,
+        "MRR@10": 0.2866,
+        "Recall@10": 0.0221,
+        "Recall@20": 0.0346,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 1.51,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "Exact Full-Scan kure_sparse_nano (cosine)",
+        "nDCG@10": 0.1347,
+        "MRR@10": 0.226,
+        "Recall@10": 0.0147,
+        "Recall@20": 0.0275,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 1.6,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "SparseHTMem Cold (Zero-Label, Sparse Tree)",
+        "nDCG@10": 0.1393,
+        "MRR@10": 0.2378,
+        "Recall@10": 0.0158,
+        "Recall@20": 0.0274,
+        "ExactR1": " 99.5/100.0",
+        "Act%": 1.81,
+        "Q_ms": 1.41,
+        "Params": 0,
+        "Fit_s": 17.5
+      },
+      {
+        "method": "SparseHTMem E2E (1-Hop, TermGate+Latent)",
+        "nDCG@10": 0.4478,
+        "MRR@10": 0.6232,
+        "Recall@10": 0.1193,
+        "Recall@20": 0.1797,
+        "ExactR1": " 99.5/100.0",
+        "Act%": 2.04,
+        "Q_ms": 4.45,
+        "Params": 4212343,
+        "Fit_s": 192.1
+      },
+      {
+        "method": "SparseHTMem E2E Full (Soft=0.15,H2=0.65)",
+        "nDCG@10": 0.4572,
+        "MRR@10": 0.6113,
+        "Recall@10": 0.1272,
+        "Recall@20": 0.1907,
+        "ExactR1": " 99.5/100.0",
+        "Act%": 5.65,
+        "Q_ms": 16.49,
+        "Params": 4828665,
+        "Fit_s": 192.1
+      },
+      {
+        "method": "Exact Full-Scan Dense (bge-small 384d)",
+        "nDCG@10": 0.1541,
+        "MRR@10": 0.2804,
+        "Recall@10": 0.0214,
+        "Recall@20": 0.0336,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 0.51,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "Hybrid Full-Scan (rrf,ws=0.65)",
+        "nDCG@10": 0.1759,
+        "MRR@10": 0.3178,
+        "Recall@10": 0.0271,
+        "Recall@20": 0.0413,
+        "ExactR1": "100.0/100.0",
+        "Act%": 100.0,
+        "Q_ms": 2.04,
+        "Params": 0,
+        "Fit_s": 0.0
+      },
+      {
+        "method": "Dense HT-MEM v4 (bge-small 384d)",
+        "nDCG@10": 0.3762,
+        "MRR@10": 0.5871,
+        "Recall@10": 0.0805,
+        "Recall@20": 0.1263,
+        "ExactR1": " 98.5/100.0",
+        "Act%": 1.77,
+        "Q_ms": 5.53,
+        "Params": 6941541,
+        "Fit_s": 99.3
+      },
+      {
+        "method": "Hybrid HT-MEM (zscore,ws=0.55)",
+        "nDCG@10": 0.4815,
+        "MRR@10": 0.6618,
+        "Recall@10": 0.1298,
+        "Recall@20": 0.1981,
+        "ExactR1": " 99.5/100.0",
+        "Act%": 7.43,
+        "Q_ms": 22.02,
+        "Params": 11770206,
+        "Fit_s": 291.4
+      }
+    ],
+    "details": {
+      "active_vocab": 13929,
+      "learned_len_pow": 0.234,
+      "alpha_sp": 1.032,
+      "alpha_lat": 0.913,
+      "sparse_val_cal": {
+        "use_soft_rescue": 1.0,
+        "w_soft": 0.15,
+        "w_hop2": 0.65,
+        "prf_beta": 0.55,
+        "hop2_lat_w": 0.75,
+        "val_obj": 0.33842
+      },
+      "dense_v4_cal": {
+        "use_soft_rescue": 0.0,
+        "w_soft": 0.0,
+        "w_hop2": 0.0,
+        "hop2_delta": 0.0,
+        "w_lex": 0.04
+      },
+      "hybrid_full_cal": {
+        "mode": "rrf",
+        "w_sparse": 0.65,
+        "rrf_k": 60.0,
+        "val_obj": 0.13927
+      },
+      "hybrid_ht_cal": {
+        "mode": "zscore",
+        "w_sparse": 0.55,
+        "rrf_k": 0.0,
+        "val_obj": 0.37078
+      }
+    }
+  }
+]
