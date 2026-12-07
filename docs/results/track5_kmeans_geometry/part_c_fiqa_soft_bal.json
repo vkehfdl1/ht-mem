@@ -1,0 +1,906 @@
+{
+  "full_scan": {
+    "MRR@10": 0.4882489466980207,
+    "nDCG@5": 0.3827377696860882,
+    "Recall@5": 0.3953794405183294,
+    "nDCG@10": 0.40254532136259086,
+    "Recall@10": 0.4610799865429495,
+    "nDCG@20": 0.42952582737748835,
+    "Recall@20": 0.5447169471475027,
+    "nDCG@100": 0.4649946648592316,
+    "Recall@100": 0.6921136605164383,
+    "AllGold@10": 0.28703703703703703
+  },
+  "rows": [
+    {
+      "name": "Naive_L48_ov093",
+      "max_leaf_docs": 48,
+      "max_bias": 0.0,
+      "target_fill": 0.86,
+      "build_s": 6.261827666996396,
+      "n_leaves": 4479,
+      "fill_ratio_pct": 51.808439383791026,
+      "overlap_factor": 1.9324751032305076,
+      "branch_gini": 0.22782670760611934,
+      "intra_leaf_cos_mean": 0.8703000545501709,
+      "ram_semantic_mb": 335.16542053222656,
+      "ram_padded_waste_mb": 152.2635726928711,
+      "beam_b": 8,
+      "beam_l": 59,
+      "active_pct": 3.0186944783940977,
+      "cpu_1q_mean_ms": 0.41747497918549925,
+      "metrics": {
+        "MRR@10": 0.47413898687046835,
+        "nDCG@5": 0.3687101888260819,
+        "Recall@5": 0.37833983146483147,
+        "nDCG@10": 0.38580215974693904,
+        "Recall@10": 0.43619205297446034,
+        "nDCG@20": 0.4112091459293894,
+        "Recall@20": 0.5146188430910653,
+        "nDCG@100": 0.4450511723548479,
+        "Recall@100": 0.6575083095916429,
+        "AllGold@10": 0.26080246913580246
+      },
+      "decomp": {
+        "total_gold_pairs": 1706,
+        "hit_top10": 695,
+        "micro_recall10_pct": 40.73856975381008,
+        "miss_total": 1011,
+        "miss_branch": 44,
+        "miss_leaf": 244,
+        "miss_intra": 723,
+        "miss_branch_pct": 4.3521266073194855,
+        "miss_leaf_pct": 24.134520276953513,
+        "miss_intra_pct": 71.513353115727,
+        "rescued_top10_hits": 0,
+        "fullscan_top10_gold_pairs": 723,
+        "tree_induced_miss_total": 33,
+        "tree_induced_miss_rate_pct": 4.564315352697095,
+        "tree_induced_branch_pct": 27.272727272727273,
+        "tree_induced_leaf_pct": 72.72727272727273,
+        "tree_induced_intra_pct": 0.0,
+        "root_boundary_vs_interior": {
+          "boundary": {
+            "total": 1162,
+            "miss": 673,
+            "miss_rate_pct": 57.91738382099828,
+            "branch_miss_rate_pct": 3.0120481927710845,
+            "leaf_miss_rate_pct": 14.199655765920825,
+            "intra_miss_rate_pct": 40.70567986230637
+          },
+          "interior": {
+            "total": 544,
+            "miss": 338,
+            "miss_rate_pct": 62.13235294117647,
+            "branch_miss_rate_pct": 1.6544117647058822,
+            "leaf_miss_rate_pct": 14.522058823529411,
+            "intra_miss_rate_pct": 45.955882352941174
+          }
+        },
+        "root_boundary_risk_ratio": 0.9321614437462445,
+        "root_boundary_branch_miss_risk_ratio": 1.8206157965194112,
+        "leaf_boundary_vs_interior": {
+          "boundary": {
+            "total": 1519,
+            "miss": 924,
+            "miss_rate_pct": 60.8294930875576,
+            "branch_miss_rate_pct": 2.238314680710994,
+            "leaf_miss_rate_pct": 15.2073732718894,
+            "intra_miss_rate_pct": 43.38380513495721
+          },
+          "interior": {
+            "total": 187,
+            "miss": 87,
+            "miss_rate_pct": 46.524064171122994,
+            "branch_miss_rate_pct": 5.347593582887701,
+            "leaf_miss_rate_pct": 6.951871657754011,
+            "intra_miss_rate_pct": 34.224598930481285
+          }
+        },
+        "leaf_boundary_risk_ratio": 1.307484506594629,
+        "leaf_boundary_leaf_miss_risk_ratio": 2.1875221552640904
+      }
+    },
+    {
+      "name": "Naive_L48_ov100",
+      "max_leaf_docs": 48,
+      "max_bias": 0.0,
+      "target_fill": 0.86,
+      "build_s": 2.5055192919971887,
+      "n_leaves": 2336,
+      "fill_ratio_pct": 51.40375285388128,
+      "overlap_factor": 1.0,
+      "branch_gini": 0.2237835716020682,
+      "intra_leaf_cos_mean": 0.8700697422027588,
+      "ram_semantic_mb": 175.024658203125,
+      "ram_padded_waste_mb": 80.07916450500488,
+      "beam_b": 8,
+      "beam_l": 60,
+      "active_pct": 3.0013448132426355,
+      "cpu_1q_mean_ms": 0.48364666014094837,
+      "metrics": {
+        "MRR@10": 0.46729191162061534,
+        "nDCG@5": 0.3606376854127143,
+        "Recall@5": 0.368977691547136,
+        "nDCG@10": 0.37859578353361617,
+        "Recall@10": 0.4310719030626438,
+        "nDCG@20": 0.4015824919083316,
+        "Recall@20": 0.5006509565537344,
+        "nDCG@100": 0.4329616491184919,
+        "Recall@100": 0.6323320369616665,
+        "AllGold@10": 0.25771604938271603
+      },
+      "decomp": {
+        "total_gold_pairs": 1706,
+        "hit_top10": 680,
+        "micro_recall10_pct": 39.859320046893316,
+        "miss_total": 1026,
+        "miss_branch": 87,
+        "miss_leaf": 255,
+        "miss_intra": 684,
+        "miss_branch_pct": 8.47953216374269,
+        "miss_leaf_pct": 24.853801169590643,
+        "miss_intra_pct": 66.66666666666667,
+        "rescued_top10_hits": 0,
+        "fullscan_top10_gold_pairs": 723,
+        "tree_induced_miss_total": 53,
+        "tree_induced_miss_rate_pct": 7.330567081604426,
+        "tree_induced_branch_pct": 43.39622641509434,
+        "tree_induced_leaf_pct": 56.60377358490566,
+        "tree_induced_intra_pct": 0.0,
+        "root_boundary_vs_interior": {
+          "boundary": {
+            "total": 1162,
+            "miss": 691,
+            "miss_rate_pct": 59.466437177280554,
+            "branch_miss_rate_pct": 6.196213425129088,
+            "leaf_miss_rate_pct": 16.523235800344235,
+            "intra_miss_rate_pct": 36.74698795180723
+          },
+          "interior": {
+            "total": 544,
+            "miss": 335,
+            "miss_rate_pct": 61.580882352941174,
+            "branch_miss_rate_pct": 2.7573529411764706,
+            "leaf_miss_rate_pct": 11.580882352941176,
+            "intra_miss_rate_pct": 47.24264705882353
+          }
+        },
+        "root_boundary_risk_ratio": 0.965663935057929,
+        "root_boundary_branch_miss_risk_ratio": 2.247160068846816,
+        "leaf_boundary_vs_interior": {
+          "boundary": {
+            "total": 1282,
+            "miss": 837,
+            "miss_rate_pct": 65.28861154446177,
+            "branch_miss_rate_pct": 4.290171606864274,
+            "leaf_miss_rate_pct": 17.394695787831512,
+            "intra_miss_rate_pct": 43.603744149765994
+          },
+          "interior": {
+            "total": 424,
+            "miss": 189,
+            "miss_rate_pct": 44.575471698113205,
+            "branch_miss_rate_pct": 7.547169811320755,
+            "leaf_miss_rate_pct": 7.547169811320755,
+            "intra_miss_rate_pct": 29.4811320754717
+          }
+        },
+        "leaf_boundary_risk_ratio": 1.4646757298863382,
+        "leaf_boundary_leaf_miss_risk_ratio": 2.3047971918876753
+      }
+    },
+    {
+      "name": "Fix1_Hard_mb005_L48_ov100",
+      "max_leaf_docs": 48,
+      "max_bias": 0.05,
+      "target_fill": 0.86,
+      "build_s": 1.2668069999926956,
+      "n_leaves": 1226,
+      "fill_ratio_pct": 97.94385535617184,
+      "overlap_factor": 1.0,
+      "branch_gini": 0.024636524515076808,
+      "intra_leaf_cos_mean": 0.8560025095939636,
+      "ram_semantic_mb": 90.86526489257812,
+      "ram_padded_waste_mb": 1.7782306671142578,
+      "beam_b": 8,
+      "beam_l": 37,
+      "active_pct": 3.0402958824746533,
+      "cpu_1q_mean_ms": 0.3254653907788452,
+      "metrics": {
+        "MRR@10": 0.45969772682735643,
+        "nDCG@5": 0.35439298081917175,
+        "Recall@5": 0.35880720359887025,
+        "nDCG@10": 0.3715290190154933,
+        "Recall@10": 0.4193245240698944,
+        "nDCG@20": 0.39270672484290997,
+        "Recall@20": 0.4818323694481102,
+        "nDCG@100": 0.4216469480328935,
+        "Recall@100": 0.6035394432385173,
+        "AllGold@10": 0.24845679012345678
+      },
+      "decomp": {
+        "total_gold_pairs": 1706,
+        "hit_top10": 657,
+        "micro_recall10_pct": 38.51113716295428,
+        "miss_total": 1049,
+        "miss_branch": 97,
+        "miss_leaf": 345,
+        "miss_intra": 607,
+        "miss_branch_pct": 9.246901811248808,
+        "miss_leaf_pct": 32.8884652049571,
+        "miss_intra_pct": 57.86463298379409,
+        "rescued_top10_hits": 0,
+        "fullscan_top10_gold_pairs": 723,
+        "tree_induced_miss_total": 87,
+        "tree_induced_miss_rate_pct": 12.033195020746888,
+        "tree_induced_branch_pct": 25.28735632183908,
+        "tree_induced_leaf_pct": 74.71264367816092,
+        "tree_induced_intra_pct": 0.0,
+        "root_boundary_vs_interior": {
+          "boundary": {
+            "total": 1263,
+            "miss": 788,
+            "miss_rate_pct": 62.391132224861444,
+            "branch_miss_rate_pct": 7.046714172604909,
+            "leaf_miss_rate_pct": 23.119556611243073,
+            "intra_miss_rate_pct": 32.22486144101346
+          },
+          "interior": {
+            "total": 443,
+            "miss": 261,
+            "miss_rate_pct": 58.91647855530474,
+            "branch_miss_rate_pct": 1.8058690744920993,
+            "leaf_miss_rate_pct": 11.963882618510159,
+            "intra_miss_rate_pct": 45.146726862302486
+          }
+        },
+        "root_boundary_risk_ratio": 1.0589759224373034,
+        "root_boundary_branch_miss_risk_ratio": 3.902117973079968,
+        "leaf_boundary_vs_interior": {
+          "boundary": {
+            "total": 1411,
+            "miss": 915,
+            "miss_rate_pct": 64.84762579730688,
+            "branch_miss_rate_pct": 5.457122608079376,
+            "leaf_miss_rate_pct": 23.175053153791637,
+            "intra_miss_rate_pct": 36.215450035435865
+          },
+          "interior": {
+            "total": 295,
+            "miss": 134,
+            "miss_rate_pct": 45.42372881355932,
+            "branch_miss_rate_pct": 6.779661016949152,
+            "leaf_miss_rate_pct": 6.101694915254237,
+            "intra_miss_rate_pct": 32.54237288135593
+          }
+        },
+        "leaf_boundary_risk_ratio": 1.4276156425526514,
+        "leaf_boundary_leaf_miss_risk_ratio": 3.798133711315852
+      }
+    },
+    {
+      "name": "Fix1_Soft_mb0010_tf80_L48_ov100",
+      "max_leaf_docs": 48,
+      "max_bias": 0.01,
+      "target_fill": 0.8,
+      "build_s": 0.8452224170032423,
+      "n_leaves": 1377,
+      "fill_ratio_pct": 87.20346163156621,
+      "overlap_factor": 1.0,
+      "branch_gini": 0.06372857316353797,
+      "intra_leaf_cos_mean": 0.864750862121582,
+      "ram_semantic_mb": 101.97334289550781,
+      "ram_padded_waste_mb": 12.42997932434082,
+      "beam_b": 8,
+      "beam_l": 41,
+      "active_pct": 3.0219582502798437,
+      "cpu_1q_mean_ms": 0.41058495960896835,
+      "metrics": {
+        "MRR@10": 0.4667634234763864,
+        "nDCG@5": 0.3563980206409187,
+        "Recall@5": 0.36040001665001664,
+        "nDCG@10": 0.3741243545123493,
+        "Recall@10": 0.4197660535623498,
+        "nDCG@20": 0.39742360571920765,
+        "Recall@20": 0.49092077332818074,
+        "nDCG@100": 0.42917494042416277,
+        "Recall@100": 0.6232325159408493,
+        "AllGold@10": 0.24074074074074073
+      },
+      "decomp": {
+        "total_gold_pairs": 1706,
+        "hit_top10": 672,
+        "micro_recall10_pct": 39.390386869871044,
+        "miss_total": 1034,
+        "miss_branch": 97,
+        "miss_leaf": 261,
+        "miss_intra": 676,
+        "miss_branch_pct": 9.381044487427467,
+        "miss_leaf_pct": 25.241779497098648,
+        "miss_intra_pct": 65.37717601547389,
+        "rescued_top10_hits": 0,
+        "fullscan_top10_gold_pairs": 723,
+        "tree_induced_miss_total": 62,
+        "tree_induced_miss_rate_pct": 8.575380359612724,
+        "tree_induced_branch_pct": 30.64516129032258,
+        "tree_induced_leaf_pct": 69.35483870967742,
+        "tree_induced_intra_pct": 0.0,
+        "root_boundary_vs_interior": {
+          "boundary": {
+            "total": 1234,
+            "miss": 745,
+            "miss_rate_pct": 60.37277147487844,
+            "branch_miss_rate_pct": 7.050243111831443,
+            "leaf_miss_rate_pct": 15.883306320907618,
+            "intra_miss_rate_pct": 37.439222042139384
+          },
+          "interior": {
+            "total": 472,
+            "miss": 289,
+            "miss_rate_pct": 61.228813559322035,
+            "branch_miss_rate_pct": 2.1186440677966103,
+            "leaf_miss_rate_pct": 13.771186440677965,
+            "intra_miss_rate_pct": 45.33898305084746
+          }
+        },
+        "root_boundary_risk_ratio": 0.9860189666485337,
+        "root_boundary_branch_miss_risk_ratio": 3.327714748784441,
+        "leaf_boundary_vs_interior": {
+          "boundary": {
+            "total": 1282,
+            "miss": 831,
+            "miss_rate_pct": 64.82059282371294,
+            "branch_miss_rate_pct": 5.226209048361935,
+            "leaf_miss_rate_pct": 18.564742589703588,
+            "intra_miss_rate_pct": 41.02964118564743
+          },
+          "interior": {
+            "total": 424,
+            "miss": 203,
+            "miss_rate_pct": 47.87735849056604,
+            "branch_miss_rate_pct": 7.0754716981132075,
+            "leaf_miss_rate_pct": 5.4245283018867925,
+            "intra_miss_rate_pct": 35.37735849056604
+          }
+        },
+        "leaf_boundary_risk_ratio": 1.3538882441997186,
+        "leaf_boundary_leaf_miss_risk_ratio": 3.422369938275792
+      }
+    },
+    {
+      "name": "Fix1_Soft_mb0010_tf80_M32_ov100",
+      "max_leaf_docs": 32,
+      "max_bias": 0.01,
+      "target_fill": 0.8,
+      "build_s": 0.9972527499921853,
+      "n_leaves": 1953,
+      "fill_ratio_pct": 92.22670250896057,
+      "overlap_factor": 1.0,
+      "branch_gini": 0.06372857316353797,
+      "intra_leaf_cos_mean": 0.869291365146637,
+      "ram_semantic_mb": 98.6551513671875,
+      "ram_padded_waste_mb": 7.139375686645508,
+      "beam_b": 8,
+      "beam_l": 59,
+      "active_pct": 3.063059285733563,
+      "cpu_1q_mean_ms": 0.3097999202145729,
+      "metrics": {
+        "MRR@10": 0.4689128943758573,
+        "nDCG@5": 0.36189238991843126,
+        "Recall@5": 0.3691209896071007,
+        "nDCG@10": 0.37923007711372647,
+        "Recall@10": 0.42831984544947516,
+        "nDCG@20": 0.4028709079170776,
+        "Recall@20": 0.5004972479509516,
+        "nDCG@100": 0.4349142054104152,
+        "Recall@100": 0.6340711157840787,
+        "AllGold@10": 0.2515432098765432
+      },
+      "decomp": {
+        "total_gold_pairs": 1706,
+        "hit_top10": 682,
+        "micro_recall10_pct": 39.976553341148886,
+        "miss_total": 1024,
+        "miss_branch": 97,
+        "miss_leaf": 242,
+        "miss_intra": 685,
+        "miss_branch_pct": 9.47265625,
+        "miss_leaf_pct": 23.6328125,
+        "miss_intra_pct": 66.89453125,
+        "rescued_top10_hits": 0,
+        "fullscan_top10_gold_pairs": 723,
+        "tree_induced_miss_total": 49,
+        "tree_induced_miss_rate_pct": 6.77731673582296,
+        "tree_induced_branch_pct": 38.775510204081634,
+        "tree_induced_leaf_pct": 61.224489795918366,
+        "tree_induced_intra_pct": 0.0,
+        "root_boundary_vs_interior": {
+          "boundary": {
+            "total": 1234,
+            "miss": 735,
+            "miss_rate_pct": 59.56239870340357,
+            "branch_miss_rate_pct": 7.050243111831443,
+            "leaf_miss_rate_pct": 14.505672609400325,
+            "intra_miss_rate_pct": 38.006482982171796
+          },
+          "interior": {
+            "total": 472,
+            "miss": 289,
+            "miss_rate_pct": 61.228813559322035,
+            "branch_miss_rate_pct": 2.1186440677966103,
+            "leaf_miss_rate_pct": 13.347457627118644,
+            "intra_miss_rate_pct": 45.76271186440678
+          }
+        },
+        "root_boundary_risk_ratio": 0.9727838127337883,
+        "root_boundary_branch_miss_risk_ratio": 3.327714748784441,
+        "leaf_boundary_vs_interior": {
+          "boundary": {
+            "total": 1217,
+            "miss": 798,
+            "miss_rate_pct": 65.57107641741989,
+            "branch_miss_rate_pct": 5.751848808545604,
+            "leaf_miss_rate_pct": 16.926869350862777,
+            "intra_miss_rate_pct": 42.892358258011505
+          },
+          "interior": {
+            "total": 489,
+            "miss": 226,
+            "miss_rate_pct": 46.21676891615542,
+            "branch_miss_rate_pct": 5.521472392638037,
+            "leaf_miss_rate_pct": 7.361963190184049,
+            "intra_miss_rate_pct": 33.333333333333336
+          }
+        },
+        "leaf_boundary_risk_ratio": 1.4187724056689526,
+        "leaf_boundary_leaf_miss_risk_ratio": 2.2992330868255273
+      }
+    },
+    {
+      "name": "Fix1_Soft_mb0008_tf78_L48_R125",
+      "max_leaf_docs": 48,
+      "max_bias": 0.008,
+      "target_fill": 0.78,
+      "build_s": 0.8115066669997759,
+      "n_leaves": 1722,
+      "fill_ratio_pct": 87.16608594657374,
+      "overlap_factor": 1.2500086748325758,
+      "branch_gini": 0.11882356206973133,
+      "intra_leaf_cos_mean": 0.8640931844711304,
+      "ram_semantic_mb": 128.08523559570312,
+      "ram_padded_waste_mb": 15.589645385742188,
+      "beam_b": 8,
+      "beam_l": 41,
+      "active_pct": 3.0259824087246967,
+      "cpu_1q_mean_ms": 0.23577912084874697,
+      "metrics": {
+        "MRR@10": 0.46765444346462864,
+        "nDCG@5": 0.3617452457213688,
+        "Recall@5": 0.37036474328140995,
+        "nDCG@10": 0.3806994810831637,
+        "Recall@10": 0.43454228813025103,
+        "nDCG@20": 0.4040370392610682,
+        "Recall@20": 0.5049701070534404,
+        "nDCG@100": 0.4353253027014541,
+        "Recall@100": 0.6338366665912962,
+        "AllGold@10": 0.2654320987654321
+      },
+      "decomp": {
+        "total_gold_pairs": 1706,
+        "hit_top10": 680,
+        "micro_recall10_pct": 39.859320046893316,
+        "miss_total": 1026,
+        "miss_branch": 69,
+        "miss_leaf": 275,
+        "miss_intra": 682,
+        "miss_branch_pct": 6.7251461988304095,
+        "miss_leaf_pct": 26.803118908382068,
+        "miss_intra_pct": 66.47173489278752,
+        "rescued_top10_hits": 0,
+        "fullscan_top10_gold_pairs": 723,
+        "tree_induced_miss_total": 50,
+        "tree_induced_miss_rate_pct": 6.915629322268327,
+        "tree_induced_branch_pct": 24.0,
+        "tree_induced_leaf_pct": 76.0,
+        "tree_induced_intra_pct": 0.0,
+        "root_boundary_vs_interior": {
+          "boundary": {
+            "total": 1232,
+            "miss": 732,
+            "miss_rate_pct": 59.41558441558441,
+            "branch_miss_rate_pct": 4.788961038961039,
+            "leaf_miss_rate_pct": 16.233766233766232,
+            "intra_miss_rate_pct": 38.392857142857146
+          },
+          "interior": {
+            "total": 474,
+            "miss": 294,
+            "miss_rate_pct": 62.0253164556962,
+            "branch_miss_rate_pct": 2.109704641350211,
+            "leaf_miss_rate_pct": 15.822784810126583,
+            "intra_miss_rate_pct": 44.09282700421941
+          }
+        },
+        "root_boundary_risk_ratio": 0.9579247283328916,
+        "root_boundary_branch_miss_risk_ratio": 2.2699675324675326,
+        "leaf_boundary_vs_interior": {
+          "boundary": {
+            "total": 1359,
+            "miss": 861,
+            "miss_rate_pct": 63.35540838852097,
+            "branch_miss_rate_pct": 3.8999264164827077,
+            "leaf_miss_rate_pct": 18.248712288447386,
+            "intra_miss_rate_pct": 41.20676968359088
+          },
+          "interior": {
+            "total": 347,
+            "miss": 165,
+            "miss_rate_pct": 47.55043227665706,
+            "branch_miss_rate_pct": 4.610951008645533,
+            "leaf_miss_rate_pct": 7.780979827089337,
+            "intra_miss_rate_pct": 35.15850144092219
+          }
+        },
+        "leaf_boundary_risk_ratio": 1.3323834370191985,
+        "leaf_boundary_leaf_miss_risk_ratio": 2.345297468181942
+      }
+    },
+    {
+      "name": "Fix1_Soft_mb0008_tf78_M32_R125",
+      "max_leaf_docs": 32,
+      "max_bias": 0.008,
+      "target_fill": 0.78,
+      "build_s": 1.2033955419901758,
+      "n_leaves": 2443,
+      "fill_ratio_pct": 92.16127711829718,
+      "overlap_factor": 1.2500086748325758,
+      "branch_gini": 0.11882356206973133,
+      "intra_leaf_cos_mean": 0.8687513470649719,
+      "ram_semantic_mb": 123.87429809570312,
+      "ram_padded_waste_mb": 9.005783081054688,
+      "beam_b": 8,
+      "beam_l": 59,
+      "active_pct": 3.0879539132919427,
+      "cpu_1q_mean_ms": 0.33968413932598196,
+      "metrics": {
+        "MRR@10": 0.47098091808739956,
+        "nDCG@5": 0.3657448019902506,
+        "Recall@5": 0.37521728100431806,
+        "nDCG@10": 0.38550825139647577,
+        "Recall@10": 0.4408345426863945,
+        "nDCG@20": 0.4092132658136615,
+        "Recall@20": 0.5130113328029995,
+        "nDCG@100": 0.4433825343457816,
+        "Recall@100": 0.6555003938105789,
+        "AllGold@10": 0.2638888888888889
+      },
+      "decomp": {
+        "total_gold_pairs": 1706,
+        "hit_top10": 689,
+        "micro_recall10_pct": 40.38686987104337,
+        "miss_total": 1017,
+        "miss_branch": 69,
+        "miss_leaf": 232,
+        "miss_intra": 716,
+        "miss_branch_pct": 6.784660766961652,
+        "miss_leaf_pct": 22.812192723697148,
+        "miss_intra_pct": 70.4031465093412,
+        "rescued_top10_hits": 0,
+        "fullscan_top10_gold_pairs": 723,
+        "tree_induced_miss_total": 45,
+        "tree_induced_miss_rate_pct": 6.224066390041494,
+        "tree_induced_branch_pct": 26.666666666666668,
+        "tree_induced_leaf_pct": 73.33333333333333,
+        "tree_induced_intra_pct": 0.0,
+        "root_boundary_vs_interior": {
+          "boundary": {
+            "total": 1232,
+            "miss": 724,
+            "miss_rate_pct": 58.76623376623377,
+            "branch_miss_rate_pct": 4.788961038961039,
+            "leaf_miss_rate_pct": 13.230519480519481,
+            "intra_miss_rate_pct": 40.746753246753244
+          },
+          "interior": {
+            "total": 474,
+            "miss": 293,
+            "miss_rate_pct": 61.81434599156118,
+            "branch_miss_rate_pct": 2.109704641350211,
+            "leaf_miss_rate_pct": 14.556962025316455,
+            "intra_miss_rate_pct": 45.14767932489451
+          }
+        },
+        "root_boundary_risk_ratio": 0.9506892424981163,
+        "root_boundary_branch_miss_risk_ratio": 2.2699675324675326,
+        "leaf_boundary_vs_interior": {
+          "boundary": {
+            "total": 1295,
+            "miss": 820,
+            "miss_rate_pct": 63.32046332046332,
+            "branch_miss_rate_pct": 3.7837837837837838,
+            "leaf_miss_rate_pct": 15.521235521235521,
+            "intra_miss_rate_pct": 44.01544401544402
+          },
+          "interior": {
+            "total": 411,
+            "miss": 197,
+            "miss_rate_pct": 47.93187347931873,
+            "branch_miss_rate_pct": 4.866180048661801,
+            "leaf_miss_rate_pct": 7.542579075425791,
+            "intra_miss_rate_pct": 35.523114355231144
+          }
+        },
+        "leaf_boundary_risk_ratio": 1.3210512905944378,
+        "leaf_boundary_leaf_miss_risk_ratio": 2.057815419105742
+      }
+    },
+    {
+      "name": "Fix1_Soft_mb0008_tf78_M32_R135_FL",
+      "max_leaf_docs": 32,
+      "max_bias": 0.008,
+      "target_fill": 0.78,
+      "build_s": 1.0895140840002568,
+      "n_leaves": 2630,
+      "fill_ratio_pct": 96.79063688212928,
+      "overlap_factor": 1.4132863735729901,
+      "branch_gini": 0.12642441289483042,
+      "intra_leaf_cos_mean": 0.8676137328147888,
+      "ram_semantic_mb": 133.69482421875,
+      "ram_padded_waste_mb": 3.9694223403930664,
+      "beam_b": 8,
+      "beam_l": 56,
+      "active_pct": 3.061503706188347,
+      "cpu_1q_mean_ms": 0.2989479497773573,
+      "metrics": {
+        "MRR@10": 0.47595409563002156,
+        "nDCG@5": 0.36877415049670126,
+        "Recall@5": 0.3764255163560719,
+        "nDCG@10": 0.38734153444594055,
+        "Recall@10": 0.4400629377481229,
+        "nDCG@20": 0.41058957674566304,
+        "Recall@20": 0.5098734727206949,
+        "nDCG@100": 0.44246515864486047,
+        "Recall@100": 0.6415802732932362,
+        "AllGold@10": 0.26851851851851855
+      },
+      "decomp": {
+        "total_gold_pairs": 1706,
+        "hit_top10": 687,
+        "micro_recall10_pct": 40.26963657678781,
+        "miss_total": 1019,
+        "miss_branch": 65,
+        "miss_leaf": 264,
+        "miss_intra": 690,
+        "miss_branch_pct": 6.378802747791953,
+        "miss_leaf_pct": 25.907752698724238,
+        "miss_intra_pct": 67.71344455348381,
+        "rescued_top10_hits": 0,
+        "fullscan_top10_gold_pairs": 723,
+        "tree_induced_miss_total": 43,
+        "tree_induced_miss_rate_pct": 5.947441217150761,
+        "tree_induced_branch_pct": 27.906976744186046,
+        "tree_induced_leaf_pct": 72.09302325581395,
+        "tree_induced_intra_pct": 0.0,
+        "root_boundary_vs_interior": {
+          "boundary": {
+            "total": 1232,
+            "miss": 725,
+            "miss_rate_pct": 58.8474025974026,
+            "branch_miss_rate_pct": 4.383116883116883,
+            "leaf_miss_rate_pct": 14.935064935064934,
+            "intra_miss_rate_pct": 39.52922077922078
+          },
+          "interior": {
+            "total": 474,
+            "miss": 294,
+            "miss_rate_pct": 62.0253164556962,
+            "branch_miss_rate_pct": 2.320675105485232,
+            "leaf_miss_rate_pct": 16.877637130801688,
+            "intra_miss_rate_pct": 42.82700421940928
+          }
+        },
+        "root_boundary_risk_ratio": 0.9487642459581236,
+        "root_boundary_branch_miss_risk_ratio": 1.888724911452184,
+        "leaf_boundary_vs_interior": {
+          "boundary": {
+            "total": 1356,
+            "miss": 861,
+            "miss_rate_pct": 63.49557522123894,
+            "branch_miss_rate_pct": 3.9085545722713864,
+            "leaf_miss_rate_pct": 17.551622418879056,
+            "intra_miss_rate_pct": 42.0353982300885
+          },
+          "interior": {
+            "total": 350,
+            "miss": 158,
+            "miss_rate_pct": 45.142857142857146,
+            "branch_miss_rate_pct": 3.4285714285714284,
+            "leaf_miss_rate_pct": 7.428571428571429,
+            "intra_miss_rate_pct": 34.285714285714285
+          }
+        },
+        "leaf_boundary_risk_ratio": 1.4065475523692168,
+        "leaf_boundary_leaf_miss_risk_ratio": 2.3627184025414114
+      }
+    },
+    {
+      "name": "Fix1_Soft_mb0008_tf78_L48_ov093",
+      "max_leaf_docs": 48,
+      "max_bias": 0.008,
+      "target_fill": 0.78,
+      "build_s": 1.5682320829946548,
+      "n_leaves": 2654,
+      "fill_ratio_pct": 87.548668676212,
+      "overlap_factor": 1.9350081543426212,
+      "branch_gini": 0.14864330225051559,
+      "intra_leaf_cos_mean": 0.8649218678474426,
+      "ram_semantic_mb": 197.45236206054688,
+      "ram_padded_waste_mb": 23.31098747253418,
+      "beam_b": 8,
+      "beam_l": 41,
+      "active_pct": 3.0247668611971097,
+      "cpu_1q_mean_ms": 0.29117286059772596,
+      "metrics": {
+        "MRR@10": 0.4709239662943366,
+        "nDCG@5": 0.3660126877705339,
+        "Recall@5": 0.3744689466911689,
+        "nDCG@10": 0.38392360534414227,
+        "Recall@10": 0.4356133492707567,
+        "nDCG@20": 0.40784739712060425,
+        "Recall@20": 0.5082788225149336,
+        "nDCG@100": 0.44231746898247626,
+        "Recall@100": 0.6535181039810669,
+        "AllGold@10": 0.25925925925925924
+      },
+      "decomp": {
+        "total_gold_pairs": 1706,
+        "hit_top10": 692,
+        "micro_recall10_pct": 40.56271981242673,
+        "miss_total": 1014,
+        "miss_branch": 40,
+        "miss_leaf": 271,
+        "miss_intra": 703,
+        "miss_branch_pct": 3.9447731755424065,
+        "miss_leaf_pct": 26.725838264299803,
+        "miss_intra_pct": 69.3293885601578,
+        "rescued_top10_hits": 0,
+        "fullscan_top10_gold_pairs": 723,
+        "tree_induced_miss_total": 39,
+        "tree_induced_miss_rate_pct": 5.394190871369295,
+        "tree_induced_branch_pct": 17.94871794871795,
+        "tree_induced_leaf_pct": 82.05128205128206,
+        "tree_induced_intra_pct": 0.0,
+        "root_boundary_vs_interior": {
+          "boundary": {
+            "total": 1232,
+            "miss": 719,
+            "miss_rate_pct": 58.36038961038961,
+            "branch_miss_rate_pct": 2.435064935064935,
+            "leaf_miss_rate_pct": 17.045454545454547,
+            "intra_miss_rate_pct": 38.87987012987013
+          },
+          "interior": {
+            "total": 474,
+            "miss": 295,
+            "miss_rate_pct": 62.23628691983122,
+            "branch_miss_rate_pct": 2.109704641350211,
+            "leaf_miss_rate_pct": 12.869198312236287,
+            "intra_miss_rate_pct": 47.257383966244724
+          }
+        },
+        "root_boundary_risk_ratio": 0.937722870349989,
+        "root_boundary_branch_miss_risk_ratio": 1.1542207792207793,
+        "leaf_boundary_vs_interior": {
+          "boundary": {
+            "total": 1476,
+            "miss": 914,
+            "miss_rate_pct": 61.924119241192415,
+            "branch_miss_rate_pct": 2.2357723577235773,
+            "leaf_miss_rate_pct": 17.276422764227643,
+            "intra_miss_rate_pct": 42.41192411924119
+          },
+          "interior": {
+            "total": 230,
+            "miss": 100,
+            "miss_rate_pct": 43.47826086956522,
+            "branch_miss_rate_pct": 3.0434782608695654,
+            "leaf_miss_rate_pct": 6.956521739130435,
+            "intra_miss_rate_pct": 33.47826086956522
+          }
+        },
+        "leaf_boundary_risk_ratio": 1.4242547425474255,
+        "leaf_boundary_leaf_miss_risk_ratio": 2.483485772357724
+      }
+    },
+    {
+      "name": "Fix1_BalLeafOnly_mb0008_M32_R135_FL",
+      "max_leaf_docs": 32,
+      "max_bias": 0.008,
+      "target_fill": 0.78,
+      "build_s": 2.4889060420100577,
+      "n_leaves": 2624,
+      "fill_ratio_pct": 96.77734375,
+      "overlap_factor": 1.409868489538152,
+      "branch_gini": 0.22681188624449322,
+      "intra_leaf_cos_mean": 0.8672980666160583,
+      "ram_semantic_mb": 134.4384765625,
+      "ram_padded_waste_mb": 3.9767704010009766,
+      "beam_b": 8,
+      "beam_l": 56,
+      "active_pct": 3.0530296799222394,
+      "cpu_1q_mean_ms": 0.24290370856761,
+      "metrics": {
+        "MRR@10": 0.4731114050558495,
+        "nDCG@5": 0.3664580406249195,
+        "Recall@5": 0.37605686066334215,
+        "nDCG@10": 0.38487001553671607,
+        "Recall@10": 0.43868690894153856,
+        "nDCG@20": 0.40852948414720125,
+        "Recall@20": 0.5110180200457978,
+        "nDCG@100": 0.4408946401543247,
+        "Recall@100": 0.6468852692232322,
+        "AllGold@10": 0.26697530864197533
+      },
+      "decomp": {
+        "total_gold_pairs": 1706,
+        "hit_top10": 694,
+        "micro_recall10_pct": 40.6799531066823,
+        "miss_total": 1012,
+        "miss_branch": 64,
+        "miss_leaf": 269,
+        "miss_intra": 679,
+        "miss_branch_pct": 6.324110671936759,
+        "miss_leaf_pct": 26.58102766798419,
+        "miss_intra_pct": 67.09486166007905,
+        "rescued_top10_hits": 0,
+        "fullscan_top10_gold_pairs": 723,
+        "tree_induced_miss_total": 37,
+        "tree_induced_miss_rate_pct": 5.117565698478561,
+        "tree_induced_branch_pct": 37.83783783783784,
+        "tree_induced_leaf_pct": 62.16216216216216,
+        "tree_induced_intra_pct": 0.0,
+        "root_boundary_vs_interior": {
+          "boundary": {
+            "total": 1162,
+            "miss": 677,
+            "miss_rate_pct": 58.26161790017212,
+            "branch_miss_rate_pct": 4.216867469879518,
+            "leaf_miss_rate_pct": 15.920826161790018,
+            "intra_miss_rate_pct": 38.123924268502584
+          },
+          "interior": {
+            "total": 544,
+            "miss": 335,
+            "miss_rate_pct": 61.580882352941174,
+            "branch_miss_rate_pct": 2.7573529411764706,
+            "leaf_miss_rate_pct": 15.441176470588236,
+            "intra_miss_rate_pct": 43.38235294117647
+          }
+        },
+        "root_boundary_risk_ratio": 0.9460991085878697,
+        "root_boundary_branch_miss_risk_ratio": 1.5293172690763053,
+        "leaf_boundary_vs_interior": {
+          "boundary": {
+            "total": 1355,
+            "miss": 854,
+            "miss_rate_pct": 63.025830258302584,
+            "branch_miss_rate_pct": 3.4686346863468636,
+            "leaf_miss_rate_pct": 18.30258302583026,
+            "intra_miss_rate_pct": 41.254612546125465
+          },
+          "interior": {
+            "total": 351,
+            "miss": 158,
+            "miss_rate_pct": 45.01424501424501,
+            "branch_miss_rate_pct": 4.843304843304844,
+            "leaf_miss_rate_pct": 5.982905982905983,
+            "intra_miss_rate_pct": 34.18803418803419
+          }
+        },
+        "leaf_boundary_risk_ratio": 1.400130786117988,
+        "leaf_boundary_leaf_miss_risk_ratio": 3.059146020031629
+      }
+    }
+  ]
+}
