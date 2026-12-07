@@ -4,20 +4,37 @@ from dataclasses import dataclass
 @dataclass
 class HTMemConfig:
     depth: int = 2
-    n_branches: int = 24
-    max_leaf_docs: int = 48
+    n_branches: int = 0
+    max_leaf_docs: int = 32
+    balanced: bool = True
+    target_fill: float = 0.80
+    min_fill: float = 0.30
+    bias_margin_scale: float = 0.45
+    root_overlap_mode: str = "margin"
+    target_root_overlap: float = 1.20
     root_overlap_ratio: float = 0.93
+    free_slot_leaf_fill: bool = True
+    free_slot_tau_leaf: float | None = None
     n_prototypes: int = 6
+    enable_dynamic_branches: bool = True
+    dynamic_novel_quantile: float = 0.20
+    dynamic_min_branch_docs: int = 0
+    dynamic_target_branch_size: int = 1100
     seed: int = 42
     device: str = "auto"
 
     backbone_name: str = "BAAI/bge-small-en-v1.5"
-    query_prefix: str = "Represent this sentence for searching relevant passages: "
+    query_prefix: str = "auto"
+    backbone_dtype: str = "auto"
+    text_only: bool = True
+    index_batch_size: int = 16
     top_k_layers: int = 3
     lora_rank: int = 12
     lora_alpha: float = 24.0
     lora_dropout: float = 0.08
     include_ffn_lora: bool = False
+    saturation_val_threshold: float = 0.95
+
     root_hidden: int = 96
     use_token_attn: bool = True
     use_leaf_token_routing: bool = True
@@ -31,3 +48,17 @@ class HTMemConfig:
     n_rand_neg: int = 58
     n_intra_leaf_negs: int = 0
     max_query_len: int = 128
+
+    sparse_scalpel_mode: str = "none"
+    sparse_local_idf_gamma: float = 0.0
+    use_sparse_branch_rescue: bool = True
+    use_sparse_leaf_rescue: bool = False
+    sparse_branch_proto_mode: str = "mean"
+    sparse_branch_topk: int = 512
+    sparse_leaf_topk: int = 192
+    use_adaptive_modality_gate: bool = True
+    gate_hidden: int = 24
+    gate_dropout: float = 0.15
+    gate_warmup_epochs: int = 1
+    cold_alpha_route: float = 0.25
+    cold_alpha_score: float = 0.35

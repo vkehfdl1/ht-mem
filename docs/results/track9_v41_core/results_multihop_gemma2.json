@@ -1,0 +1,799 @@
+{
+  "suite_key": "multihop_gemma2",
+  "title": "MultiHop-RAG (609d, EG2-271M + KURE)",
+  "backbone_name": "google/embeddinggemma-2",
+  "n_docs": 609,
+  "n_fit": 750,
+  "n_val": 132,
+  "n_test": 265,
+  "removed_dups": 0,
+  "extra_metric": "AllGold@10",
+  "naive_stats": {
+    "n_docs": 609.0,
+    "n_branches_actual": 12.0,
+    "n_leaves_total": 74.0,
+    "max_slot": 24.0,
+    "mean_leaf_size": 13.567567825317383,
+    "fill_ratio_pct": 56.531531531531535,
+    "overlap_factor": 1.6486042692939245,
+    "dense_ram_mb": 5.9147186279296875,
+    "sparse_ram_mb": 0.0,
+    "total_ram_mb": 5.9147186279296875
+  },
+  "balanced_dense_stats": {
+    "n_docs": 609.0,
+    "n_branches_actual": 12.0,
+    "n_leaves_total": 41.0,
+    "max_slot": 24.0,
+    "mean_leaf_size": 23.439023971557617,
+    "fill_ratio_pct": 97.66260162601625,
+    "overlap_factor": 1.5779967159277504,
+    "dense_ram_mb": 3.3093795776367188,
+    "sparse_ram_mb": 0.0,
+    "total_ram_mb": 3.3093795776367188
+  },
+  "balanced_dual_stats": {
+    "n_docs": 609.0,
+    "n_branches_actual": 12.0,
+    "n_leaves_total": 41.0,
+    "max_slot": 24.0,
+    "mean_leaf_size": 23.439023971557617,
+    "fill_ratio_pct": 97.66260162601625,
+    "overlap_factor": 1.5779967159277504,
+    "dense_ram_mb": 3.3093795776367188,
+    "sparse_ram_mb": 2.4281578063964844,
+    "total_ram_mb": 5.737537384033203
+  },
+  "rows": [
+    {
+      "method": "Frozen_Dense_FullScan_100%",
+      "metrics": {
+        "MRR@10": 0.7732764300688829,
+        "nDCG@5": 0.6332026927153529,
+        "Recall@5": 0.6726415094339623,
+        "nDCG@10": 0.6993918607053828,
+        "Recall@10": 0.8207547169811321,
+        "nDCG@20": 0.7362980811950446,
+        "Recall@20": 0.9257861635220125,
+        "nDCG@100": 0.7541249902196536,
+        "Recall@100": 0.9921383647798743,
+        "AllGold@10": 0.5660377358490566
+      },
+      "active_pct": 100.0,
+      "cpu_1q_ms": 0.001242452845820841,
+      "train_s": 0.0,
+      "params": 0
+    },
+    {
+      "method": "Frozen_KURE_FullScan_100%",
+      "metrics": {
+        "MRR@10": 0.7599895178197066,
+        "nDCG@5": 0.5880309940443033,
+        "Recall@5": 0.6066037735849057,
+        "nDCG@10": 0.6577120238836129,
+        "Recall@10": 0.7610062893081762,
+        "nDCG@20": 0.7010166525433104,
+        "Recall@20": 0.8842767295597483,
+        "nDCG@100": 0.7246143363717911,
+        "Recall@100": 0.9735849056603774,
+        "AllGold@10": 0.49056603773584906
+      },
+      "active_pct": 100.0,
+      "cpu_1q_ms": 0.027939622655054026,
+      "train_s": 0.0,
+      "params": 0
+    },
+    {
+      "method": "Frozen_Hybrid_FullScan_100% (zscore,ws=0.30)",
+      "metrics": {
+        "MRR@10": 0.7864195867026055,
+        "nDCG@5": 0.6600363129948043,
+        "Recall@5": 0.7040880503144653,
+        "nDCG@10": 0.7208718876133069,
+        "Recall@10": 0.8408805031446541,
+        "nDCG@20": 0.7585893952407746,
+        "Recall@20": 0.9468553459119496,
+        "nDCG@100": 0.7716154447609608,
+        "Recall@100": 0.9959119496855346,
+        "AllGold@10": 0.5924528301886792
+      },
+      "active_pct": 100.0,
+      "cpu_1q_ms": 0.13789135094002802,
+      "train_s": 0.0,
+      "params": 0,
+      "val_cfg": {
+        "mode": "zscore",
+        "w_sparse": 0.3,
+        "rrf_k": 0.0,
+        "val_ndcg10": 0.7330325939733418
+      }
+    },
+    {
+      "method": "v4.0_Naive_Cold_Dense",
+      "metrics": {
+        "MRR@10": 0.7477418388739144,
+        "nDCG@5": 0.6028453899165417,
+        "Recall@5": 0.6396226415094339,
+        "nDCG@10": 0.6657137179152719,
+        "Recall@10": 0.7811320754716982,
+        "nDCG@20": 0.6990251482836728,
+        "Recall@20": 0.8748427672955974,
+        "nDCG@100": 0.7111989295838101,
+        "Recall@100": 0.9169811320754717,
+        "AllGold@10": 0.5056603773584906
+      },
+      "active_pct": 20.20200156225947,
+      "cpu_1q_ms": 0.20038125003338791,
+      "train_s": 0.0,
+      "params": 0,
+      "index_stats": {
+        "n_docs": 609.0,
+        "n_branches_actual": 12.0,
+        "n_leaves_total": 74.0,
+        "max_slot": 24.0,
+        "mean_leaf_size": 13.567567825317383,
+        "fill_ratio_pct": 56.531531531531535,
+        "overlap_factor": 1.6486042692939245,
+        "dense_ram_mb": 5.9147186279296875,
+        "sparse_ram_mb": 0.0,
+        "total_ram_mb": 5.9147186279296875
+      }
+    },
+    {
+      "method": "v4.1_Balanced_Cold_Dense",
+      "metrics": {
+        "MRR@10": 0.7723330338424678,
+        "nDCG@5": 0.6304983270789964,
+        "Recall@5": 0.6688679245283019,
+        "nDCG@10": 0.695088405922973,
+        "Recall@10": 0.8132075471698114,
+        "nDCG@20": 0.7309164058306913,
+        "Recall@20": 0.9144654088050314,
+        "nDCG@100": 0.7487577260854795,
+        "Recall@100": 0.9798742138364781,
+        "AllGold@10": 0.5509433962264151
+      },
+      "active_pct": 31.274281268440834,
+      "cpu_1q_ms": 0.17429999988962663,
+      "train_s": 0.0,
+      "params": 0,
+      "index_stats": {
+        "n_docs": 609.0,
+        "n_branches_actual": 12.0,
+        "n_leaves_total": 41.0,
+        "max_slot": 24.0,
+        "mean_leaf_size": 23.439023971557617,
+        "fill_ratio_pct": 97.66260162601625,
+        "overlap_factor": 1.5779967159277504,
+        "dense_ram_mb": 3.3093795776367188,
+        "sparse_ram_mb": 0.0,
+        "total_ram_mb": 3.3093795776367188
+      }
+    },
+    {
+      "method": "v4.1_Balanced_Cold_DualModal",
+      "metrics": {
+        "MRR@10": 0.7873360287511231,
+        "nDCG@5": 0.6575551693919748,
+        "Recall@5": 0.7022012578616351,
+        "nDCG@10": 0.7169213347612011,
+        "Recall@10": 0.8349056603773585,
+        "nDCG@20": 0.7519710746218403,
+        "Recall@20": 0.9327044025157234,
+        "nDCG@100": 0.7652259455859677,
+        "Recall@100": 0.9817610062893083,
+        "AllGold@10": 0.5849056603773585
+      },
+      "active_pct": 31.237103820057627,
+      "cpu_1q_ms": 0.32877760004339507,
+      "train_s": 0.0,
+      "params": 0,
+      "val_cal": {
+        "alpha_route": 0.5,
+        "alpha_score": 0.25,
+        "val_ndcg10": 0.7313837669146089
+      },
+      "index_stats": {
+        "n_docs": 609.0,
+        "n_branches_actual": 12.0,
+        "n_leaves_total": 41.0,
+        "max_slot": 24.0,
+        "mean_leaf_size": 23.439023971557617,
+        "fill_ratio_pct": 97.66260162601625,
+        "overlap_factor": 1.5779967159277504,
+        "dense_ram_mb": 3.3093795776367188,
+        "sparse_ram_mb": 2.4281578063964844,
+        "total_ram_mb": 5.737537384033203
+      }
+    },
+    {
+      "method": "Matched_FullScan_QueryLoRA",
+      "metrics": {
+        "MRR@10": 0.919308176100629,
+        "nDCG@5": 0.7800822898973072,
+        "Recall@5": 0.8006289308176099,
+        "nDCG@10": 0.8373046055502283,
+        "Recall@10": 0.9273584905660377,
+        "nDCG@20": 0.8552041616860084,
+        "Recall@20": 0.9773584905660377,
+        "nDCG@100": 0.8605623616571748,
+        "Recall@100": 0.9981132075471698,
+        "AllGold@10": 0.8226415094339623
+      },
+      "active_pct": 100.0,
+      "cpu_1q_ms": 0.0018867924875351338,
+      "train_s": 60.38572166599624,
+      "params": 147456,
+      "best_val_ndcg10": 0.851641087994392
+    },
+    {
+      "method": "v4.1_DenseOnly_TextE2E_O1",
+      "use_dual": false,
+      "scalpel_mode": "none",
+      "local_idf_gamma": 0.0,
+      "use_branch_rescue": false,
+      "use_adaptive_gate": false,
+      "metrics": {
+        "MRR@10": 0.9278975741239892,
+        "nDCG@5": 0.8110533968446272,
+        "Recall@5": 0.821069182389937,
+        "nDCG@10": 0.8569460947618672,
+        "Recall@10": 0.9229559748427673,
+        "nDCG@20": 0.8664777381472863,
+        "Recall@20": 0.95062893081761,
+        "nDCG@100": 0.8736222700968034,
+        "Recall@100": 0.9808176100628929,
+        "AllGold@10": 0.8339622641509434
+      },
+      "active_pct": 31.067943117390094,
+      "cpu_1q_ms": 2.49762221671214,
+      "train_s": 178.94633870800317,
+      "params": 703595,
+      "param_breakdown": {
+        "lora": 147456,
+        "tree": 556139,
+        "gate": 0,
+        "total": 703595
+      },
+      "index_stats": {
+        "n_docs": 609.0,
+        "n_branches_actual": 12.0,
+        "n_leaves_total": 41.0,
+        "max_slot": 24.0,
+        "mean_leaf_size": 23.439023971557617,
+        "fill_ratio_pct": 97.66260162601625,
+        "overlap_factor": 1.5779967159277504,
+        "dense_ram_mb": 3.3093795776367188,
+        "sparse_ram_mb": 0.0,
+        "total_ram_mb": 3.3093795776367188
+      },
+      "fit_info": {
+        "skipped_saturated": false,
+        "frozen_val_ndcg": 0.7063844846344661,
+        "best_val_ndcg": 0.8374335628854702,
+        "use_dual": false
+      },
+      "gate_summary": {}
+    },
+    {
+      "method": "v4.1_Dual_Raw_NoBrRescue_AdaptGate",
+      "use_dual": true,
+      "scalpel_mode": "none",
+      "local_idf_gamma": 0.0,
+      "use_branch_rescue": false,
+      "use_adaptive_gate": true,
+      "metrics": {
+        "MRR@10": 0.945193171608266,
+        "nDCG@5": 0.8410816014156959,
+        "Recall@5": 0.8528301886792453,
+        "nDCG@10": 0.8806426202646932,
+        "Recall@10": 0.9399371069182391,
+        "nDCG@20": 0.8920696093217468,
+        "Recall@20": 0.9713836477987422,
+        "nDCG@100": 0.8960342493623639,
+        "Recall@100": 0.9877358490566037,
+        "AllGold@10": 0.8528301886792453
+      },
+      "active_pct": 31.032004213526662,
+      "cpu_1q_ms": 4.2789486166536035,
+      "train_s": 191.37724016599532,
+      "params": 722343,
+      "param_breakdown": {
+        "lora": 147456,
+        "tree": 556141,
+        "gate": 18746,
+        "total": 722343
+      },
+      "index_stats": {
+        "n_docs": 609.0,
+        "n_branches_actual": 12.0,
+        "n_leaves_total": 41.0,
+        "max_slot": 24.0,
+        "mean_leaf_size": 23.439023971557617,
+        "fill_ratio_pct": 97.66260162601625,
+        "overlap_factor": 1.5779967159277504,
+        "dense_ram_mb": 3.3093795776367188,
+        "sparse_ram_mb": 2.4281578063964844,
+        "total_ram_mb": 5.737537384033203
+      },
+      "fit_info": {
+        "skipped_saturated": false,
+        "frozen_val_ndcg": 0.7168549901967315,
+        "best_val_ndcg": 0.8783145703992447,
+        "use_dual": true
+      },
+      "gate_summary": {
+        "alpha_route": {
+          "mean": 0.3475,
+          "std": 0.0,
+          "p10": 0.3475,
+          "p50": 0.3475,
+          "p90": 0.3475
+        },
+        "alpha_score": {
+          "mean": 0.3072,
+          "std": 0.0566,
+          "p10": 0.2297,
+          "p50": 0.3153,
+          "p90": 0.3827
+        },
+        "lowest_alpha_score_queries": [
+          {
+            "qid": "q_0044",
+            "alpha_score": 0.1981,
+            "alpha_route": 0.3475,
+            "text": "What entity, discussed in articles from both The Verge and Fortune, was involved in implementing a system to p"
+          },
+          {
+            "qid": "q_0136",
+            "alpha_score": 0.1994,
+            "alpha_route": 0.3475,
+            "text": "Who is the San Francisco 49ers player that has recently been a valuable fantasy football pick according to Spo"
+          },
+          {
+            "qid": "q_1224",
+            "alpha_score": 0.2042,
+            "alpha_route": 0.3475,
+            "text": "Did 'The Verge' article suggest that FTX's appointment of a chief risk officer eliminated its business risks i"
+          }
+        ],
+        "highest_alpha_score_queries": [
+          {
+            "qid": "q_1322",
+            "alpha_score": 0.4392,
+            "alpha_route": 0.3475,
+            "text": "Does the article from FOX News - Lifestyle featuring Sherri Geerts focus on a personal family reunion for Chri"
+          },
+          {
+            "qid": "q_2506",
+            "alpha_score": 0.4355,
+            "alpha_route": 0.3475,
+            "text": "Has the stance of the European Union towards X (formerly Twitter) regarding the spread of disinformation and i"
+          },
+          {
+            "qid": "q_1345",
+            "alpha_score": 0.4304,
+            "alpha_route": 0.3475,
+            "text": "Between the article from 'The Independent - Life and Style' published on October 12, 2023, discussing \"Will Sm"
+          }
+        ]
+      }
+    },
+    {
+      "method": "v4.1_Dual_Raw_BrRescue_FixedGate",
+      "use_dual": true,
+      "scalpel_mode": "none",
+      "local_idf_gamma": 0.0,
+      "use_branch_rescue": true,
+      "use_adaptive_gate": false,
+      "metrics": {
+        "MRR@10": 0.9036043725666367,
+        "nDCG@5": 0.7907701930858606,
+        "Recall@5": 0.8050314465408804,
+        "nDCG@10": 0.8462268201044469,
+        "Recall@10": 0.9286163522012578,
+        "nDCG@20": 0.8635401557109585,
+        "Recall@20": 0.9770440251572325,
+        "nDCG@100": 0.8668244832711303,
+        "Recall@100": 0.9902515723270439,
+        "AllGold@10": 0.8339622641509434
+      },
+      "active_pct": 30.988010038107635,
+      "cpu_1q_ms": 4.768872216664022,
+      "train_s": 180.8631009160017,
+      "params": 703599,
+      "param_breakdown": {
+        "lora": 147456,
+        "tree": 556141,
+        "gate": 2,
+        "total": 703599
+      },
+      "index_stats": {
+        "n_docs": 609.0,
+        "n_branches_actual": 12.0,
+        "n_leaves_total": 41.0,
+        "max_slot": 24.0,
+        "mean_leaf_size": 23.439023971557617,
+        "fill_ratio_pct": 97.66260162601625,
+        "overlap_factor": 1.5779967159277504,
+        "dense_ram_mb": 3.3093795776367188,
+        "sparse_ram_mb": 2.4281578063964844,
+        "total_ram_mb": 5.737537384033203
+      },
+      "fit_info": {
+        "skipped_saturated": false,
+        "frozen_val_ndcg": 0.7205698576823641,
+        "best_val_ndcg": 0.8333100186915365,
+        "use_dual": true
+      },
+      "gate_summary": {
+        "alpha_route": {
+          "mean": 0.274,
+          "std": 0.0,
+          "p10": 0.274,
+          "p50": 0.274,
+          "p90": 0.274
+        },
+        "alpha_score": {
+          "mean": 0.3399,
+          "std": 0.0,
+          "p10": 0.3399,
+          "p50": 0.3399,
+          "p90": 0.3399
+        },
+        "lowest_alpha_score_queries": [
+          {
+            "qid": "q_2234",
+            "alpha_score": 0.3399,
+            "alpha_route": 0.274,
+            "text": "Who is the individual associated with the FTX collapse that was portrayed as a trustworthy figure in the crypt"
+          },
+          {
+            "qid": "q_0641",
+            "alpha_score": 0.3399,
+            "alpha_route": 0.274,
+            "text": "Between the Sporting News report on prop bets related to Travis Kelce and Taylor Swift-inspired props for Chie"
+          },
+          {
+            "qid": "q_1807",
+            "alpha_score": 0.3399,
+            "alpha_route": 0.274,
+            "text": "Which company, recently covered by both TechCrunch and The Age, has faced criticism for not fully releasing an"
+          }
+        ],
+        "highest_alpha_score_queries": [
+          {
+            "qid": "q_1349",
+            "alpha_score": 0.3399,
+            "alpha_route": 0.274,
+            "text": "Does the TechCrunch article that discusses the expected debut of DeepMind's next-generation chatbot Gemini by "
+          },
+          {
+            "qid": "q_0638",
+            "alpha_score": 0.3399,
+            "alpha_route": 0.274,
+            "text": "Does the article from The Age suggest a different public perception of Google's behavior compared to the TechC"
+          },
+          {
+            "qid": "q_1760",
+            "alpha_score": 0.3399,
+            "alpha_route": 0.274,
+            "text": "Between the report from The Age on Google's perceived fairness in search results published on October 22, 2023"
+          }
+        ]
+      }
+    },
+    {
+      "method": "v4.1_Dual_Raw_BrRescue_AdaptGate",
+      "use_dual": true,
+      "scalpel_mode": "none",
+      "local_idf_gamma": 0.0,
+      "use_branch_rescue": true,
+      "use_adaptive_gate": true,
+      "metrics": {
+        "MRR@10": 0.9356648697214733,
+        "nDCG@5": 0.8155330848442861,
+        "Recall@5": 0.820440251572327,
+        "nDCG@10": 0.8661026112337903,
+        "Recall@10": 0.9305031446540881,
+        "nDCG@20": 0.8818267292720673,
+        "Recall@20": 0.9738993710691826,
+        "nDCG@100": 0.8852422374939163,
+        "Recall@100": 0.9889937106918241,
+        "AllGold@10": 0.8377358490566038
+      },
+      "active_pct": 31.011556216500917,
+      "cpu_1q_ms": 5.455985416726132,
+      "train_s": 179.6875129580003,
+      "params": 722343,
+      "param_breakdown": {
+        "lora": 147456,
+        "tree": 556141,
+        "gate": 18746,
+        "total": 722343
+      },
+      "index_stats": {
+        "n_docs": 609.0,
+        "n_branches_actual": 12.0,
+        "n_leaves_total": 41.0,
+        "max_slot": 24.0,
+        "mean_leaf_size": 23.439023971557617,
+        "fill_ratio_pct": 97.66260162601625,
+        "overlap_factor": 1.5779967159277504,
+        "dense_ram_mb": 3.3093795776367188,
+        "sparse_ram_mb": 2.4281578063964844,
+        "total_ram_mb": 5.737537384033203
+      },
+      "fit_info": {
+        "skipped_saturated": false,
+        "frozen_val_ndcg": 0.7205698576823641,
+        "best_val_ndcg": 0.8577962099009415,
+        "use_dual": true
+      },
+      "gate_summary": {
+        "alpha_route": {
+          "mean": 0.2695,
+          "std": 0.0518,
+          "p10": 0.2031,
+          "p50": 0.2623,
+          "p90": 0.343
+        },
+        "alpha_score": {
+          "mean": 0.3173,
+          "std": 0.0632,
+          "p10": 0.2321,
+          "p50": 0.3251,
+          "p90": 0.3972
+        },
+        "lowest_alpha_score_queries": [
+          {
+            "qid": "q_0136",
+            "alpha_score": 0.1895,
+            "alpha_route": 0.3476,
+            "text": "Who is the San Francisco 49ers player that has recently been a valuable fantasy football pick according to Spo"
+          },
+          {
+            "qid": "q_1224",
+            "alpha_score": 0.1914,
+            "alpha_route": 0.3188,
+            "text": "Did 'The Verge' article suggest that FTX's appointment of a chief risk officer eliminated its business risks i"
+          },
+          {
+            "qid": "q_0044",
+            "alpha_score": 0.1973,
+            "alpha_route": 0.3274,
+            "text": "What entity, discussed in articles from both The Verge and Fortune, was involved in implementing a system to p"
+          }
+        ],
+        "highest_alpha_score_queries": [
+          {
+            "qid": "q_1369",
+            "alpha_score": 0.4651,
+            "alpha_route": 0.2052,
+            "text": "Did the FOX News - Entertainment article attribute the factors that helped Robin Williams overcome his drug ad"
+          },
+          {
+            "qid": "q_1669",
+            "alpha_score": 0.4638,
+            "alpha_route": 0.2386,
+            "text": "Did the 'Diablo 4 guide' from Polygon change its approach in providing simplified builds for different charact"
+          },
+          {
+            "qid": "q_2084",
+            "alpha_score": 0.4479,
+            "alpha_route": 0.208,
+            "text": "Does the TechCrunch article suggest that \"People's preferences regarding social media content\" will shift towa"
+          }
+        ]
+      }
+    },
+    {
+      "method": "v4.1_Dual_Residual025_BrRescue_AdaptGate",
+      "use_dual": true,
+      "scalpel_mode": "residual",
+      "local_idf_gamma": 0.25,
+      "use_branch_rescue": true,
+      "use_adaptive_gate": true,
+      "metrics": {
+        "MRR@10": 0.9384276729559747,
+        "nDCG@5": 0.8281374042602228,
+        "Recall@5": 0.840880503144654,
+        "nDCG@10": 0.8734276226694968,
+        "Recall@10": 0.9411949685534592,
+        "nDCG@20": 0.8850151453906882,
+        "Recall@20": 0.9729559748427672,
+        "nDCG@100": 0.8890934990997301,
+        "Recall@100": 0.9893081761006288,
+        "AllGold@10": 0.8603773584905661
+      },
+      "active_pct": 31.049354029184872,
+      "cpu_1q_ms": 8.127306949851723,
+      "train_s": 201.75992520799628,
+      "params": 722343,
+      "param_breakdown": {
+        "lora": 147456,
+        "tree": 556141,
+        "gate": 18746,
+        "total": 722343
+      },
+      "index_stats": {
+        "n_docs": 609.0,
+        "n_branches_actual": 12.0,
+        "n_leaves_total": 41.0,
+        "max_slot": 24.0,
+        "mean_leaf_size": 23.439023971557617,
+        "fill_ratio_pct": 97.66260162601625,
+        "overlap_factor": 1.5779967159277504,
+        "dense_ram_mb": 3.3093795776367188,
+        "sparse_ram_mb": 2.4281578063964844,
+        "total_ram_mb": 5.737537384033203
+      },
+      "fit_info": {
+        "skipped_saturated": false,
+        "frozen_val_ndcg": 0.7225119626215726,
+        "best_val_ndcg": 0.8561226669211017,
+        "use_dual": true
+      },
+      "gate_summary": {
+        "alpha_route": {
+          "mean": 0.266,
+          "std": 0.049,
+          "p10": 0.2056,
+          "p50": 0.2561,
+          "p90": 0.3374
+        },
+        "alpha_score": {
+          "mean": 0.3089,
+          "std": 0.058,
+          "p10": 0.23,
+          "p50": 0.3176,
+          "p90": 0.3798
+        },
+        "lowest_alpha_score_queries": [
+          {
+            "qid": "q_0136",
+            "alpha_score": 0.188,
+            "alpha_route": 0.3415,
+            "text": "Who is the San Francisco 49ers player that has recently been a valuable fantasy football pick according to Spo"
+          },
+          {
+            "qid": "q_0044",
+            "alpha_score": 0.1929,
+            "alpha_route": 0.3326,
+            "text": "What entity, discussed in articles from both The Verge and Fortune, was involved in implementing a system to p"
+          },
+          {
+            "qid": "q_1224",
+            "alpha_score": 0.1935,
+            "alpha_route": 0.3185,
+            "text": "Did 'The Verge' article suggest that FTX's appointment of a chief risk officer eliminated its business risks i"
+          }
+        ],
+        "highest_alpha_score_queries": [
+          {
+            "qid": "q_2506",
+            "alpha_score": 0.4387,
+            "alpha_route": 0.2785,
+            "text": "Has the stance of the European Union towards X (formerly Twitter) regarding the spread of disinformation and i"
+          },
+          {
+            "qid": "q_1322",
+            "alpha_score": 0.4329,
+            "alpha_route": 0.221,
+            "text": "Does the article from FOX News - Lifestyle featuring Sherri Geerts focus on a personal family reunion for Chri"
+          },
+          {
+            "qid": "q_0360",
+            "alpha_score": 0.4293,
+            "alpha_route": 0.2719,
+            "text": "After The Independent - Life and Style reported on Britney Spears' forced lithium intake on October 18, 2023, "
+          }
+        ]
+      }
+    },
+    {
+      "method": "v4.1_Dual_LocalIDFLift050_BrRescue_AdaptGate",
+      "use_dual": true,
+      "scalpel_mode": "local_idf_lift",
+      "local_idf_gamma": 0.5,
+      "use_branch_rescue": true,
+      "use_adaptive_gate": true,
+      "metrics": {
+        "MRR@10": 0.9431176999101527,
+        "nDCG@5": 0.8377159544574553,
+        "Recall@5": 0.8459119496855344,
+        "nDCG@10": 0.8788162776456676,
+        "Recall@10": 0.9361635220125786,
+        "nDCG@20": 0.8911653793864331,
+        "Recall@20": 0.971069182389937,
+        "nDCG@100": 0.8961998907541543,
+        "Recall@100": 0.991194968553459,
+        "AllGold@10": 0.8566037735849057
+      },
+      "active_pct": 31.019611488056515,
+      "cpu_1q_ms": 2.83560348325409,
+      "train_s": 189.90617820899934,
+      "params": 722343,
+      "param_breakdown": {
+        "lora": 147456,
+        "tree": 556141,
+        "gate": 18746,
+        "total": 722343
+      },
+      "index_stats": {
+        "n_docs": 609.0,
+        "n_branches_actual": 12.0,
+        "n_leaves_total": 41.0,
+        "max_slot": 24.0,
+        "mean_leaf_size": 23.439023971557617,
+        "fill_ratio_pct": 97.66260162601625,
+        "overlap_factor": 1.5779967159277504,
+        "dense_ram_mb": 3.3093795776367188,
+        "sparse_ram_mb": 2.4281578063964844,
+        "total_ram_mb": 5.737537384033203
+      },
+      "fit_info": {
+        "skipped_saturated": false,
+        "frozen_val_ndcg": 0.7233293406113841,
+        "best_val_ndcg": 0.8624738526779705,
+        "use_dual": true
+      },
+      "gate_summary": {
+        "alpha_route": {
+          "mean": 0.2813,
+          "std": 0.0424,
+          "p10": 0.2281,
+          "p50": 0.2765,
+          "p90": 0.3442
+        },
+        "alpha_score": {
+          "mean": 0.3043,
+          "std": 0.0572,
+          "p10": 0.2205,
+          "p50": 0.3169,
+          "p90": 0.3743
+        },
+        "lowest_alpha_score_queries": [
+          {
+            "qid": "q_1224",
+            "alpha_score": 0.1829,
+            "alpha_route": 0.3432,
+            "text": "Did 'The Verge' article suggest that FTX's appointment of a chief risk officer eliminated its business risks i"
+          },
+          {
+            "qid": "q_0044",
+            "alpha_score": 0.1847,
+            "alpha_route": 0.3452,
+            "text": "What entity, discussed in articles from both The Verge and Fortune, was involved in implementing a system to p"
+          },
+          {
+            "qid": "q_0136",
+            "alpha_score": 0.1864,
+            "alpha_route": 0.3548,
+            "text": "Who is the San Francisco 49ers player that has recently been a valuable fantasy football pick according to Spo"
+          }
+        ],
+        "highest_alpha_score_queries": [
+          {
+            "qid": "q_2506",
+            "alpha_score": 0.4296,
+            "alpha_route": 0.2773,
+            "text": "Has the stance of the European Union towards X (formerly Twitter) regarding the spread of disinformation and i"
+          },
+          {
+            "qid": "q_1122",
+            "alpha_score": 0.427,
+            "alpha_route": 0.2308,
+            "text": "Does the TechCrunch article discussing Meta's moderation bias problem suggest a different impact on users comp"
+          },
+          {
+            "qid": "q_1322",
+            "alpha_score": 0.4154,
+            "alpha_route": 0.2314,
+            "text": "Does the article from FOX News - Lifestyle featuring Sherri Geerts focus on a personal family reunion for Chri"
+          }
+        ]
+      }
+    }
+  ]
+}

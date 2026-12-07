@@ -1,0 +1,799 @@
+{
+  "suite_key": "hippocamp_bge",
+  "title": "HippoCamp (1,532d, bge-small + KURE)",
+  "backbone_name": "BAAI/bge-small-en-v1.5",
+  "n_docs": 1532,
+  "n_fit": 346,
+  "n_val": 60,
+  "n_test": 174,
+  "removed_dups": 0,
+  "extra_metric": "AllGold@10",
+  "naive_stats": {
+    "n_docs": 1532.0,
+    "n_branches_actual": 14.0,
+    "n_leaves_total": 140.0,
+    "max_slot": 32.0,
+    "mean_leaf_size": 16.33571434020996,
+    "fill_ratio_pct": 51.049107142857146,
+    "overlap_factor": 1.4928198433420365,
+    "dense_ram_mb": 7.3016357421875,
+    "sparse_ram_mb": 0.0,
+    "total_ram_mb": 7.3016357421875
+  },
+  "balanced_dense_stats": {
+    "n_docs": 1532.0,
+    "n_branches_actual": 14.0,
+    "n_leaves_total": 73.0,
+    "max_slot": 32.0,
+    "mean_leaf_size": 30.452054977416992,
+    "fill_ratio_pct": 95.16267123287672,
+    "overlap_factor": 1.4510443864229765,
+    "dense_ram_mb": 3.761138916015625,
+    "sparse_ram_mb": 0.0,
+    "total_ram_mb": 3.761138916015625
+  },
+  "balanced_dual_stats": {
+    "n_docs": 1532.0,
+    "n_branches_actual": 14.0,
+    "n_leaves_total": 73.0,
+    "max_slot": 32.0,
+    "mean_leaf_size": 30.452054977416992,
+    "fill_ratio_pct": 95.16267123287672,
+    "overlap_factor": 1.4510443864229765,
+    "dense_ram_mb": 3.761138916015625,
+    "sparse_ram_mb": 6.0448150634765625,
+    "total_ram_mb": 9.805953979492188
+  },
+  "rows": [
+    {
+      "method": "Frozen_Dense_FullScan_100%",
+      "metrics": {
+        "MRR@10": 0.562634555738004,
+        "nDCG@5": 0.546058101821174,
+        "Recall@5": 0.5979114823623819,
+        "nDCG@10": 0.5598360055474978,
+        "Recall@10": 0.6502680307365465,
+        "nDCG@20": 0.5765362271683986,
+        "Recall@20": 0.7195364988399722,
+        "nDCG@100": 0.6098096906922758,
+        "Recall@100": 0.8255450403613821,
+        "AllGold@10": 0.5804597701149425
+      },
+      "active_pct": 100.0,
+      "cpu_1q_ms": 0.0018800287500783887,
+      "train_s": 0.0,
+      "params": 0
+    },
+    {
+      "method": "Frozen_KURE_FullScan_100%",
+      "metrics": {
+        "MRR@10": 0.6213510308337895,
+        "nDCG@5": 0.5807344793028887,
+        "Recall@5": 0.5935723739584309,
+        "nDCG@10": 0.5962423711553814,
+        "Recall@10": 0.6557894098654968,
+        "nDCG@20": 0.6096020660836933,
+        "Recall@20": 0.7143199740132523,
+        "nDCG@100": 0.6399093933745847,
+        "Recall@100": 0.8236116736466562,
+        "AllGold@10": 0.5862068965517241
+      },
+      "active_pct": 100.0,
+      "cpu_1q_ms": 0.09174832181694607,
+      "train_s": 0.0,
+      "params": 0
+    },
+    {
+      "method": "Frozen_Hybrid_FullScan_100% (zscore,ws=0.50)",
+      "metrics": {
+        "MRR@10": 0.6774265644955301,
+        "nDCG@5": 0.626774672801475,
+        "Recall@5": 0.62798527191893,
+        "nDCG@10": 0.6374228180447856,
+        "Recall@10": 0.6840838326720385,
+        "nDCG@20": 0.6451439524382618,
+        "Recall@20": 0.725973663855348,
+        "nDCG@100": 0.6804574141399792,
+        "Recall@100": 0.8448551538231699,
+        "AllGold@10": 0.6264367816091954
+      },
+      "active_pct": 100.0,
+      "cpu_1q_ms": 0.23241091950130166,
+      "train_s": 0.0,
+      "params": 0,
+      "val_cfg": {
+        "mode": "zscore",
+        "w_sparse": 0.5,
+        "rrf_k": 0.0,
+        "val_ndcg10": 0.6978635269979138
+      }
+    },
+    {
+      "method": "v4.0_Naive_Cold_Dense",
+      "metrics": {
+        "MRR@10": 0.5547801496077358,
+        "nDCG@5": 0.5343392219609285,
+        "Recall@5": 0.580382746730198,
+        "nDCG@10": 0.550294606392898,
+        "Recall@10": 0.6354167262300696,
+        "nDCG@20": 0.559929353233477,
+        "Recall@20": 0.6827229611643655,
+        "nDCG@100": 0.5917878226325407,
+        "Recall@100": 0.77768873372634,
+        "AllGold@10": 0.5689655172413793
+      },
+      "active_pct": 12.260661112733048,
+      "cpu_1q_ms": 0.29579374986496987,
+      "train_s": 0.0,
+      "params": 0,
+      "index_stats": {
+        "n_docs": 1532.0,
+        "n_branches_actual": 14.0,
+        "n_leaves_total": 140.0,
+        "max_slot": 32.0,
+        "mean_leaf_size": 16.33571434020996,
+        "fill_ratio_pct": 51.049107142857146,
+        "overlap_factor": 1.4928198433420365,
+        "dense_ram_mb": 7.3016357421875,
+        "sparse_ram_mb": 0.0,
+        "total_ram_mb": 7.3016357421875
+      }
+    },
+    {
+      "method": "v4.1_Balanced_Cold_Dense",
+      "metrics": {
+        "MRR@10": 0.5649174420726144,
+        "nDCG@5": 0.5432970337944009,
+        "Recall@5": 0.5870234144915554,
+        "nDCG@10": 0.5578853251826236,
+        "Recall@10": 0.6420414297513248,
+        "nDCG@20": 0.5701438880399736,
+        "Recall@20": 0.6991273581722107,
+        "nDCG@100": 0.6025423035428166,
+        "Recall@100": 0.7968254842867537,
+        "AllGold@10": 0.5689655172413793
+      },
+      "active_pct": 20.154332492121206,
+      "cpu_1q_ms": 0.23027603747323155,
+      "train_s": 0.0,
+      "params": 0,
+      "index_stats": {
+        "n_docs": 1532.0,
+        "n_branches_actual": 14.0,
+        "n_leaves_total": 73.0,
+        "max_slot": 32.0,
+        "mean_leaf_size": 30.452054977416992,
+        "fill_ratio_pct": 95.16267123287672,
+        "overlap_factor": 1.4510443864229765,
+        "dense_ram_mb": 3.761138916015625,
+        "sparse_ram_mb": 0.0,
+        "total_ram_mb": 3.761138916015625
+      }
+    },
+    {
+      "method": "v4.1_Balanced_Cold_DualModal",
+      "metrics": {
+        "MRR@10": 0.6773832329866813,
+        "nDCG@5": 0.6258816741959506,
+        "Recall@5": 0.621442690936694,
+        "nDCG@10": 0.6367490931139583,
+        "Recall@10": 0.6764548231027492,
+        "nDCG@20": 0.6442391814797814,
+        "Recall@20": 0.7216897481209075,
+        "nDCG@100": 0.6681562730101089,
+        "Recall@100": 0.794573009333754,
+        "AllGold@10": 0.6091954022988506
+      },
+      "active_pct": 20.103688364694936,
+      "cpu_1q_ms": 0.5048411499956273,
+      "train_s": 0.0,
+      "params": 0,
+      "val_cal": {
+        "alpha_route": 0.2,
+        "alpha_score": 0.65,
+        "val_ndcg10": 0.6729068896415663
+      },
+      "index_stats": {
+        "n_docs": 1532.0,
+        "n_branches_actual": 14.0,
+        "n_leaves_total": 73.0,
+        "max_slot": 32.0,
+        "mean_leaf_size": 30.452054977416992,
+        "fill_ratio_pct": 95.16267123287672,
+        "overlap_factor": 1.4510443864229765,
+        "dense_ram_mb": 3.761138916015625,
+        "sparse_ram_mb": 6.0448150634765625,
+        "total_ram_mb": 9.805953979492188
+      }
+    },
+    {
+      "method": "Matched_FullScan_QueryLoRA",
+      "metrics": {
+        "MRR@10": 0.6237342638204708,
+        "nDCG@5": 0.602752871045766,
+        "Recall@5": 0.664460196341131,
+        "nDCG@10": 0.6184765131803787,
+        "Recall@10": 0.7253646572299745,
+        "nDCG@20": 0.6239956995146094,
+        "Recall@20": 0.7564209824223567,
+        "nDCG@100": 0.6631483982861633,
+        "Recall@100": 0.8849274589404525,
+        "AllGold@10": 0.6436781609195402
+      },
+      "active_pct": 100.0,
+      "cpu_1q_ms": 0.0013556034838106356,
+      "train_s": 23.429599458002485,
+      "params": 110592,
+      "best_val_ndcg10": 0.7116273104746413
+    },
+    {
+      "method": "v4.1_DenseOnly_TextE2E_O1",
+      "use_dual": false,
+      "scalpel_mode": "none",
+      "local_idf_gamma": 0.0,
+      "use_branch_rescue": false,
+      "use_adaptive_gate": false,
+      "metrics": {
+        "MRR@10": 0.6132480386790732,
+        "nDCG@5": 0.5968692339164613,
+        "Recall@5": 0.6575266793657598,
+        "nDCG@10": 0.6059366377417063,
+        "Recall@10": 0.7082781733924912,
+        "nDCG@20": 0.6196256039444997,
+        "Recall@20": 0.7686658140524959,
+        "nDCG@100": 0.655396916286359,
+        "Recall@100": 0.8881629061195528,
+        "AllGold@10": 0.6379310344827587
+      },
+      "active_pct": 19.935626181687223,
+      "cpu_1q_ms": 1.5142514001733314,
+      "train_s": 37.95530366699677,
+      "params": 388715,
+      "param_breakdown": {
+        "lora": 110592,
+        "tree": 278123,
+        "gate": 0,
+        "total": 388715
+      },
+      "index_stats": {
+        "n_docs": 1532.0,
+        "n_branches_actual": 14.0,
+        "n_leaves_total": 73.0,
+        "max_slot": 32.0,
+        "mean_leaf_size": 30.452054977416992,
+        "fill_ratio_pct": 95.16267123287672,
+        "overlap_factor": 1.4510443864229765,
+        "dense_ram_mb": 3.761138916015625,
+        "sparse_ram_mb": 0.0,
+        "total_ram_mb": 3.761138916015625
+      },
+      "fit_info": {
+        "skipped_saturated": false,
+        "frozen_val_ndcg": 0.598071396471179,
+        "best_val_ndcg": 0.6656303887138518,
+        "use_dual": false
+      },
+      "gate_summary": {}
+    },
+    {
+      "method": "v4.1_Dual_Raw_NoBrRescue_AdaptGate",
+      "use_dual": true,
+      "scalpel_mode": "none",
+      "local_idf_gamma": 0.0,
+      "use_branch_rescue": false,
+      "use_adaptive_gate": true,
+      "metrics": {
+        "MRR@10": 0.7224844918810436,
+        "nDCG@5": 0.67105399450077,
+        "Recall@5": 0.6625863137501069,
+        "nDCG@10": 0.6782642052011555,
+        "Recall@10": 0.7054304948988858,
+        "nDCG@20": 0.6956883445592978,
+        "Recall@20": 0.7754359885538046,
+        "nDCG@100": 0.7284997825222246,
+        "Recall@100": 0.8857275600091693,
+        "AllGold@10": 0.6379310344827587
+      },
+      "active_pct": 20.011779358362592,
+      "cpu_1q_ms": 2.472178466511347,
+      "train_s": 48.72138741599338,
+      "params": 398247,
+      "param_breakdown": {
+        "lora": 110592,
+        "tree": 278125,
+        "gate": 9530,
+        "total": 398247
+      },
+      "index_stats": {
+        "n_docs": 1532.0,
+        "n_branches_actual": 14.0,
+        "n_leaves_total": 73.0,
+        "max_slot": 32.0,
+        "mean_leaf_size": 30.452054977416992,
+        "fill_ratio_pct": 95.16267123287672,
+        "overlap_factor": 1.4510443864229765,
+        "dense_ram_mb": 3.761138916015625,
+        "sparse_ram_mb": 6.0448150634765625,
+        "total_ram_mb": 9.805953979492188
+      },
+      "fit_info": {
+        "skipped_saturated": false,
+        "frozen_val_ndcg": 0.6537994308647285,
+        "best_val_ndcg": 0.7267603154568555,
+        "use_dual": true
+      },
+      "gate_summary": {
+        "alpha_route": {
+          "mean": 0.3559,
+          "std": 0.0,
+          "p10": 0.3559,
+          "p50": 0.3559,
+          "p90": 0.3559
+        },
+        "alpha_score": {
+          "mean": 0.4275,
+          "std": 0.0,
+          "p10": 0.4275,
+          "p50": 0.4275,
+          "p90": 0.4275
+        },
+        "lowest_alpha_score_queries": [
+          {
+            "qid": "Bei_factual_retention_84",
+            "alpha_score": 0.4275,
+            "alpha_route": 0.3559,
+            "text": "Please tell me which of the events hosted by CUHK takes place during the lunch hour."
+          },
+          {
+            "qid": "Victoria_factual_retention_128",
+            "alpha_score": 0.4275,
+            "alpha_route": 0.3559,
+            "text": "Was there any change in the number of Best Buy stores between Q2 of FY2024 and FY2023"
+          },
+          {
+            "qid": "Bei_factual_retention_208",
+            "alpha_score": 0.4275,
+            "alpha_route": 0.3559,
+            "text": "Which number should I call for fire-related enquiries?"
+          }
+        ],
+        "highest_alpha_score_queries": [
+          {
+            "qid": "Victoria_factual_retention_192",
+            "alpha_score": 0.4275,
+            "alpha_route": 0.3559,
+            "text": "Does Paypal have positive working capital based on FY2022 data.If working capital is not a useful or relevant "
+          },
+          {
+            "qid": "Adam_factual_retention_103",
+            "alpha_score": 0.4275,
+            "alpha_route": 0.3559,
+            "text": "I'm planning to retake the CCP and PCP Part B exams in the first semester of 2026. Please tell me: the applica"
+          },
+          {
+            "qid": "Bei_factual_retention_145",
+            "alpha_score": 0.4275,
+            "alpha_route": 0.3559,
+            "text": "What is the original source of the China-Africa bilateral trade data growth I referred to in my thesis draft?"
+          }
+        ]
+      }
+    },
+    {
+      "method": "v4.1_Dual_Raw_BrRescue_FixedGate",
+      "use_dual": true,
+      "scalpel_mode": "none",
+      "local_idf_gamma": 0.0,
+      "use_branch_rescue": true,
+      "use_adaptive_gate": false,
+      "metrics": {
+        "MRR@10": 0.7107735814632367,
+        "nDCG@5": 0.6544992810437233,
+        "Recall@5": 0.6535133039587063,
+        "nDCG@10": 0.6658216387635854,
+        "Recall@10": 0.7047311383805638,
+        "nDCG@20": 0.6795013495696492,
+        "Recall@20": 0.76141548798158,
+        "nDCG@100": 0.7141438444907025,
+        "Recall@100": 0.8734980749348565,
+        "AllGold@10": 0.632183908045977
+      },
+      "active_pct": 19.984769364664924,
+      "cpu_1q_ms": 1.6858145834703464,
+      "train_s": 37.36657374999777,
+      "params": 388719,
+      "param_breakdown": {
+        "lora": 110592,
+        "tree": 278125,
+        "gate": 2,
+        "total": 388719
+      },
+      "index_stats": {
+        "n_docs": 1532.0,
+        "n_branches_actual": 14.0,
+        "n_leaves_total": 73.0,
+        "max_slot": 32.0,
+        "mean_leaf_size": 30.452054977416992,
+        "fill_ratio_pct": 95.16267123287672,
+        "overlap_factor": 1.4510443864229765,
+        "dense_ram_mb": 3.761138916015625,
+        "sparse_ram_mb": 6.0448150634765625,
+        "total_ram_mb": 9.805953979492188
+      },
+      "fit_info": {
+        "skipped_saturated": false,
+        "frozen_val_ndcg": 0.6608768631526175,
+        "best_val_ndcg": 0.7364932790646727,
+        "use_dual": true
+      },
+      "gate_summary": {
+        "alpha_route": {
+          "mean": 0.3378,
+          "std": 0.0,
+          "p10": 0.3378,
+          "p50": 0.3378,
+          "p90": 0.3378
+        },
+        "alpha_score": {
+          "mean": 0.4276,
+          "std": 0.0,
+          "p10": 0.4276,
+          "p50": 0.4276,
+          "p90": 0.4276
+        },
+        "lowest_alpha_score_queries": [
+          {
+            "qid": "Bei_factual_retention_84",
+            "alpha_score": 0.4276,
+            "alpha_route": 0.3378,
+            "text": "Please tell me which of the events hosted by CUHK takes place during the lunch hour."
+          },
+          {
+            "qid": "Victoria_factual_retention_128",
+            "alpha_score": 0.4276,
+            "alpha_route": 0.3378,
+            "text": "Was there any change in the number of Best Buy stores between Q2 of FY2024 and FY2023"
+          },
+          {
+            "qid": "Bei_factual_retention_208",
+            "alpha_score": 0.4276,
+            "alpha_route": 0.3378,
+            "text": "Which number should I call for fire-related enquiries?"
+          }
+        ],
+        "highest_alpha_score_queries": [
+          {
+            "qid": "Victoria_factual_retention_192",
+            "alpha_score": 0.4276,
+            "alpha_route": 0.3378,
+            "text": "Does Paypal have positive working capital based on FY2022 data.If working capital is not a useful or relevant "
+          },
+          {
+            "qid": "Adam_factual_retention_103",
+            "alpha_score": 0.4276,
+            "alpha_route": 0.3378,
+            "text": "I'm planning to retake the CCP and PCP Part B exams in the first semester of 2026. Please tell me: the applica"
+          },
+          {
+            "qid": "Bei_factual_retention_145",
+            "alpha_score": 0.4276,
+            "alpha_route": 0.3378,
+            "text": "What is the original source of the China-Africa bilateral trade data growth I referred to in my thesis draft?"
+          }
+        ]
+      }
+    },
+    {
+      "method": "v4.1_Dual_Raw_BrRescue_AdaptGate",
+      "use_dual": true,
+      "scalpel_mode": "none",
+      "local_idf_gamma": 0.0,
+      "use_branch_rescue": true,
+      "use_adaptive_gate": true,
+      "metrics": {
+        "MRR@10": 0.7043491151249772,
+        "nDCG@5": 0.655740829731062,
+        "Recall@5": 0.6587815031924228,
+        "nDCG@10": 0.6655067380485991,
+        "Recall@10": 0.7070991673290524,
+        "nDCG@20": 0.6802009055264217,
+        "Recall@20": 0.7665612947078464,
+        "nDCG@100": 0.7133142967785242,
+        "Recall@100": 0.8747087257144728,
+        "AllGold@10": 0.632183908045977
+      },
+      "active_pct": 19.97839200504186,
+      "cpu_1q_ms": 1.980100000218954,
+      "train_s": 38.69315762500628,
+      "params": 398247,
+      "param_breakdown": {
+        "lora": 110592,
+        "tree": 278125,
+        "gate": 9530,
+        "total": 398247
+      },
+      "index_stats": {
+        "n_docs": 1532.0,
+        "n_branches_actual": 14.0,
+        "n_leaves_total": 73.0,
+        "max_slot": 32.0,
+        "mean_leaf_size": 30.452054977416992,
+        "fill_ratio_pct": 95.16267123287672,
+        "overlap_factor": 1.4510443864229765,
+        "dense_ram_mb": 3.761138916015625,
+        "sparse_ram_mb": 6.0448150634765625,
+        "total_ram_mb": 9.805953979492188
+      },
+      "fit_info": {
+        "skipped_saturated": false,
+        "frozen_val_ndcg": 0.6608768631526175,
+        "best_val_ndcg": 0.7371673811089003,
+        "use_dual": true
+      },
+      "gate_summary": {
+        "alpha_route": {
+          "mean": 0.3378,
+          "std": 0.0,
+          "p10": 0.3378,
+          "p50": 0.3378,
+          "p90": 0.3378
+        },
+        "alpha_score": {
+          "mean": 0.4276,
+          "std": 0.0,
+          "p10": 0.4276,
+          "p50": 0.4276,
+          "p90": 0.4276
+        },
+        "lowest_alpha_score_queries": [
+          {
+            "qid": "Bei_factual_retention_84",
+            "alpha_score": 0.4276,
+            "alpha_route": 0.3378,
+            "text": "Please tell me which of the events hosted by CUHK takes place during the lunch hour."
+          },
+          {
+            "qid": "Victoria_factual_retention_128",
+            "alpha_score": 0.4276,
+            "alpha_route": 0.3378,
+            "text": "Was there any change in the number of Best Buy stores between Q2 of FY2024 and FY2023"
+          },
+          {
+            "qid": "Bei_factual_retention_208",
+            "alpha_score": 0.4276,
+            "alpha_route": 0.3378,
+            "text": "Which number should I call for fire-related enquiries?"
+          }
+        ],
+        "highest_alpha_score_queries": [
+          {
+            "qid": "Victoria_factual_retention_192",
+            "alpha_score": 0.4276,
+            "alpha_route": 0.3378,
+            "text": "Does Paypal have positive working capital based on FY2022 data.If working capital is not a useful or relevant "
+          },
+          {
+            "qid": "Adam_factual_retention_103",
+            "alpha_score": 0.4276,
+            "alpha_route": 0.3378,
+            "text": "I'm planning to retake the CCP and PCP Part B exams in the first semester of 2026. Please tell me: the applica"
+          },
+          {
+            "qid": "Bei_factual_retention_145",
+            "alpha_score": 0.4276,
+            "alpha_route": 0.3378,
+            "text": "What is the original source of the China-Africa bilateral trade data growth I referred to in my thesis draft?"
+          }
+        ]
+      }
+    },
+    {
+      "method": "v4.1_Dual_Residual025_BrRescue_AdaptGate",
+      "use_dual": true,
+      "scalpel_mode": "residual",
+      "local_idf_gamma": 0.25,
+      "use_branch_rescue": true,
+      "use_adaptive_gate": true,
+      "metrics": {
+        "MRR@10": 0.7044905126801679,
+        "nDCG@5": 0.6562516948815584,
+        "Recall@5": 0.6614251813533423,
+        "nDCG@10": 0.6661758144261972,
+        "Recall@10": 0.7117649825695803,
+        "nDCG@20": 0.679214480501071,
+        "Recall@20": 0.760470045599356,
+        "nDCG@100": 0.7135805931226054,
+        "Recall@100": 0.8740929621676747,
+        "AllGold@10": 0.6379310344827587
+      },
+      "active_pct": 19.9746406170283,
+      "cpu_1q_ms": 1.538347916599984,
+      "train_s": 35.65240716699918,
+      "params": 398247,
+      "param_breakdown": {
+        "lora": 110592,
+        "tree": 278125,
+        "gate": 9530,
+        "total": 398247
+      },
+      "index_stats": {
+        "n_docs": 1532.0,
+        "n_branches_actual": 14.0,
+        "n_leaves_total": 73.0,
+        "max_slot": 32.0,
+        "mean_leaf_size": 30.452054977416992,
+        "fill_ratio_pct": 95.16267123287672,
+        "overlap_factor": 1.4510443864229765,
+        "dense_ram_mb": 3.761138916015625,
+        "sparse_ram_mb": 6.0448150634765625,
+        "total_ram_mb": 9.805953979492188
+      },
+      "fit_info": {
+        "skipped_saturated": false,
+        "frozen_val_ndcg": 0.6574261358560175,
+        "best_val_ndcg": 0.7299647086036797,
+        "use_dual": true
+      },
+      "gate_summary": {
+        "alpha_route": {
+          "mean": 0.3378,
+          "std": 0.0,
+          "p10": 0.3378,
+          "p50": 0.3378,
+          "p90": 0.3378
+        },
+        "alpha_score": {
+          "mean": 0.4276,
+          "std": 0.0,
+          "p10": 0.4276,
+          "p50": 0.4276,
+          "p90": 0.4276
+        },
+        "lowest_alpha_score_queries": [
+          {
+            "qid": "Bei_factual_retention_84",
+            "alpha_score": 0.4276,
+            "alpha_route": 0.3378,
+            "text": "Please tell me which of the events hosted by CUHK takes place during the lunch hour."
+          },
+          {
+            "qid": "Victoria_factual_retention_128",
+            "alpha_score": 0.4276,
+            "alpha_route": 0.3378,
+            "text": "Was there any change in the number of Best Buy stores between Q2 of FY2024 and FY2023"
+          },
+          {
+            "qid": "Bei_factual_retention_208",
+            "alpha_score": 0.4276,
+            "alpha_route": 0.3378,
+            "text": "Which number should I call for fire-related enquiries?"
+          }
+        ],
+        "highest_alpha_score_queries": [
+          {
+            "qid": "Victoria_factual_retention_192",
+            "alpha_score": 0.4276,
+            "alpha_route": 0.3378,
+            "text": "Does Paypal have positive working capital based on FY2022 data.If working capital is not a useful or relevant "
+          },
+          {
+            "qid": "Adam_factual_retention_103",
+            "alpha_score": 0.4276,
+            "alpha_route": 0.3378,
+            "text": "I'm planning to retake the CCP and PCP Part B exams in the first semester of 2026. Please tell me: the applica"
+          },
+          {
+            "qid": "Bei_factual_retention_145",
+            "alpha_score": 0.4276,
+            "alpha_route": 0.3378,
+            "text": "What is the original source of the China-Africa bilateral trade data growth I referred to in my thesis draft?"
+          }
+        ]
+      }
+    },
+    {
+      "method": "v4.1_Dual_LocalIDFLift050_BrRescue_AdaptGate",
+      "use_dual": true,
+      "scalpel_mode": "local_idf_lift",
+      "local_idf_gamma": 0.5,
+      "use_branch_rescue": true,
+      "use_adaptive_gate": true,
+      "metrics": {
+        "MRR@10": 0.7133050538222953,
+        "nDCG@5": 0.6653946811874981,
+        "Recall@5": 0.6629949982967225,
+        "nDCG@10": 0.6782966295411356,
+        "Recall@10": 0.7262310720356696,
+        "nDCG@20": 0.6877628666587696,
+        "Recall@20": 0.762268683317534,
+        "nDCG@100": 0.7219366658232371,
+        "Recall@100": 0.8748113529722725,
+        "AllGold@10": 0.6551724137931034
+      },
+      "active_pct": 19.971639506617446,
+      "cpu_1q_ms": 1.6774486165862375,
+      "train_s": 33.738539625002886,
+      "params": 398247,
+      "param_breakdown": {
+        "lora": 110592,
+        "tree": 278125,
+        "gate": 9530,
+        "total": 398247
+      },
+      "index_stats": {
+        "n_docs": 1532.0,
+        "n_branches_actual": 14.0,
+        "n_leaves_total": 73.0,
+        "max_slot": 32.0,
+        "mean_leaf_size": 30.452054977416992,
+        "fill_ratio_pct": 95.16267123287672,
+        "overlap_factor": 1.4510443864229765,
+        "dense_ram_mb": 3.761138916015625,
+        "sparse_ram_mb": 6.0448150634765625,
+        "total_ram_mb": 9.805953979492188
+      },
+      "fit_info": {
+        "skipped_saturated": false,
+        "frozen_val_ndcg": 0.6570427192029707,
+        "best_val_ndcg": 0.7326317755663939,
+        "use_dual": true
+      },
+      "gate_summary": {
+        "alpha_route": {
+          "mean": 0.3378,
+          "std": 0.0,
+          "p10": 0.3378,
+          "p50": 0.3378,
+          "p90": 0.3378
+        },
+        "alpha_score": {
+          "mean": 0.4276,
+          "std": 0.0,
+          "p10": 0.4276,
+          "p50": 0.4276,
+          "p90": 0.4276
+        },
+        "lowest_alpha_score_queries": [
+          {
+            "qid": "Bei_factual_retention_84",
+            "alpha_score": 0.4276,
+            "alpha_route": 0.3378,
+            "text": "Please tell me which of the events hosted by CUHK takes place during the lunch hour."
+          },
+          {
+            "qid": "Victoria_factual_retention_128",
+            "alpha_score": 0.4276,
+            "alpha_route": 0.3378,
+            "text": "Was there any change in the number of Best Buy stores between Q2 of FY2024 and FY2023"
+          },
+          {
+            "qid": "Bei_factual_retention_208",
+            "alpha_score": 0.4276,
+            "alpha_route": 0.3378,
+            "text": "Which number should I call for fire-related enquiries?"
+          }
+        ],
+        "highest_alpha_score_queries": [
+          {
+            "qid": "Victoria_factual_retention_192",
+            "alpha_score": 0.4276,
+            "alpha_route": 0.3378,
+            "text": "Does Paypal have positive working capital based on FY2022 data.If working capital is not a useful or relevant "
+          },
+          {
+            "qid": "Adam_factual_retention_103",
+            "alpha_score": 0.4276,
+            "alpha_route": 0.3378,
+            "text": "I'm planning to retake the CCP and PCP Part B exams in the first semester of 2026. Please tell me: the applica"
+          },
+          {
+            "qid": "Bei_factual_retention_145",
+            "alpha_score": 0.4276,
+            "alpha_route": 0.3378,
+            "text": "What is the original source of the China-Africa bilateral trade data growth I referred to in my thesis draft?"
+          }
+        ]
+      }
+    }
+  ]
+}

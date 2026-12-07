@@ -1,0 +1,799 @@
+{
+  "suite_key": "herb_3a_bge",
+  "title": "HERB 3A Cross-Product 0%-Overlap (38.5k, bge-small + KURE)",
+  "backbone_name": "BAAI/bge-small-en-v1.5",
+  "n_docs": 38540,
+  "n_fit": 514,
+  "n_val": 90,
+  "n_test": 211,
+  "removed_dups": 0,
+  "extra_metric": "Recall@20",
+  "naive_stats": {
+    "n_docs": 38540.0,
+    "n_branches_actual": 28.0,
+    "n_leaves_total": 3150.0,
+    "max_slot": 48.0,
+    "mean_leaf_size": 23.99650764465332,
+    "fill_ratio_pct": 49.99272486772487,
+    "overlap_factor": 1.9613129216398546,
+    "dense_ram_mb": 240.29324340820312,
+    "sparse_ram_mb": 0.0,
+    "total_ram_mb": 240.29324340820312
+  },
+  "balanced_dense_stats": {
+    "n_docs": 38540.0,
+    "n_branches_actual": 28.0,
+    "n_leaves_total": 1519.0,
+    "max_slot": 32.0,
+    "mean_leaf_size": 31.68992805480957,
+    "fill_ratio_pct": 99.0310236998025,
+    "overlap_factor": 1.2490140114167099,
+    "dense_ram_mb": 81.81185913085938,
+    "sparse_ram_mb": 0.0,
+    "total_ram_mb": 81.81185913085938
+  },
+  "balanced_dual_stats": {
+    "n_docs": 38540.0,
+    "n_branches_actual": 28.0,
+    "n_leaves_total": 1519.0,
+    "max_slot": 32.0,
+    "mean_leaf_size": 31.68992805480957,
+    "fill_ratio_pct": 99.0310236998025,
+    "overlap_factor": 1.2490140114167099,
+    "dense_ram_mb": 81.81185913085938,
+    "sparse_ram_mb": 150.80338287353516,
+    "total_ram_mb": 232.61524200439453
+  },
+  "rows": [
+    {
+      "method": "Frozen_Dense_FullScan_100%",
+      "metrics": {
+        "MRR@10": 0.237621304445949,
+        "nDCG@5": 0.14388564544390434,
+        "Recall@5": 0.015354623816760282,
+        "nDCG@10": 0.1313992356752509,
+        "Recall@10": 0.023809635985145655,
+        "nDCG@20": 0.11296555116934455,
+        "Recall@20": 0.033716895815260266,
+        "nDCG@100": 0.11668125030645,
+        "Recall@100": 0.09843291762758993,
+        "AllGold@10": 0.0
+      },
+      "active_pct": 100.0,
+      "cpu_1q_ms": 0.017684834161817462,
+      "train_s": 0.0,
+      "params": 0
+    },
+    {
+      "method": "Frozen_KURE_FullScan_100%",
+      "metrics": {
+        "MRR@10": 0.29173061009553897,
+        "nDCG@5": 0.16149077353343458,
+        "Recall@5": 0.016061991947105395,
+        "nDCG@10": 0.14400136629342516,
+        "Recall@10": 0.02585441277692977,
+        "nDCG@20": 0.12173035951630229,
+        "Recall@20": 0.03477505974553279,
+        "nDCG@100": 0.12437990729430609,
+        "Recall@100": 0.10254309754932997,
+        "AllGold@10": 0.0
+      },
+      "active_pct": 100.0,
+      "cpu_1q_ms": 1.6557421043247065,
+      "train_s": 0.0,
+      "params": 0
+    },
+    {
+      "method": "Frozen_Hybrid_FullScan_100% (rrf,ws=0.90)",
+      "metrics": {
+        "MRR@10": 0.2972335063567291,
+        "nDCG@5": 0.17091140894177637,
+        "Recall@5": 0.017867222427447975,
+        "nDCG@10": 0.1471937778687976,
+        "Recall@10": 0.025763055564827556,
+        "nDCG@20": 0.12447813642078259,
+        "Recall@20": 0.03494742131003591,
+        "nDCG@100": 0.12617865360560118,
+        "Recall@100": 0.10254309754932997,
+        "AllGold@10": 0.0
+      },
+      "active_pct": 100.0,
+      "cpu_1q_ms": 2.1565306113930243,
+      "train_s": 0.0,
+      "params": 0,
+      "val_cfg": {
+        "mode": "rrf",
+        "w_sparse": 0.9,
+        "rrf_k": 60.0,
+        "val_ndcg10": 0.19368293086473676
+      }
+    },
+    {
+      "method": "v4.0_Naive_Cold_Dense",
+      "metrics": {
+        "MRR@10": 0.229058527044309,
+        "nDCG@5": 0.13638474800421002,
+        "Recall@5": 0.01421015499280959,
+        "nDCG@10": 0.121935587534746,
+        "Recall@10": 0.021631780978805127,
+        "nDCG@20": 0.10315698820649073,
+        "Recall@20": 0.029626737078665557,
+        "nDCG@100": 0.1006970991036936,
+        "Recall@100": 0.07766135093540694,
+        "AllGold@10": 0.0
+      },
+      "active_pct": 2.2328742699853237,
+      "cpu_1q_ms": 0.6912791624927195,
+      "train_s": 0.0,
+      "params": 0,
+      "index_stats": {
+        "n_docs": 38540.0,
+        "n_branches_actual": 28.0,
+        "n_leaves_total": 3150.0,
+        "max_slot": 48.0,
+        "mean_leaf_size": 23.99650764465332,
+        "fill_ratio_pct": 49.99272486772487,
+        "overlap_factor": 1.9613129216398546,
+        "dense_ram_mb": 240.29324340820312,
+        "sparse_ram_mb": 0.0,
+        "total_ram_mb": 240.29324340820312
+      }
+    },
+    {
+      "method": "v4.1_Balanced_Cold_Dense",
+      "metrics": {
+        "MRR@10": 0.23051229970661255,
+        "nDCG@5": 0.13683424308083889,
+        "Recall@5": 0.014462584905178896,
+        "nDCG@10": 0.12220486594454087,
+        "Recall@10": 0.021319527418971623,
+        "nDCG@20": 0.10328603381779143,
+        "Recall@20": 0.028902719865087925,
+        "nDCG@100": 0.10633746010505052,
+        "Recall@100": 0.08629134421953003,
+        "AllGold@10": 0.0
+      },
+      "active_pct": 2.303853690717031,
+      "cpu_1q_ms": 0.5326739625161281,
+      "train_s": 0.0,
+      "params": 0,
+      "index_stats": {
+        "n_docs": 38540.0,
+        "n_branches_actual": 28.0,
+        "n_leaves_total": 1519.0,
+        "max_slot": 32.0,
+        "mean_leaf_size": 31.68992805480957,
+        "fill_ratio_pct": 99.0310236998025,
+        "overlap_factor": 1.2490140114167099,
+        "dense_ram_mb": 81.81185913085938,
+        "sparse_ram_mb": 0.0,
+        "total_ram_mb": 81.81185913085938
+      }
+    },
+    {
+      "method": "v4.1_Balanced_Cold_DualModal",
+      "metrics": {
+        "MRR@10": 0.2879410215903107,
+        "nDCG@5": 0.16570270868165643,
+        "Recall@5": 0.017891597247047326,
+        "nDCG@10": 0.14038364545518367,
+        "Recall@10": 0.025405986420094985,
+        "nDCG@20": 0.11992323873554646,
+        "Recall@20": 0.03468989975262322,
+        "nDCG@100": 0.11701496346596563,
+        "Recall@100": 0.08975493579276374,
+        "AllGold@10": 0.0
+      },
+      "active_pct": 2.302279652825771,
+      "cpu_1q_ms": 1.0437828124850057,
+      "train_s": 0.0,
+      "params": 0,
+      "val_cal": {
+        "alpha_route": 0.0,
+        "alpha_score": 0.8,
+        "val_ndcg10": 0.18190192404608507
+      },
+      "index_stats": {
+        "n_docs": 38540.0,
+        "n_branches_actual": 28.0,
+        "n_leaves_total": 1519.0,
+        "max_slot": 32.0,
+        "mean_leaf_size": 31.68992805480957,
+        "fill_ratio_pct": 99.0310236998025,
+        "overlap_factor": 1.2490140114167099,
+        "dense_ram_mb": 81.81185913085938,
+        "sparse_ram_mb": 150.80338287353516,
+        "total_ram_mb": 232.61524200439453
+      }
+    },
+    {
+      "method": "Matched_FullScan_QueryLoRA",
+      "metrics": {
+        "MRR@10": 0.2633811028360792,
+        "nDCG@5": 0.180583279103299,
+        "Recall@5": 0.014121095302259062,
+        "nDCG@10": 0.16350749118339603,
+        "Recall@10": 0.025649234493959186,
+        "nDCG@20": 0.15701611263285054,
+        "Recall@20": 0.05284110355025288,
+        "nDCG@100": 0.2110527833016099,
+        "Recall@100": 0.24463280175220084,
+        "AllGold@10": 0.0
+      },
+      "active_pct": 100.0,
+      "cpu_1q_ms": 0.02207839806339046,
+      "train_s": 19.555981249999604,
+      "params": 110592,
+      "best_val_ndcg10": 0.3131162971141789
+    },
+    {
+      "method": "v4.1_DenseOnly_TextE2E_O1",
+      "use_dual": false,
+      "scalpel_mode": "none",
+      "local_idf_gamma": 0.0,
+      "use_branch_rescue": false,
+      "use_adaptive_gate": false,
+      "metrics": {
+        "MRR@10": 0.30876401113367935,
+        "nDCG@5": 0.2113665844126924,
+        "Recall@5": 0.026610908033048202,
+        "nDCG@10": 0.18816920575446658,
+        "Recall@10": 0.04402498737938556,
+        "nDCG@20": 0.1742839358586803,
+        "Recall@20": 0.07015433991433863,
+        "nDCG@100": 0.2310287634170071,
+        "Recall@100": 0.26082075993393494,
+        "AllGold@10": 0.0
+      },
+      "active_pct": 2.3034355885557445,
+      "cpu_1q_ms": 1.7908131832276315,
+      "train_s": 50.18741574999876,
+      "params": 388715,
+      "param_breakdown": {
+        "lora": 110592,
+        "tree": 278123,
+        "gate": 0,
+        "total": 388715
+      },
+      "index_stats": {
+        "n_docs": 38540.0,
+        "n_branches_actual": 28.0,
+        "n_leaves_total": 1519.0,
+        "max_slot": 32.0,
+        "mean_leaf_size": 31.68992805480957,
+        "fill_ratio_pct": 99.0310236998025,
+        "overlap_factor": 1.2490140114167099,
+        "dense_ram_mb": 81.81185913085938,
+        "sparse_ram_mb": 0.0,
+        "total_ram_mb": 81.81185913085938
+      },
+      "fit_info": {
+        "skipped_saturated": false,
+        "frozen_val_ndcg": 0.13690087363092146,
+        "best_val_ndcg": 0.33681369265734384,
+        "use_dual": false
+      },
+      "gate_summary": {}
+    },
+    {
+      "method": "v4.1_Dual_Raw_NoBrRescue_AdaptGate",
+      "use_dual": true,
+      "scalpel_mode": "none",
+      "local_idf_gamma": 0.0,
+      "use_branch_rescue": false,
+      "use_adaptive_gate": true,
+      "metrics": {
+        "MRR@10": 0.3996088166704281,
+        "nDCG@5": 0.2617434581097592,
+        "Recall@5": 0.032167156439298725,
+        "nDCG@10": 0.23223044669806137,
+        "Recall@10": 0.05075641896942146,
+        "nDCG@20": 0.21342735400052465,
+        "Recall@20": 0.08366014442196072,
+        "nDCG@100": 0.2681159908107875,
+        "Recall@100": 0.30448396796690713,
+        "AllGold@10": 0.0
+      },
+      "active_pct": 2.304247203004449,
+      "cpu_1q_ms": 7.3843048499838915,
+      "train_s": 60.38210491700738,
+      "params": 398247,
+      "param_breakdown": {
+        "lora": 110592,
+        "tree": 278125,
+        "gate": 9530,
+        "total": 398247
+      },
+      "index_stats": {
+        "n_docs": 38540.0,
+        "n_branches_actual": 28.0,
+        "n_leaves_total": 1519.0,
+        "max_slot": 32.0,
+        "mean_leaf_size": 31.68992805480957,
+        "fill_ratio_pct": 99.0310236998025,
+        "overlap_factor": 1.2490140114167099,
+        "dense_ram_mb": 81.81185913085938,
+        "sparse_ram_mb": 150.80338287353516,
+        "total_ram_mb": 232.61524200439453
+      },
+      "fit_info": {
+        "skipped_saturated": false,
+        "frozen_val_ndcg": 0.15963397716424496,
+        "best_val_ndcg": 0.38395094040679295,
+        "use_dual": true
+      },
+      "gate_summary": {
+        "alpha_route": {
+          "mean": 0.4388,
+          "std": 0.0,
+          "p10": 0.4388,
+          "p50": 0.4388,
+          "p90": 0.4388
+        },
+        "alpha_score": {
+          "mean": 0.2754,
+          "std": 0.0182,
+          "p10": 0.2534,
+          "p50": 0.2739,
+          "p90": 0.2992
+        },
+        "lowest_alpha_score_queries": [
+          {
+            "qid": "CollaborateForce_ans_021",
+            "alpha_score": 0.2454,
+            "alpha_route": 0.4388,
+            "text": "Can you find links to the PRs for the API design with GraphQL in CollaborateForce that need to be merged?"
+          },
+          {
+            "qid": "CollaborateForce_ans_020",
+            "alpha_score": 0.2457,
+            "alpha_route": 0.4388,
+            "text": "Can you provide links to the approved PRs for the API design with GraphQL in CollaborateForce that need to be "
+          },
+          {
+            "qid": "SentimentForce_ans_014",
+            "alpha_score": 0.2461,
+            "alpha_route": 0.4388,
+            "text": "Can you find links to PRs for adding multilingual support to the NLP engine in SentimentForce that were not ap"
+          }
+        ],
+        "highest_alpha_score_queries": [
+          {
+            "qid": "SearchForce_ans_022",
+            "alpha_score": 0.3275,
+            "alpha_route": 0.4388,
+            "text": "Find the name of company that has the maximum number of reopened bugs in SearchForce."
+          },
+          {
+            "qid": "FeedbackForce_ans_011",
+            "alpha_score": 0.3232,
+            "alpha_route": 0.4388,
+            "text": "Find the name of company that has the maximum number of unresolved bugs in FeedbackForce?"
+          },
+          {
+            "qid": "SearchForce_ans_023",
+            "alpha_score": 0.3192,
+            "alpha_route": 0.4388,
+            "text": "Find the name of company that has the maximum number of active bugs in SearchForce."
+          }
+        ]
+      }
+    },
+    {
+      "method": "v4.1_Dual_Raw_BrRescue_FixedGate",
+      "use_dual": true,
+      "scalpel_mode": "none",
+      "local_idf_gamma": 0.0,
+      "use_branch_rescue": true,
+      "use_adaptive_gate": false,
+      "metrics": {
+        "MRR@10": 0.43437335439705105,
+        "nDCG@5": 0.2742804759167144,
+        "Recall@5": 0.03327575586003939,
+        "nDCG@10": 0.24339673296638623,
+        "Recall@10": 0.053923110186009954,
+        "nDCG@20": 0.21662204899708673,
+        "Recall@20": 0.0830160471181527,
+        "nDCG@100": 0.2660475880067494,
+        "Recall@100": 0.29585274267141615,
+        "AllGold@10": 0.0
+      },
+      "active_pct": 2.3018369540355685,
+      "cpu_1q_ms": 2.835595133365132,
+      "train_s": 64.42058412499318,
+      "params": 388719,
+      "param_breakdown": {
+        "lora": 110592,
+        "tree": 278125,
+        "gate": 2,
+        "total": 388719
+      },
+      "index_stats": {
+        "n_docs": 38540.0,
+        "n_branches_actual": 28.0,
+        "n_leaves_total": 1519.0,
+        "max_slot": 32.0,
+        "mean_leaf_size": 31.68992805480957,
+        "fill_ratio_pct": 99.0310236998025,
+        "overlap_factor": 1.2490140114167099,
+        "dense_ram_mb": 81.81185913085938,
+        "sparse_ram_mb": 150.80338287353516,
+        "total_ram_mb": 232.61524200439453
+      },
+      "fit_info": {
+        "skipped_saturated": false,
+        "frozen_val_ndcg": 0.15646294749889092,
+        "best_val_ndcg": 0.3886388263039285,
+        "use_dual": true
+      },
+      "gate_summary": {
+        "alpha_route": {
+          "mean": 0.2899,
+          "std": 0.0,
+          "p10": 0.2899,
+          "p50": 0.2899,
+          "p90": 0.2899
+        },
+        "alpha_score": {
+          "mean": 0.3545,
+          "std": 0.0,
+          "p10": 0.3545,
+          "p50": 0.3545,
+          "p90": 0.3545
+        },
+        "lowest_alpha_score_queries": [
+          {
+            "qid": "SearchForce_ans_009",
+            "alpha_score": 0.3545,
+            "alpha_route": 0.2899,
+            "text": "Find names of companies that highlighted strengths of the previous release of SearchForce?"
+          },
+          {
+            "qid": "FeedbackForce_ans_006",
+            "alpha_score": 0.3545,
+            "alpha_route": 0.2899,
+            "text": "What new features about integration with enterprise systems are added to FeedbackForce?"
+          },
+          {
+            "qid": "CollaborationForce_ans_022",
+            "alpha_score": 0.3545,
+            "alpha_route": 0.2899,
+            "text": "Find the names of companies were affected by issues in the Authentication Module of CollaborationForce that po"
+          }
+        ],
+        "highest_alpha_score_queries": [
+          {
+            "qid": "SearchForce_ans_007",
+            "alpha_score": 0.3545,
+            "alpha_route": 0.2899,
+            "text": "Find names of companies that reported issues with the previous release of SearchForce?"
+          },
+          {
+            "qid": "SentimentForce_ans_027",
+            "alpha_score": 0.3545,
+            "alpha_route": 0.2899,
+            "text": "Find bugs reported by BlueWave in SentimentForce that did not require any fixes?"
+          },
+          {
+            "qid": "CollaborationForce_ans_015",
+            "alpha_score": 0.3545,
+            "alpha_route": 0.2899,
+            "text": "What is the employee ID of engineers who resolved issues with the AI Suggestion Engine in CollaborationForce t"
+          }
+        ]
+      }
+    },
+    {
+      "method": "v4.1_Dual_Raw_BrRescue_AdaptGate",
+      "use_dual": true,
+      "scalpel_mode": "none",
+      "local_idf_gamma": 0.0,
+      "use_branch_rescue": true,
+      "use_adaptive_gate": true,
+      "metrics": {
+        "MRR@10": 0.36301248777552086,
+        "nDCG@5": 0.23211141516720452,
+        "Recall@5": 0.02726795320104083,
+        "nDCG@10": 0.20819195248612346,
+        "Recall@10": 0.04433675974105442,
+        "nDCG@20": 0.19247915750474934,
+        "Recall@20": 0.07471491318903502,
+        "nDCG@100": 0.2536569191098864,
+        "Recall@100": 0.29613364937864195,
+        "AllGold@10": 0.0
+      },
+      "active_pct": 2.305845837524625,
+      "cpu_1q_ms": 3.782824299802693,
+      "train_s": 62.79124254199269,
+      "params": 398247,
+      "param_breakdown": {
+        "lora": 110592,
+        "tree": 278125,
+        "gate": 9530,
+        "total": 398247
+      },
+      "index_stats": {
+        "n_docs": 38540.0,
+        "n_branches_actual": 28.0,
+        "n_leaves_total": 1519.0,
+        "max_slot": 32.0,
+        "mean_leaf_size": 31.68992805480957,
+        "fill_ratio_pct": 99.0310236998025,
+        "overlap_factor": 1.2490140114167099,
+        "dense_ram_mb": 81.81185913085938,
+        "sparse_ram_mb": 150.80338287353516,
+        "total_ram_mb": 232.61524200439453
+      },
+      "fit_info": {
+        "skipped_saturated": false,
+        "frozen_val_ndcg": 0.15646294749889092,
+        "best_val_ndcg": 0.3555535994810514,
+        "use_dual": true
+      },
+      "gate_summary": {
+        "alpha_route": {
+          "mean": 0.2462,
+          "std": 0.0297,
+          "p10": 0.2123,
+          "p50": 0.2445,
+          "p90": 0.2766
+        },
+        "alpha_score": {
+          "mean": 0.2701,
+          "std": 0.0262,
+          "p10": 0.2451,
+          "p50": 0.2638,
+          "p90": 0.3029
+        },
+        "lowest_alpha_score_queries": [
+          {
+            "qid": "CollaborationForce_ans_016",
+            "alpha_score": 0.2362,
+            "alpha_route": 0.1926,
+            "text": "Find the names of companies were affected by issues in the Database Query System of CollaborationForce that ca"
+          },
+          {
+            "qid": "CollaborationForce_ans_017",
+            "alpha_score": 0.239,
+            "alpha_route": 0.2056,
+            "text": "Find the employee ID of engineers who resolved issues with the Database Query System in CollaborationForce tha"
+          },
+          {
+            "qid": "PitchForce_ans_027",
+            "alpha_score": 0.2393,
+            "alpha_route": 0.1968,
+            "text": "What are the employee IDs of engineers who resolved the backend infrastructure and performance issues in Pitch"
+          }
+        ],
+        "highest_alpha_score_queries": [
+          {
+            "qid": "SearchForce_ans_022",
+            "alpha_score": 0.3874,
+            "alpha_route": 0.3658,
+            "text": "Find the name of company that has the maximum number of reopened bugs in SearchForce."
+          },
+          {
+            "qid": "InsightForce_ans_014",
+            "alpha_score": 0.3592,
+            "alpha_route": 0.344,
+            "text": "Find the name of company that has the maximum number of reopened bugs in InsightForce."
+          },
+          {
+            "qid": "SearchForce_ans_023",
+            "alpha_score": 0.3584,
+            "alpha_route": 0.3399,
+            "text": "Find the name of company that has the maximum number of active bugs in SearchForce."
+          }
+        ]
+      }
+    },
+    {
+      "method": "v4.1_Dual_Residual025_BrRescue_AdaptGate",
+      "use_dual": true,
+      "scalpel_mode": "residual",
+      "local_idf_gamma": 0.25,
+      "use_branch_rescue": true,
+      "use_adaptive_gate": true,
+      "metrics": {
+        "MRR@10": 0.4447039795381027,
+        "nDCG@5": 0.29214285737941637,
+        "Recall@5": 0.03609401048868084,
+        "nDCG@10": 0.2565406105024867,
+        "Recall@10": 0.0558383681890164,
+        "nDCG@20": 0.23491572017988724,
+        "Recall@20": 0.09032471049462062,
+        "nDCG@100": 0.2861954939913792,
+        "Recall@100": 0.3078404808448299,
+        "AllGold@10": 0.0
+      },
+      "active_pct": 2.3027223516159734,
+      "cpu_1q_ms": 6.32701109983221,
+      "train_s": 156.67860529200698,
+      "params": 398247,
+      "param_breakdown": {
+        "lora": 110592,
+        "tree": 278125,
+        "gate": 9530,
+        "total": 398247
+      },
+      "index_stats": {
+        "n_docs": 38540.0,
+        "n_branches_actual": 28.0,
+        "n_leaves_total": 1519.0,
+        "max_slot": 32.0,
+        "mean_leaf_size": 31.68992805480957,
+        "fill_ratio_pct": 99.0310236998025,
+        "overlap_factor": 1.2490140114167099,
+        "dense_ram_mb": 81.81185913085938,
+        "sparse_ram_mb": 150.80338287353516,
+        "total_ram_mb": 232.61524200439453
+      },
+      "fit_info": {
+        "skipped_saturated": false,
+        "frozen_val_ndcg": 0.16735526853634333,
+        "best_val_ndcg": 0.36131921944443945,
+        "use_dual": true
+      },
+      "gate_summary": {
+        "alpha_route": {
+          "mean": 0.2516,
+          "std": 0.0279,
+          "p10": 0.2181,
+          "p50": 0.2493,
+          "p90": 0.2833
+        },
+        "alpha_score": {
+          "mean": 0.2635,
+          "std": 0.0221,
+          "p10": 0.2386,
+          "p50": 0.2605,
+          "p90": 0.2934
+        },
+        "lowest_alpha_score_queries": [
+          {
+            "qid": "CollaborationForce_ans_016",
+            "alpha_score": 0.2329,
+            "alpha_route": 0.2022,
+            "text": "Find the names of companies were affected by issues in the Database Query System of CollaborationForce that ca"
+          },
+          {
+            "qid": "CollaborateForce_ans_021",
+            "alpha_score": 0.233,
+            "alpha_route": 0.2474,
+            "text": "Can you find links to the PRs for the API design with GraphQL in CollaborateForce that need to be merged?"
+          },
+          {
+            "qid": "SentimentForce_ans_015",
+            "alpha_score": 0.2339,
+            "alpha_route": 0.2605,
+            "text": "Can you provide links to the approved PRs for adding multilingual support to the NLP engine in SentimentForce?"
+          }
+        ],
+        "highest_alpha_score_queries": [
+          {
+            "qid": "SearchForce_ans_022",
+            "alpha_score": 0.3465,
+            "alpha_route": 0.3623,
+            "text": "Find the name of company that has the maximum number of reopened bugs in SearchForce."
+          },
+          {
+            "qid": "InsightForce_ans_014",
+            "alpha_score": 0.3333,
+            "alpha_route": 0.3347,
+            "text": "Find the name of company that has the maximum number of reopened bugs in InsightForce."
+          },
+          {
+            "qid": "SearchForce_ans_023",
+            "alpha_score": 0.3245,
+            "alpha_route": 0.3377,
+            "text": "Find the name of company that has the maximum number of active bugs in SearchForce."
+          }
+        ]
+      }
+    },
+    {
+      "method": "v4.1_Dual_LocalIDFLift050_BrRescue_AdaptGate",
+      "use_dual": true,
+      "scalpel_mode": "local_idf_lift",
+      "local_idf_gamma": 0.5,
+      "use_branch_rescue": true,
+      "use_adaptive_gate": true,
+      "metrics": {
+        "MRR@10": 0.39066802076280754,
+        "nDCG@5": 0.24570846895109585,
+        "Recall@5": 0.028389964469351405,
+        "nDCG@10": 0.22447750843678954,
+        "Recall@10": 0.04725109211036969,
+        "nDCG@20": 0.20423374366118685,
+        "Recall@20": 0.07889544676677211,
+        "nDCG@100": 0.26368413704922483,
+        "Recall@100": 0.3006478308448833,
+        "AllGold@10": 0.0
+      },
+      "active_pct": 2.3056736768839907,
+      "cpu_1q_ms": 10.378106250088118,
+      "train_s": 115.43639445799636,
+      "params": 398247,
+      "param_breakdown": {
+        "lora": 110592,
+        "tree": 278125,
+        "gate": 9530,
+        "total": 398247
+      },
+      "index_stats": {
+        "n_docs": 38540.0,
+        "n_branches_actual": 28.0,
+        "n_leaves_total": 1519.0,
+        "max_slot": 32.0,
+        "mean_leaf_size": 31.68992805480957,
+        "fill_ratio_pct": 99.0310236998025,
+        "overlap_factor": 1.2490140114167099,
+        "dense_ram_mb": 81.81185913085938,
+        "sparse_ram_mb": 150.80338287353516,
+        "total_ram_mb": 232.61524200439453
+      },
+      "fit_info": {
+        "skipped_saturated": false,
+        "frozen_val_ndcg": 0.1607027480978373,
+        "best_val_ndcg": 0.34460876456998946,
+        "use_dual": true
+      },
+      "gate_summary": {
+        "alpha_route": {
+          "mean": 0.2468,
+          "std": 0.0278,
+          "p10": 0.2151,
+          "p50": 0.2444,
+          "p90": 0.2798
+        },
+        "alpha_score": {
+          "mean": 0.263,
+          "std": 0.0242,
+          "p10": 0.2392,
+          "p50": 0.2572,
+          "p90": 0.2912
+        },
+        "lowest_alpha_score_queries": [
+          {
+            "qid": "CollaborationForce_ans_016",
+            "alpha_score": 0.232,
+            "alpha_route": 0.1996,
+            "text": "Find the names of companies were affected by issues in the Database Query System of CollaborationForce that ca"
+          },
+          {
+            "qid": "CollaborateForce_ans_021",
+            "alpha_score": 0.2343,
+            "alpha_route": 0.2425,
+            "text": "Can you find links to the PRs for the API design with GraphQL in CollaborateForce that need to be merged?"
+          },
+          {
+            "qid": "SentimentForce_ans_015",
+            "alpha_score": 0.2355,
+            "alpha_route": 0.256,
+            "text": "Can you provide links to the approved PRs for adding multilingual support to the NLP engine in SentimentForce?"
+          }
+        ],
+        "highest_alpha_score_queries": [
+          {
+            "qid": "SearchForce_ans_022",
+            "alpha_score": 0.3656,
+            "alpha_route": 0.359,
+            "text": "Find the name of company that has the maximum number of reopened bugs in SearchForce."
+          },
+          {
+            "qid": "InsightForce_ans_014",
+            "alpha_score": 0.3453,
+            "alpha_route": 0.3277,
+            "text": "Find the name of company that has the maximum number of reopened bugs in InsightForce."
+          },
+          {
+            "qid": "SearchForce_ans_024",
+            "alpha_score": 0.3408,
+            "alpha_route": 0.3331,
+            "text": "Find employee IDs of engineers who are assigned to the highest number of active bugs in SearchForce."
+          }
+        ]
+      }
+    }
+  ]
+}

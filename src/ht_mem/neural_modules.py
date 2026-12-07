@@ -3,6 +3,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from .math_ops import zscore_t
 
 
 class ResidualMLPExpert(nn.Module):
@@ -29,6 +30,68 @@ def build_content_mask(raw_mask: torch.Tensor, prefix_tokens: int = 8) -> torch.
     mask = raw_mask.bool() & (pos >= (1 + prefix_tokens)) & (pos < (lengths - 1))
     mask[:, 0] = True
     return mask
+
+
+class ConfidenceAdaptiveModalityGate(nn.Module):
+    def __init__(
+        self,
+        dim: int,
+        gate_hidden: int = 24,
+        use_adaptive: bool = True,
+        dropout: float = 0.15,
+        init_route_logit: float = -0.65,
+        init_score_logit: float = -0.25,
+    ):
+        super().__init__()
+        self.dim = int(dim)
+        self.gate_hidden = int(gate_hidden)
+        self.use_adaptive = bool(use_adaptive)
+        self.base_logits = nn.Parameter(torch.tensor([init_route_logit, init_score_logit], dtype=torch.float32))
+        if self.use_adaptive:
+            self.fc_dn = nn.Linear(self.dim, self.gate_hidden, bias=True)
+            self.fc_stats = nn.Linear(7, 16, bias=True)
+            self.ln = nn.LayerNorm(self.gate_hidden + 16)
+            self.drop_in = nn.Dropout(dropout * 0.5) if dropout > 0.0 else nn.Identity()
+            self.drop_h = nn.Dropout(dropout) if dropout > 0.0 else nn.Identity()
+            self.fc_out = nn.Linear(self.gate_hidden + 16, 2, bias=False)
+            nn.init.normal_(self.fc_dn.weight, std=0.04)
+            nn.init.zeros_(self.fc_dn.bias)
+            nn.init.normal_(self.fc_stats.weight, std=0.12)
+            nn.init.zeros_(self.fc_stats.bias)
+            nn.init.zeros_(self.fc_out.weight)
+        else:
+            self.fc_dn = None
+            self.fc_stats = None
+            self.ln = None
+            self.drop_in = None
+            self.drop_h = None
+            self.fc_out = None
+
+    def forward(
+        self,
+        q_dn: torch.Tensor,
+        sparse_stats: torch.Tensor,
+        dense_branch_margin: torch.Tensor,
+        sparse_branch_margin: torch.Tensor,
+        freeze_delta: bool = False,
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        bsz = q_dn.shape[0]
+        base = (2.5 * torch.tanh(self.base_logits / 2.5)).unsqueeze(0).expand(bsz, 2)
+        if not self.use_adaptive or self.fc_out is None or freeze_delta:
+            delta = torch.zeros((bsz, 2), dtype=q_dn.dtype, device=q_dn.device)
+            logits = base
+        else:
+            dn_m = dense_branch_margin.clamp(0.0, 5.0).unsqueeze(-1) / 5.0
+            sp_m = sparse_branch_margin.clamp(0.0, 5.0).unsqueeze(-1) / 5.0
+            stats7 = torch.cat([sparse_stats, dn_m, sp_m], dim=-1)
+            h_dn = self.fc_dn(self.drop_in(q_dn))
+            h_st = self.fc_stats(stats7)
+            h = F.silu(self.ln(torch.cat([h_dn, h_st], dim=-1)))
+            delta = 1.6 * torch.tanh(self.fc_out(self.drop_h(h)) / 1.6)
+            logits = base + delta
+        alpha_route = torch.sigmoid(logits[:, 0])
+        alpha_score = torch.sigmoid(logits[:, 1])
+        return alpha_route, alpha_score, delta
 
 
 class PrototypeTokenCrossAttention(nn.Module):
@@ -241,6 +304,10 @@ class ContentAddressedTextTreeModule(nn.Module):
         use_leaf_token_attn: bool = True,
         use_dynamic_proto: bool = True,
         dropout: float = 0.08,
+        use_modality_gate: bool = False,
+        use_adaptive_gate: bool = True,
+        gate_hidden: int = 24,
+        gate_dropout: float = 0.15,
     ):
         super().__init__()
         self.dim = dim
@@ -249,6 +316,7 @@ class ContentAddressedTextTreeModule(nn.Module):
         self.use_token_attn = use_token_attn
         self.use_leaf_token_routing = use_leaf_token_routing
         self.use_leaf_token_attn = use_leaf_token_attn
+        self.use_modality_gate = bool(use_modality_gate)
 
         self.register_buffer("root_protos", torch.tensor(root_protos, dtype=torch.float32))
         self.register_buffer("root_proto_mask", torch.tensor(root_proto_mask, dtype=torch.bool))
@@ -273,6 +341,67 @@ class ContentAddressedTextTreeModule(nn.Module):
         self.log_temp = nn.Parameter(torch.tensor(math.log(18.0), dtype=torch.float32))
         self.path_weight = nn.Parameter(torch.tensor(0.18, dtype=torch.float32))
         self.qb_proto_route_w = nn.Parameter(torch.tensor(0.35, dtype=torch.float32))
+
+        if self.use_modality_gate:
+            self.modality_gate = ConfidenceAdaptiveModalityGate(
+                dim=dim,
+                gate_hidden=gate_hidden,
+                use_adaptive=use_adaptive_gate,
+                dropout=gate_dropout,
+            )
+            self.log_temp_route = nn.Parameter(torch.tensor(math.log(3.5), dtype=torch.float32))
+            self.log_temp_joint = nn.Parameter(torch.tensor(math.log(3.5), dtype=torch.float32))
+        else:
+            self.modality_gate = None
+            self.log_temp_route = None
+            self.log_temp_joint = None
+
+    def sync_index_buffers(
+        self,
+        root_protos: np.ndarray,
+        root_proto_mask: np.ndarray,
+        branch_summary: np.ndarray,
+        leaf_centroids: np.ndarray,
+        leaf_valid_mask: np.ndarray,
+    ):
+        dev = self.root_protos.device
+        self.n_branches = int(root_protos.shape[0])
+        self.max_leaves_per_branch = int(leaf_centroids.shape[1])
+        self.root_protos = torch.tensor(root_protos, dtype=torch.float32, device=dev)
+        self.root_proto_mask = torch.tensor(root_proto_mask, dtype=torch.bool, device=dev)
+        self.branch_summary = torch.tensor(branch_summary, dtype=torch.float32, device=dev)
+        self.leaf_centroids = torch.tensor(leaf_centroids, dtype=torch.float32, device=dev)
+        self.leaf_valid_mask = torch.tensor(leaf_valid_mask, dtype=torch.bool, device=dev)
+
+    def compute_modality_alphas(
+        self,
+        q_dn: torch.Tensor,
+        sparse_stats: torch.Tensor,
+        dn_branch_logits: torch.Tensor,
+        sp_branch_logits: torch.Tensor,
+        freeze_delta: bool = False,
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        if self.modality_gate is None:
+            bsz = q_dn.shape[0]
+            z = torch.zeros(bsz, dtype=q_dn.dtype, device=q_dn.device)
+            return z, z, torch.zeros((bsz, 2), dtype=q_dn.dtype, device=q_dn.device)
+        dn_z = zscore_t(dn_branch_logits.detach(), dim=-1)
+        sp_z = zscore_t(sp_branch_logits.detach(), dim=-1)
+        if dn_z.shape[1] >= 2:
+            dn_t2 = torch.topk(dn_z, k=2, dim=-1).values
+            sp_t2 = torch.topk(sp_z, k=2, dim=-1).values
+            dn_margin = dn_t2[:, 0] - dn_t2[:, 1]
+            sp_margin = sp_t2[:, 0] - sp_t2[:, 1]
+        else:
+            dn_margin = torch.zeros(q_dn.shape[0], dtype=q_dn.dtype, device=q_dn.device)
+            sp_margin = torch.zeros(q_dn.shape[0], dtype=q_dn.dtype, device=q_dn.device)
+        return self.modality_gate(
+            q_dn.detach(),
+            sparse_stats,
+            dn_margin,
+            sp_margin,
+            freeze_delta=freeze_delta,
+        )
 
     def compute_branch_queries_and_root_logits(
         self,

@@ -1,0 +1,799 @@
+{
+  "suite_key": "multihop_bge",
+  "title": "MultiHop-RAG (609d, bge-small + KURE)",
+  "backbone_name": "BAAI/bge-small-en-v1.5",
+  "n_docs": 609,
+  "n_fit": 750,
+  "n_val": 132,
+  "n_test": 265,
+  "removed_dups": 0,
+  "extra_metric": "AllGold@10",
+  "naive_stats": {
+    "n_docs": 609.0,
+    "n_branches_actual": 10.0,
+    "n_leaves_total": 69.0,
+    "max_slot": 24.0,
+    "mean_leaf_size": 11.492753982543945,
+    "fill_ratio_pct": 47.88647342995169,
+    "overlap_factor": 1.3021346469622332,
+    "dense_ram_mb": 2.6973495483398438,
+    "sparse_ram_mb": 0.0,
+    "total_ram_mb": 2.6973495483398438
+  },
+  "balanced_dense_stats": {
+    "n_docs": 609.0,
+    "n_branches_actual": 10.0,
+    "n_leaves_total": 42.0,
+    "max_slot": 24.0,
+    "mean_leaf_size": 22.928571701049805,
+    "fill_ratio_pct": 95.53571428571429,
+    "overlap_factor": 1.5812807881773399,
+    "dense_ram_mb": 1.6425018310546875,
+    "sparse_ram_mb": 0.0,
+    "total_ram_mb": 1.6425018310546875
+  },
+  "balanced_dual_stats": {
+    "n_docs": 609.0,
+    "n_branches_actual": 10.0,
+    "n_leaves_total": 42.0,
+    "max_slot": 24.0,
+    "mean_leaf_size": 22.928571701049805,
+    "fill_ratio_pct": 95.53571428571429,
+    "overlap_factor": 1.5812807881773399,
+    "dense_ram_mb": 1.6425018310546875,
+    "sparse_ram_mb": 2.420337677001953,
+    "total_ram_mb": 4.062839508056641
+  },
+  "rows": [
+    {
+      "method": "Frozen_Dense_FullScan_100%",
+      "metrics": {
+        "MRR@10": 0.7253384246780473,
+        "nDCG@5": 0.5627444047552607,
+        "Recall@5": 0.6015723270440252,
+        "nDCG@10": 0.6292136090751789,
+        "Recall@10": 0.7487421383647798,
+        "nDCG@20": 0.6658833519796334,
+        "Recall@20": 0.8531446540880503,
+        "nDCG@100": 0.6973282115178854,
+        "Recall@100": 0.9792452830188679,
+        "AllGold@10": 0.46037735849056605
+      },
+      "active_pct": 100.0,
+      "cpu_1q_ms": 0.000582547157668983,
+      "train_s": 0.0,
+      "params": 0
+    },
+    {
+      "method": "Frozen_KURE_FullScan_100%",
+      "metrics": {
+        "MRR@10": 0.7599895178197066,
+        "nDCG@5": 0.5880309940443033,
+        "Recall@5": 0.6066037735849057,
+        "nDCG@10": 0.6577120238836129,
+        "Recall@10": 0.7610062893081762,
+        "nDCG@20": 0.7010166525433104,
+        "Recall@20": 0.8842767295597483,
+        "nDCG@100": 0.7246143363717911,
+        "Recall@100": 0.9735849056603774,
+        "AllGold@10": 0.49056603773584906
+      },
+      "active_pct": 100.0,
+      "cpu_1q_ms": 0.026119656625801242,
+      "train_s": 0.0,
+      "params": 0
+    },
+    {
+      "method": "Frozen_Hybrid_FullScan_100% (zscore,ws=0.40)",
+      "metrics": {
+        "MRR@10": 0.7732240191674153,
+        "nDCG@5": 0.6254680109967922,
+        "Recall@5": 0.6638364779874214,
+        "nDCG@10": 0.6845791531148717,
+        "Recall@10": 0.7946540880503143,
+        "nDCG@20": 0.7151568386705739,
+        "Recall@20": 0.8827044025157231,
+        "nDCG@100": 0.7444618637695176,
+        "Recall@100": 0.9924528301886792,
+        "AllGold@10": 0.5320754716981132
+      },
+      "active_pct": 100.0,
+      "cpu_1q_ms": 0.13207688676149426,
+      "train_s": 0.0,
+      "params": 0,
+      "val_cfg": {
+        "mode": "zscore",
+        "w_sparse": 0.4,
+        "rrf_k": 0.0,
+        "val_ndcg10": 0.7130900757437326
+      }
+    },
+    {
+      "method": "v4.0_Naive_Cold_Dense",
+      "metrics": {
+        "MRR@10": 0.7158146151542377,
+        "nDCG@5": 0.5532244818584587,
+        "Recall@5": 0.5930817610062894,
+        "nDCG@10": 0.6194589614419123,
+        "Recall@10": 0.7405660377358491,
+        "nDCG@20": 0.6525359059253308,
+        "Recall@20": 0.8339622641509434,
+        "nDCG@100": 0.6762855347768016,
+        "Recall@100": 0.9267295597484277,
+        "AllGold@10": 0.4528301886792453
+      },
+      "active_pct": 18.836323655101857,
+      "cpu_1q_ms": 0.15995260000636335,
+      "train_s": 0.0,
+      "params": 0,
+      "index_stats": {
+        "n_docs": 609.0,
+        "n_branches_actual": 10.0,
+        "n_leaves_total": 69.0,
+        "max_slot": 24.0,
+        "mean_leaf_size": 11.492753982543945,
+        "fill_ratio_pct": 47.88647342995169,
+        "overlap_factor": 1.3021346469622332,
+        "dense_ram_mb": 2.6973495483398438,
+        "sparse_ram_mb": 0.0,
+        "total_ram_mb": 2.6973495483398438
+      }
+    },
+    {
+      "method": "v4.1_Balanced_Cold_Dense",
+      "metrics": {
+        "MRR@10": 0.7253384246780473,
+        "nDCG@5": 0.560793835323756,
+        "Recall@5": 0.5977987421383648,
+        "nDCG@10": 0.6279318671409725,
+        "Recall@10": 0.7468553459119496,
+        "nDCG@20": 0.6637118643503874,
+        "Recall@20": 0.8484276729559748,
+        "nDCG@100": 0.6950504777731673,
+        "Recall@100": 0.9726415094339622,
+        "AllGold@10": 0.45660377358490567
+      },
+      "active_pct": 30.759984910586002,
+      "cpu_1q_ms": 0.130698962493625,
+      "train_s": 0.0,
+      "params": 0,
+      "index_stats": {
+        "n_docs": 609.0,
+        "n_branches_actual": 10.0,
+        "n_leaves_total": 42.0,
+        "max_slot": 24.0,
+        "mean_leaf_size": 22.928571701049805,
+        "fill_ratio_pct": 95.53571428571429,
+        "overlap_factor": 1.5812807881773399,
+        "dense_ram_mb": 1.6425018310546875,
+        "sparse_ram_mb": 0.0,
+        "total_ram_mb": 1.6425018310546875
+      }
+    },
+    {
+      "method": "v4.1_Balanced_Cold_DualModal",
+      "metrics": {
+        "MRR@10": 0.780188679245283,
+        "nDCG@5": 0.6246858260612813,
+        "Recall@5": 0.6591194968553459,
+        "nDCG@10": 0.6836377149556976,
+        "Recall@10": 0.7889937106918238,
+        "nDCG@20": 0.7154762324359643,
+        "Recall@20": 0.8830188679245283,
+        "nDCG@100": 0.7411885538460203,
+        "Recall@100": 0.980188679245283,
+        "AllGold@10": 0.5169811320754717
+      },
+      "active_pct": 30.658363540601666,
+      "cpu_1q_ms": 0.2726432374402066,
+      "train_s": 0.0,
+      "params": 0,
+      "val_cal": {
+        "alpha_route": 0.35,
+        "alpha_score": 0.35,
+        "val_ndcg10": 0.7099632289868585
+      },
+      "index_stats": {
+        "n_docs": 609.0,
+        "n_branches_actual": 10.0,
+        "n_leaves_total": 42.0,
+        "max_slot": 24.0,
+        "mean_leaf_size": 22.928571701049805,
+        "fill_ratio_pct": 95.53571428571429,
+        "overlap_factor": 1.5812807881773399,
+        "dense_ram_mb": 1.6425018310546875,
+        "sparse_ram_mb": 2.420337677001953,
+        "total_ram_mb": 4.062839508056641
+      }
+    },
+    {
+      "method": "Matched_FullScan_QueryLoRA",
+      "metrics": {
+        "MRR@10": 0.8944654088050314,
+        "nDCG@5": 0.7476791156768621,
+        "Recall@5": 0.7669811320754717,
+        "nDCG@10": 0.8052070845479811,
+        "Recall@10": 0.8959119496855347,
+        "nDCG@20": 0.8263717403803307,
+        "Recall@20": 0.9534591194968555,
+        "nDCG@100": 0.8354438497077759,
+        "Recall@100": 0.990880503144654,
+        "AllGold@10": 0.7622641509433963
+      },
+      "active_pct": 100.0,
+      "cpu_1q_ms": 0.0005022037822647759,
+      "train_s": 54.02880687500874,
+      "params": 110592,
+      "best_val_ndcg10": 0.8107755907275511
+    },
+    {
+      "method": "v4.1_DenseOnly_TextE2E_O1",
+      "use_dual": false,
+      "scalpel_mode": "none",
+      "local_idf_gamma": 0.0,
+      "use_branch_rescue": false,
+      "use_adaptive_gate": false,
+      "metrics": {
+        "MRR@10": 0.9300149745432764,
+        "nDCG@5": 0.8154736986079911,
+        "Recall@5": 0.8188679245283019,
+        "nDCG@10": 0.8613639534605803,
+        "Recall@10": 0.9210691823899371,
+        "nDCG@20": 0.8706181617387114,
+        "Recall@20": 0.9474842767295598,
+        "nDCG@100": 0.8800353571289559,
+        "Recall@100": 0.9845911949685533,
+        "AllGold@10": 0.8339622641509434
+      },
+      "active_pct": 30.54992719273786,
+      "cpu_1q_ms": 0.9922798667200065,
+      "train_s": 78.10013962499215,
+      "params": 388715,
+      "param_breakdown": {
+        "lora": 110592,
+        "tree": 278123,
+        "gate": 0,
+        "total": 388715
+      },
+      "index_stats": {
+        "n_docs": 609.0,
+        "n_branches_actual": 10.0,
+        "n_leaves_total": 42.0,
+        "max_slot": 24.0,
+        "mean_leaf_size": 22.928571701049805,
+        "fill_ratio_pct": 95.53571428571429,
+        "overlap_factor": 1.5812807881773399,
+        "dense_ram_mb": 1.6425018310546875,
+        "sparse_ram_mb": 0.0,
+        "total_ram_mb": 1.6425018310546875
+      },
+      "fit_info": {
+        "skipped_saturated": false,
+        "frozen_val_ndcg": 0.6690607093181841,
+        "best_val_ndcg": 0.866326510530658,
+        "use_dual": false
+      },
+      "gate_summary": {}
+    },
+    {
+      "method": "v4.1_Dual_Raw_NoBrRescue_AdaptGate",
+      "use_dual": true,
+      "scalpel_mode": "none",
+      "local_idf_gamma": 0.0,
+      "use_branch_rescue": false,
+      "use_adaptive_gate": true,
+      "metrics": {
+        "MRR@10": 0.9468553459119496,
+        "nDCG@5": 0.8327605803343706,
+        "Recall@5": 0.8440251572327042,
+        "nDCG@10": 0.8735613058326733,
+        "Recall@10": 0.9323899371069182,
+        "nDCG@20": 0.8845105180555444,
+        "Recall@20": 0.9635220125786162,
+        "nDCG@100": 0.8902804133518734,
+        "Recall@100": 0.9874213836477986,
+        "AllGold@10": 0.8490566037735849
+      },
+      "active_pct": 30.49415992812219,
+      "cpu_1q_ms": 1.5138756833039224,
+      "train_s": 89.57957583300595,
+      "params": 398247,
+      "param_breakdown": {
+        "lora": 110592,
+        "tree": 278125,
+        "gate": 9530,
+        "total": 398247
+      },
+      "index_stats": {
+        "n_docs": 609.0,
+        "n_branches_actual": 10.0,
+        "n_leaves_total": 42.0,
+        "max_slot": 24.0,
+        "mean_leaf_size": 22.928571701049805,
+        "fill_ratio_pct": 95.53571428571429,
+        "overlap_factor": 1.5812807881773399,
+        "dense_ram_mb": 1.6425018310546875,
+        "sparse_ram_mb": 2.420337677001953,
+        "total_ram_mb": 4.062839508056641
+      },
+      "fit_info": {
+        "skipped_saturated": false,
+        "frozen_val_ndcg": 0.7094227008454059,
+        "best_val_ndcg": 0.8783142110837437,
+        "use_dual": true
+      },
+      "gate_summary": {
+        "alpha_route": {
+          "mean": 0.46,
+          "std": 0.0,
+          "p10": 0.46,
+          "p50": 0.46,
+          "p90": 0.46
+        },
+        "alpha_score": {
+          "mean": 0.3095,
+          "std": 0.0556,
+          "p10": 0.239,
+          "p50": 0.3041,
+          "p90": 0.3847
+        },
+        "lowest_alpha_score_queries": [
+          {
+            "qid": "q_1443",
+            "alpha_score": 0.2011,
+            "alpha_route": 0.46,
+            "text": "Which NFL team, featured in analyses by both CBSSports.com and Sporting News, showed a change in their passing"
+          },
+          {
+            "qid": "q_1805",
+            "alpha_score": 0.2052,
+            "alpha_route": 0.46,
+            "text": "Who is the player recognized by Sporting News as the top wide receiver for Week 14 and might face challenges i"
+          },
+          {
+            "qid": "q_2340",
+            "alpha_score": 0.2086,
+            "alpha_route": 0.46,
+            "text": "Does the Sporting News article suggest a different challenge for Tyreek Hill in achieving 2,000-plus receiving"
+          }
+        ],
+        "highest_alpha_score_queries": [
+          {
+            "qid": "q_1122",
+            "alpha_score": 0.4616,
+            "alpha_route": 0.46,
+            "text": "Does the TechCrunch article discussing Meta's moderation bias problem suggest a different impact on users comp"
+          },
+          {
+            "qid": "q_0566",
+            "alpha_score": 0.4572,
+            "alpha_route": 0.46,
+            "text": "Does the TechCrunch article suggest that Meta is maintaining the same approach to content moderation in respon"
+          },
+          {
+            "qid": "q_2506",
+            "alpha_score": 0.445,
+            "alpha_route": 0.46,
+            "text": "Has the stance of the European Union towards X (formerly Twitter) regarding the spread of disinformation and i"
+          }
+        ]
+      }
+    },
+    {
+      "method": "v4.1_Dual_Raw_BrRescue_FixedGate",
+      "use_dual": true,
+      "scalpel_mode": "none",
+      "local_idf_gamma": 0.0,
+      "use_branch_rescue": true,
+      "use_adaptive_gate": false,
+      "metrics": {
+        "MRR@10": 0.9358490566037736,
+        "nDCG@5": 0.806203427297835,
+        "Recall@5": 0.8169811320754717,
+        "nDCG@10": 0.853955766570146,
+        "Recall@10": 0.9216981132075471,
+        "nDCG@20": 0.8695797881124758,
+        "Recall@20": 0.9666666666666666,
+        "nDCG@100": 0.8740451568161514,
+        "Recall@100": 0.9855345911949684,
+        "AllGold@10": 0.8188679245283019
+      },
+      "active_pct": 30.504693744771817,
+      "cpu_1q_ms": 2.247093066641052,
+      "train_s": 97.70690695900703,
+      "params": 388719,
+      "param_breakdown": {
+        "lora": 110592,
+        "tree": 278125,
+        "gate": 2,
+        "total": 388719
+      },
+      "index_stats": {
+        "n_docs": 609.0,
+        "n_branches_actual": 10.0,
+        "n_leaves_total": 42.0,
+        "max_slot": 24.0,
+        "mean_leaf_size": 22.928571701049805,
+        "fill_ratio_pct": 95.53571428571429,
+        "overlap_factor": 1.5812807881773399,
+        "dense_ram_mb": 1.6425018310546875,
+        "sparse_ram_mb": 2.420337677001953,
+        "total_ram_mb": 4.062839508056641
+      },
+      "fit_info": {
+        "skipped_saturated": false,
+        "frozen_val_ndcg": 0.7094227008454059,
+        "best_val_ndcg": 0.8572857476717597,
+        "use_dual": true
+      },
+      "gate_summary": {
+        "alpha_route": {
+          "mean": 0.2689,
+          "std": 0.0,
+          "p10": 0.2689,
+          "p50": 0.2689,
+          "p90": 0.2689
+        },
+        "alpha_score": {
+          "mean": 0.3325,
+          "std": 0.0,
+          "p10": 0.3325,
+          "p50": 0.3325,
+          "p90": 0.3325
+        },
+        "lowest_alpha_score_queries": [
+          {
+            "qid": "q_2234",
+            "alpha_score": 0.3325,
+            "alpha_route": 0.2689,
+            "text": "Who is the individual associated with the FTX collapse that was portrayed as a trustworthy figure in the crypt"
+          },
+          {
+            "qid": "q_0641",
+            "alpha_score": 0.3325,
+            "alpha_route": 0.2689,
+            "text": "Between the Sporting News report on prop bets related to Travis Kelce and Taylor Swift-inspired props for Chie"
+          },
+          {
+            "qid": "q_1807",
+            "alpha_score": 0.3325,
+            "alpha_route": 0.2689,
+            "text": "Which company, recently covered by both TechCrunch and The Age, has faced criticism for not fully releasing an"
+          }
+        ],
+        "highest_alpha_score_queries": [
+          {
+            "qid": "q_1349",
+            "alpha_score": 0.3325,
+            "alpha_route": 0.2689,
+            "text": "Does the TechCrunch article that discusses the expected debut of DeepMind's next-generation chatbot Gemini by "
+          },
+          {
+            "qid": "q_0638",
+            "alpha_score": 0.3325,
+            "alpha_route": 0.2689,
+            "text": "Does the article from The Age suggest a different public perception of Google's behavior compared to the TechC"
+          },
+          {
+            "qid": "q_1760",
+            "alpha_score": 0.3325,
+            "alpha_route": 0.2689,
+            "text": "Between the report from The Age on Google's perceived fairness in search results published on October 22, 2023"
+          }
+        ]
+      }
+    },
+    {
+      "method": "v4.1_Dual_Raw_BrRescue_AdaptGate",
+      "use_dual": true,
+      "scalpel_mode": "none",
+      "local_idf_gamma": 0.0,
+      "use_branch_rescue": true,
+      "use_adaptive_gate": true,
+      "metrics": {
+        "MRR@10": 0.9452201257861634,
+        "nDCG@5": 0.8276602248907371,
+        "Recall@5": 0.8389937106918238,
+        "nDCG@10": 0.8655978734477556,
+        "Recall@10": 0.9216981132075471,
+        "nDCG@20": 0.8802019907041833,
+        "Recall@20": 0.9632075471698112,
+        "nDCG@100": 0.8859427510286513,
+        "Recall@100": 0.9855345911949684,
+        "AllGold@10": 0.8188679245283019
+      },
+      "active_pct": 30.52080428788301,
+      "cpu_1q_ms": 2.2573618000024,
+      "train_s": 111.37230416700186,
+      "params": 398247,
+      "param_breakdown": {
+        "lora": 110592,
+        "tree": 278125,
+        "gate": 9530,
+        "total": 398247
+      },
+      "index_stats": {
+        "n_docs": 609.0,
+        "n_branches_actual": 10.0,
+        "n_leaves_total": 42.0,
+        "max_slot": 24.0,
+        "mean_leaf_size": 22.928571701049805,
+        "fill_ratio_pct": 95.53571428571429,
+        "overlap_factor": 1.5812807881773399,
+        "dense_ram_mb": 1.6425018310546875,
+        "sparse_ram_mb": 2.420337677001953,
+        "total_ram_mb": 4.062839508056641
+      },
+      "fit_info": {
+        "skipped_saturated": false,
+        "frozen_val_ndcg": 0.7094227008454059,
+        "best_val_ndcg": 0.8732823695577442,
+        "use_dual": true
+      },
+      "gate_summary": {
+        "alpha_route": {
+          "mean": 0.2658,
+          "std": 0.0489,
+          "p10": 0.2025,
+          "p50": 0.2614,
+          "p90": 0.3233
+        },
+        "alpha_score": {
+          "mean": 0.3104,
+          "std": 0.0593,
+          "p10": 0.2352,
+          "p50": 0.3051,
+          "p90": 0.3912
+        },
+        "lowest_alpha_score_queries": [
+          {
+            "qid": "q_1709",
+            "alpha_score": 0.2072,
+            "alpha_route": 0.1989,
+            "text": "Which company, covered by The Verge for exclusively focusing on games for their store, by Polygon for making a"
+          },
+          {
+            "qid": "q_2340",
+            "alpha_score": 0.2118,
+            "alpha_route": 0.2968,
+            "text": "Does the Sporting News article suggest a different challenge for Tyreek Hill in achieving 2,000-plus receiving"
+          },
+          {
+            "qid": "q_1805",
+            "alpha_score": 0.2118,
+            "alpha_route": 0.2833,
+            "text": "Who is the player recognized by Sporting News as the top wide receiver for Week 14 and might face challenges i"
+          }
+        ],
+        "highest_alpha_score_queries": [
+          {
+            "qid": "q_1122",
+            "alpha_score": 0.4803,
+            "alpha_route": 0.2794,
+            "text": "Does the TechCrunch article discussing Meta's moderation bias problem suggest a different impact on users comp"
+          },
+          {
+            "qid": "q_0566",
+            "alpha_score": 0.4761,
+            "alpha_route": 0.2252,
+            "text": "Does the TechCrunch article suggest that Meta is maintaining the same approach to content moderation in respon"
+          },
+          {
+            "qid": "q_0280",
+            "alpha_score": 0.4635,
+            "alpha_route": 0.3331,
+            "text": "Does the 'Sporting News' article claim that the England national rugby union team has had the same path to the"
+          }
+        ]
+      }
+    },
+    {
+      "method": "v4.1_Dual_Residual025_BrRescue_AdaptGate",
+      "use_dual": true,
+      "scalpel_mode": "residual",
+      "local_idf_gamma": 0.25,
+      "use_branch_rescue": true,
+      "use_adaptive_gate": true,
+      "metrics": {
+        "MRR@10": 0.950691823899371,
+        "nDCG@5": 0.8274152399849501,
+        "Recall@5": 0.8352201257861634,
+        "nDCG@10": 0.8701806332148467,
+        "Recall@10": 0.9292452830188679,
+        "nDCG@20": 0.8820852981369525,
+        "Recall@20": 0.9622641509433962,
+        "nDCG@100": 0.8883984177059424,
+        "Recall@100": 0.9874213836477986,
+        "AllGold@10": 0.8377358490566038
+      },
+      "active_pct": 30.548068283917342,
+      "cpu_1q_ms": 1.4959798500058241,
+      "train_s": 108.11605858299299,
+      "params": 398247,
+      "param_breakdown": {
+        "lora": 110592,
+        "tree": 278125,
+        "gate": 9530,
+        "total": 398247
+      },
+      "index_stats": {
+        "n_docs": 609.0,
+        "n_branches_actual": 10.0,
+        "n_leaves_total": 42.0,
+        "max_slot": 24.0,
+        "mean_leaf_size": 22.928571701049805,
+        "fill_ratio_pct": 95.53571428571429,
+        "overlap_factor": 1.5812807881773399,
+        "dense_ram_mb": 1.6425018310546875,
+        "sparse_ram_mb": 2.420337677001953,
+        "total_ram_mb": 4.062839508056641
+      },
+      "fit_info": {
+        "skipped_saturated": false,
+        "frozen_val_ndcg": 0.7140543169833578,
+        "best_val_ndcg": 0.8831790562124985,
+        "use_dual": true
+      },
+      "gate_summary": {
+        "alpha_route": {
+          "mean": 0.2683,
+          "std": 0.0488,
+          "p10": 0.2076,
+          "p50": 0.2629,
+          "p90": 0.3256
+        },
+        "alpha_score": {
+          "mean": 0.3104,
+          "std": 0.0606,
+          "p10": 0.2361,
+          "p50": 0.3034,
+          "p90": 0.3967
+        },
+        "lowest_alpha_score_queries": [
+          {
+            "qid": "q_1805",
+            "alpha_score": 0.2054,
+            "alpha_route": 0.2771,
+            "text": "Who is the player recognized by Sporting News as the top wide receiver for Week 14 and might face challenges i"
+          },
+          {
+            "qid": "q_2340",
+            "alpha_score": 0.2078,
+            "alpha_route": 0.3021,
+            "text": "Does the Sporting News article suggest a different challenge for Tyreek Hill in achieving 2,000-plus receiving"
+          },
+          {
+            "qid": "q_1709",
+            "alpha_score": 0.2081,
+            "alpha_route": 0.2037,
+            "text": "Which company, covered by The Verge for exclusively focusing on games for their store, by Polygon for making a"
+          }
+        ],
+        "highest_alpha_score_queries": [
+          {
+            "qid": "q_1122",
+            "alpha_score": 0.4831,
+            "alpha_route": 0.2766,
+            "text": "Does the TechCrunch article discussing Meta's moderation bias problem suggest a different impact on users comp"
+          },
+          {
+            "qid": "q_0566",
+            "alpha_score": 0.4786,
+            "alpha_route": 0.2296,
+            "text": "Does the TechCrunch article suggest that Meta is maintaining the same approach to content moderation in respon"
+          },
+          {
+            "qid": "q_2506",
+            "alpha_score": 0.4707,
+            "alpha_route": 0.2943,
+            "text": "Has the stance of the European Union towards X (formerly Twitter) regarding the spread of disinformation and i"
+          }
+        ]
+      }
+    },
+    {
+      "method": "v4.1_Dual_LocalIDFLift050_BrRescue_AdaptGate",
+      "use_dual": true,
+      "scalpel_mode": "local_idf_lift",
+      "local_idf_gamma": 0.5,
+      "use_branch_rescue": true,
+      "use_adaptive_gate": true,
+      "metrics": {
+        "MRR@10": 0.9463522012578616,
+        "nDCG@5": 0.8306731382347489,
+        "Recall@5": 0.840566037735849,
+        "nDCG@10": 0.8700918828484403,
+        "Recall@10": 0.9270440251572327,
+        "nDCG@20": 0.8838738891870132,
+        "Recall@20": 0.9663522012578616,
+        "nDCG@100": 0.8892162145129302,
+        "Recall@100": 0.9874213836477986,
+        "AllGold@10": 0.8301886792452831
+      },
+      "active_pct": 30.515227561421444,
+      "cpu_1q_ms": 2.735793749889126,
+      "train_s": 100.06904745900829,
+      "params": 398247,
+      "param_breakdown": {
+        "lora": 110592,
+        "tree": 278125,
+        "gate": 9530,
+        "total": 398247
+      },
+      "index_stats": {
+        "n_docs": 609.0,
+        "n_branches_actual": 10.0,
+        "n_leaves_total": 42.0,
+        "max_slot": 24.0,
+        "mean_leaf_size": 22.928571701049805,
+        "fill_ratio_pct": 95.53571428571429,
+        "overlap_factor": 1.5812807881773399,
+        "dense_ram_mb": 1.6425018310546875,
+        "sparse_ram_mb": 2.420337677001953,
+        "total_ram_mb": 4.062839508056641
+      },
+      "fit_info": {
+        "skipped_saturated": false,
+        "frozen_val_ndcg": 0.7102334696448168,
+        "best_val_ndcg": 0.8852000244514663,
+        "use_dual": true
+      },
+      "gate_summary": {
+        "alpha_route": {
+          "mean": 0.266,
+          "std": 0.0495,
+          "p10": 0.2,
+          "p50": 0.2601,
+          "p90": 0.3257
+        },
+        "alpha_score": {
+          "mean": 0.3104,
+          "std": 0.063,
+          "p10": 0.2323,
+          "p50": 0.3056,
+          "p90": 0.3992
+        },
+        "lowest_alpha_score_queries": [
+          {
+            "qid": "q_1805",
+            "alpha_score": 0.1997,
+            "alpha_route": 0.2812,
+            "text": "Who is the player recognized by Sporting News as the top wide receiver for Week 14 and might face challenges i"
+          },
+          {
+            "qid": "q_2340",
+            "alpha_score": 0.203,
+            "alpha_route": 0.2999,
+            "text": "Does the Sporting News article suggest a different challenge for Tyreek Hill in achieving 2,000-plus receiving"
+          },
+          {
+            "qid": "q_1709",
+            "alpha_score": 0.2047,
+            "alpha_route": 0.1965,
+            "text": "Which company, covered by The Verge for exclusively focusing on games for their store, by Polygon for making a"
+          }
+        ],
+        "highest_alpha_score_queries": [
+          {
+            "qid": "q_1122",
+            "alpha_score": 0.4816,
+            "alpha_route": 0.2768,
+            "text": "Does the TechCrunch article discussing Meta's moderation bias problem suggest a different impact on users comp"
+          },
+          {
+            "qid": "q_0566",
+            "alpha_score": 0.4795,
+            "alpha_route": 0.2238,
+            "text": "Does the TechCrunch article suggest that Meta is maintaining the same approach to content moderation in respon"
+          },
+          {
+            "qid": "q_2506",
+            "alpha_score": 0.4679,
+            "alpha_route": 0.2903,
+            "text": "Has the stance of the European Union towards X (formerly Twitter) regarding the spread of disinformation and i"
+          }
+        ]
+      }
+    }
+  ]
+}

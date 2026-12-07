@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ht-mem"
-version = "0.4.0"
-description = "HT-MEM v4: Unified Hierarchical Tree-Structured Hopfield-Delta Fast-Weight Memory for Neural Retrieval"
+version = "0.4.1"
+description = "HT-MEM v4.1: Pure O(1) Content-Addressed Hierarchical Tree Memory with Balanced Geometry, EmbeddingGemma-2, and Dual-Modal Dense+SPLADE Leaf Scalpel"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}

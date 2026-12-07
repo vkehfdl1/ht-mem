@@ -1,8 +1,25 @@
 from .config import HTMemConfig
 from .engine import HTMemEngine
 from .hybrid import HybridHTMemEngine, fuse_candidate_maps
-from .lora_encoder import LoRALinear, TopKLoRAEncoder
-from .math_ops import l2_normalize_np
+from .lora_encoder import (
+    BGE_QUERY_PREFIX,
+    GEMMA2_DOC_PREFIX,
+    GEMMA2_MODEL_NAME,
+    GEMMA2_QUERY_PREFIX,
+    LoRALinear,
+    TopKLoRAEncoder,
+    resolve_backbone_dtype,
+    resolve_query_prefix,
+)
+from .math_ops import (
+    add_leaf_margin_overlap_in_branch,
+    assign_root_by_cosine_margin,
+    balanced_bounded_leaves,
+    balanced_spherical_kmeans,
+    build_sparse_group_prototypes,
+    compute_sparse_query_stats,
+    l2_normalize_np,
+)
 from .metrics import (
     all_gold_recall_at_k,
     assert_zero_leakage,
@@ -12,6 +29,7 @@ from .metrics import (
     scores_to_rankings,
 )
 from .neural_modules import (
+    ConfidenceAdaptiveModalityGate,
     ContentAddressedTextTreeModule,
     PrototypeTokenCrossAttention,
     ResidualMLPExpert,
@@ -21,7 +39,12 @@ from .sparse_encoder import SpladeEncoder
 from .sparse_ht_mem import SparseHTMemConfig, SparseHTMemEngine
 
 __all__ = [
+    "BGE_QUERY_PREFIX",
+    "ConfidenceAdaptiveModalityGate",
     "ContentAddressedTextTreeModule",
+    "GEMMA2_DOC_PREFIX",
+    "GEMMA2_MODEL_NAME",
+    "GEMMA2_QUERY_PREFIX",
     "HTMemConfig",
     "HTMemEngine",
     "HybridHTMemEngine",
@@ -33,12 +56,20 @@ __all__ = [
     "SparseHTMemEngine",
     "SpladeEncoder",
     "TopKLoRAEncoder",
+    "add_leaf_margin_overlap_in_branch",
     "all_gold_recall_at_k",
     "assert_zero_leakage",
+    "assign_root_by_cosine_margin",
+    "balanced_bounded_leaves",
+    "balanced_spherical_kmeans",
+    "build_sparse_group_prototypes",
+    "compute_sparse_query_stats",
     "evaluate_full_metrics",
     "evaluate_rankings",
     "filter_leak_free",
     "fuse_candidate_maps",
     "l2_normalize_np",
+    "resolve_backbone_dtype",
+    "resolve_query_prefix",
     "scores_to_rankings",
 ]
