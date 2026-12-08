@@ -1,6 +1,8 @@
 use ht_mem::{
     assert_zero_leakage, compute_informative_fraction, l2_normalize_rows, l2_normalize_vec,
-    CsrMatrix, HtMemConfig, HtMemEngine, PartitionerMode, RootOverlapMode, SparseScalpelMode,
+    CsrMatrix, DenseQueryEncoder, EncodedQuery, HtMemBundle, HtMemConfig, HtMemEngine,
+    HtMemRuntime, PartitionerMode, Result as HtResult, RootOverlapMode, SparseQuery,
+    SparseQueryEncoder, SparseScalpelMode,
 };
 use rand::Rng;
 use rand::SeedableRng;
@@ -223,4 +225,81 @@ fn test_hygiene_and_zero_leakage() {
 
     assert!(assert_zero_leakage(&["q1", "q2"], &["Hello", "World"], &["q3"], &["Third"], None, None).is_ok());
     assert!(assert_zero_leakage(&["q1"], &["  hello "], &["q2"], &["Hello"], None, None).is_err());
+}
+
+struct LookupDenseEncoder {
+    dim: usize,
+    embs: Vec<f32>,
+}
+
+impl DenseQueryEncoder for LookupDenseEncoder {
+    fn dim(&self) -> usize {
+        self.dim
+    }
+
+    fn encode_query(&self, query: &str) -> HtResult<EncodedQuery> {
+        let idx: usize = query.parse().unwrap_or(0);
+        let vec = self.embs[idx * self.dim..(idx + 1) * self.dim].to_vec();
+        Ok(EncodedQuery::dense_only(vec))
+    }
+}
+
+struct LookupSparseEncoder {
+    csr: CsrMatrix,
+}
+
+impl SparseQueryEncoder for LookupSparseEncoder {
+    fn encode_sparse_query(&self, query: &str) -> HtResult<SparseQuery> {
+        let idx: usize = query.parse().unwrap_or(0);
+        let (cols, vals) = self.csr.row_slice(idx);
+        Ok(SparseQuery::new(cols.to_vec(), vals.to_vec()))
+    }
+}
+
+#[test]
+fn test_bundle_save_load_and_runtime_traits() {
+    let (embs, labels) = make_clustered_corpus(160, 48, 6, 123);
+    let d_sp = make_sparse_for_labels(&labels, 256, 124);
+    let mut cfg = HtMemConfig::default();
+    cfg.n_branches = 6;
+    cfg.max_leaf_docs = 24;
+    cfg.cold_alpha_score = 0.35;
+    let eng = HtMemEngine::new(cfg)
+        .fit_index_with_sparse(&embs, 160, 48, d_sp.clone())
+        .unwrap();
+    let doc_ids: Vec<String> = (0..160).map(|i| format!("corpus-doc-{i:04}")).collect();
+    let mut bundle = HtMemBundle::from_engine(eng, doc_ids, "dual_cold").unwrap();
+
+    let tmp_dir = std::env::temp_dir().join("htmem_bundle_trait_test");
+    let _ = std::fs::remove_dir_all(&tmp_dir);
+    bundle.save(&tmp_dir).unwrap();
+
+    let loaded = HtMemBundle::load(&tmp_dir).unwrap();
+    let _ = std::fs::remove_dir_all(&tmp_dir);
+    assert_eq!(loaded.manifest.n_docs, 160);
+    assert_eq!(loaded.doc_id(25), Some("corpus-doc-0025"));
+
+    let dense_enc = LookupDenseEncoder {
+        dim: 48,
+        embs: embs.clone(),
+    };
+    let sparse_enc = LookupSparseEncoder { csr: d_sp.clone() };
+    let mut rt = HtMemRuntime::with_sparse(loaded, dense_enc, sparse_enc).unwrap();
+
+    let out = rt.search_text("25", 5).unwrap();
+    assert_eq!(out.hits[0].doc_id, "corpus-doc-0025");
+    assert_eq!(out.hits[0].internal_id, 25);
+
+    let batch_out = rt.search_text_batch(&["7", "25", "111"], None, 5, 2).unwrap();
+    assert_eq!(batch_out.len(), 3);
+    assert_eq!(batch_out[0].hits[0].doc_id, "corpus-doc-0007");
+    assert_eq!(batch_out[1].hits[0].doc_id, "corpus-doc-0025");
+    assert_eq!(batch_out[2].hits[0].doc_id, "corpus-doc-0111");
+
+    let new_vec = l2_normalize_vec(&embs[0..48], 1e-12);
+    let new_id = rt
+        .add_document_with_id("corpus-doc-new", &new_vec, None)
+        .unwrap();
+    assert_eq!(new_id, 160);
+    assert_eq!(rt.bundle().doc_id(160), Some("corpus-doc-new"));
 }

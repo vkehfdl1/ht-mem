@@ -1,20 +1,22 @@
 # HT-MEM v4.2 Pure-Rust Port, Exact Parity Verification & Performance Report
 
 > **Audit & Protocol Compliance:** Strict Zero Data Leakage (`LEAKAGE=0`, `seed=42`), Apple M4 Max (ARM64 NEON SIMD + `gemm 0.19` + `rayon`), `rustc 1.100.0` (`--release`, `lto="thin"`, `codegen-units=1`, **0 compiler warnings**), `0` comments/docstrings across all `.rs` & `.py` files (`// SAFETY:` directives only on encapsulated SIMD/GEMM `unsafe` blocks), `0` local path leaks.
-> **Raw Verification JSON:** [rust_v42_parity_and_bench.json](./results/rust_v42_parity_and_bench.json)
+> **Raw Verification JSON:** [rust_v42_parity_and_bench.json](./results/rust_v42_parity_and_bench.json) · [e2e_bundle_parity_and_bench.json](./results/e2e_bundle_parity_and_bench.json)
+> **Split Architecture Guide:** [ARCHITECTURE_SPLIT.md](./ARCHITECTURE_SPLIT.md)
 
 ---
 
 ## 1. Crate Architecture (Zero C++/FAISS/Python Runtime Dependencies)
 
-The repository is now a Cargo workspace (`version = "0.4.2"`) alongside the Python `v4.2` training package, organized into three clean crates:
+The repository is structured around a clean **Train-in-Python / Serve-Everywhere-in-Rust** Cargo workspace (`version = "0.4.2"`), organized into four crates:
 
 | Crate | Path | Role |
 |---|---|---|
 | **`ht-mem-core`** | `crates/ht-mem-core` | Pure-Rust `v4.2` engine: Auto-Tiered Meta FAIR `e-means` (`Emeans` Spherical + `EmeansBalanced` SoftBand/Strict + Hybrid-Emeans + Balanced Spherical K-Means), `PackedHtMemIndex` (`depth=2` & `depth>=3`), Free-Slot Leaf Fill, Symmetric Branch-Local Centering, Unified Single-Tree SPLADE CSR + all 4 Intra-Leaf Scalpels (`none`, `residual`, `local_idf`, `local_idf_lift`), Online `add_document`/`add_documents` + Coherence-Gated Dynamic Branch Creation, Pure-Rust `$O(1)` `TextE2E-O1` neural inference (`neural.rs`), portable `HTMM` binary I/O (`io.rs`), and IR metrics + zero-leakage guard. |
-| **`ht-mem`** | `crates/ht-mem` | Ergonomic facade crate re-exporting `ht-mem-core` with `HtMemEngine` & `HtMemBuilder` fluent API plus runnable `examples/quickstart.rs`. |
-| **`ht-mem-cli`** | `crates/ht-mem-cli` | Standalone `ht-mem` CLI (`build`, `query`, `inspect`) for indexing, multi-threaded serving/benchmarking, and cross-language Python↔Rust parity checks. |
-| **Python Interop** | `src/ht_mem/rust_interop.py` | Exports any Python `HTMemEngine` (Cold, Dual-Modal SPLADE, or trained `$O(1)` `TextE2E-O1` weights) into the portable `HTMM` binary snapshot format for zero-PyTorch Rust serving. |
+| **`ht-mem`** | `crates/ht-mem` | Zero-ML-framework production Rust facade: `HtMemEngine` & `HtMemBuilder`, portable `.htmem/` `HtMemBundle` (external `String` `doc_ids` mapping + live `add_document_with_id`), pluggable `DenseQueryEncoder` & `SparseQueryEncoder` traits, and `HtMemRuntime<D, S>` plus `examples/quickstart.rs`. |
+| **`ht-mem-candle`** | `crates/ht-mem-candle` | Optional Pure-Rust local neural encoder backend (`candle-core` + `candle-nn` + `tokenizers`) implementing `CandleBertEncoder` with fused QKV GEMM on CPU / Apple Accelerate / Apple Metal / CUDA (`open_bundle_runtime`). |
+| **`ht-mem-cli`** | `crates/ht-mem-cli` | Standalone `ht-mem` binary (`build`, `query`, `inspect`, and zero-Python `search-bundle` supporting `--query`, `--queries-file`, and `--jsonl` stdio serving). |
+| **Python Training & Export** | `src/ht_mem/{lora_encoder,engine,rust_interop}.py` | Offline PyTorch training (`TopKLoRAEncoder` + `$O(1)` `TextE2E-O1`) plus `TopKLoRAEncoder.export_merged_safetensors()` and `HTMemEngine.export_bundle()` writing portable `.htmem/` directories. |
 
 ---
 
@@ -84,3 +86,20 @@ Running strict real-corpus fresh-build parity caught two subtle bugs in the init
 2. **Native SIMD GEMM (`gemm 0.19`)**: Powers both multi-threaded root `e-means` (`Parallelism::Rayon`) and single-threaded batched `TextE2E-O1` token/prototype projections (`Parallelism::None`, zero oversubscription inside parallel branch builds).
 3. **Zero-Copy Leaf Scoring & Zero-HashMap Top-K Dedup (`dedup_topk_desc`)**: Eliminated per-query `index_select` tensor copies and SipHash `HashMap` insertions across 1,000+ visited leaf slots; partial-selects top `max(4k, 64)` directly in L1 cache.
 4. **Zero C++/OpenMP Dependency**: Pure-Rust `e-means` eliminates `faiss` C++ linking and macOS dual-`libomp.dylib` clashes completely while matching `RAM` and `Fill %` to 3–4 significant digits.
+
+---
+
+## 4. End-to-End Raw-Text Bundle Parity & Speedup (Python-Train → `.htmem/` → Pure-Rust Serve)
+
+To prove complete zero-Python production serving from raw UTF-8 text queries, we trained a real `BAAI/bge-small-en-v1.5` `TextE2E-O1` model (`388.7K` trainable params, `8` epochs, `LEAKAGE=0`) on `MultiHop-RAG` (`609` docs, `265` real test queries), exported it via `engine.export_bundle(...)` (`0.128s`, merging Top-3 LoRA algebraically into `query_encoder/model.safetensors`), and evaluated all `265` raw-text queries in Pure Rust (`ht-mem search-bundle`, zero Python):
+
+| Runtime / Device | Batch Size | Exact Top-10 Doc ID Match | `max |score_py - score_rs|` | `|Δ nDCG@10|` | Mean Latency | QPS |
+|---|---:|---:|---:|---:|---:|---:|
+| Python PyTorch CPU (`1t`) | `1` | reference (`nDCG@10 = 0.8409`) | `0.0` | `0.000000` | `8.60 ms/q` | `116.3` |
+| Python PyTorch MPS | `1` | reference (`AllGold@10 = 0.8113`) | `0.0` | `0.000000` | `16.25 ms/q` | `61.5` |
+| **Rust `ht-mem-candle` Metal (`1t`)** | `1` | **100.0% (`265/265`)** | **`4.50e-07`** | **`0.000000`** | **`4.997 ms/q`** (`3.25×` vs MPS, `1.72×` vs CPU) | **`200.1`** |
+| **Rust `ht-mem-candle` CPU (`1t`)** | `1` | **100.0% (`265/265`)** | **`4.79e-07`** | **`0.000000`** | `12.08 ms/q` | `82.8` |
+| **Rust `ht-mem-candle` Metal (`8t`)** | `32` | **100.0% (`265/265`)** | **`4.73e-07`** | **`0.000000`** | **`3.23 ms/q`** | **`309.4`** |
+| **Rust `ht-mem-candle` CPU (`8t`)** | `32` | **100.0% (`265/265`)** | **`6.30e-07`** | **`0.000000`** | `5.68 ms/q` | `176.2` |
+
+All four IR metrics (`nDCG@10 = 0.8409`, `MRR@10 = 0.9080`, `Recall@10 = 0.9154`, `AllGold@10 = 0.8113`) and `--jsonl` stdin/stdout streaming matched Python PyTorch with **`0.000000` difference**.

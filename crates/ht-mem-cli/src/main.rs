@@ -1,11 +1,21 @@
 use clap::{Parser, Subcommand};
 use ht_mem::{
     read_csr_bin, read_encoded_queries_bin, read_f32_matrix_bin, write_search_results_bin,
-    BatchLaw, HtMemConfig, HtMemEngine, PartitionerMode, RootOverlapMode, SparseProtoMode,
-    SparseScalpelMode,
+    BatchLaw, BundleManifest, HtMemBundle, HtMemConfig, HtMemEngine, PartitionerMode,
+    RootOverlapMode, SparseProtoMode, SparseScalpelMode,
 };
+#[cfg(feature = "candle")]
+use ht_mem::SearchOutput;
+#[cfg(feature = "candle")]
+use ht_mem_candle::{open_bundle_runtime, CandleDeviceKind};
 use rayon::prelude::*;
+#[cfg(feature = "candle")]
+use serde::Deserialize;
 use serde::Serialize;
+#[cfg(feature = "candle")]
+use std::fs;
+#[cfg(feature = "candle")]
+use std::io::{self, BufRead, Write};
 use std::path::PathBuf;
 use std::time::Instant;
 
@@ -98,6 +108,33 @@ enum Command {
         #[arg(long, default_value_t = 1)]
         threads: usize,
     },
+    #[cfg(feature = "candle")]
+    SearchBundle {
+        #[arg(long)]
+        bundle: PathBuf,
+        #[arg(long)]
+        query: Option<String>,
+        #[arg(long)]
+        queries_file: Option<PathBuf>,
+        #[arg(long, default_value_t = false)]
+        jsonl: bool,
+        #[arg(long)]
+        out: Option<PathBuf>,
+        #[arg(long)]
+        beams: Option<String>,
+        #[arg(long, default_value_t = 10)]
+        top_k: usize,
+        #[arg(long, default_value_t = 32)]
+        batch_size: usize,
+        #[arg(long, default_value = "auto")]
+        device: String,
+        #[arg(long, default_value_t = 1)]
+        warmup: usize,
+        #[arg(long, default_value_t = 1)]
+        repeats: usize,
+        #[arg(long, default_value_t = 0)]
+        threads: usize,
+    },
     Inspect {
         #[arg(long)]
         index: PathBuf,
@@ -119,6 +156,61 @@ struct QueryOutput {
     mean_latency_ms: f64,
     qps: f64,
     mean_active_pct: f64,
+}
+
+#[derive(Serialize)]
+struct BundleInspectOutput {
+    manifest: BundleManifest,
+    stats: ht_mem::StructuralStats,
+}
+
+#[cfg(feature = "candle")]
+#[derive(Serialize)]
+struct BundleSingleQueryOutput {
+    query: String,
+    device: String,
+    latency_ms: f64,
+    active_pct: f32,
+    hits: Vec<ht_mem::ScoredDocument>,
+}
+
+#[cfg(feature = "candle")]
+#[derive(Serialize)]
+struct BundleBatchSummaryOutput {
+    mode: String,
+    device: String,
+    n_queries: usize,
+    batch_size: usize,
+    threads: usize,
+    mean_latency_ms: f64,
+    qps: f64,
+    mean_active_pct: f64,
+}
+
+#[cfg(feature = "candle")]
+#[derive(Serialize)]
+struct BundleQueryRecord {
+    query: String,
+    active_pct: f32,
+    hits: Vec<ht_mem::ScoredDocument>,
+}
+
+#[cfg(feature = "candle")]
+#[derive(Deserialize)]
+struct JsonlRequest {
+    query: String,
+    #[serde(default)]
+    top_k: Option<usize>,
+    #[serde(default)]
+    beams: Option<Vec<usize>>,
+}
+
+#[cfg(feature = "candle")]
+#[derive(Serialize)]
+struct JsonlResponse {
+    query: String,
+    latency_ms: f64,
+    result: SearchOutput,
 }
 
 fn parse_beams(spec: &Option<String>) -> Option<Vec<usize>> {
@@ -457,9 +549,151 @@ fn main() -> ht_mem::Result<()> {
             };
             println!("{}", serde_json::to_string(&report).unwrap());
         }
+        #[cfg(feature = "candle")]
+        Command::SearchBundle {
+            bundle,
+            query,
+            queries_file,
+            jsonl,
+            out,
+            beams,
+            top_k,
+            batch_size,
+            device,
+            warmup,
+            repeats,
+            threads,
+        } => {
+            configure_threads(threads);
+            let dev_kind = CandleDeviceKind::from_name(&device)?;
+            let runtime = open_bundle_runtime(&bundle, dev_kind)?;
+            let beam_vec = parse_beams(&beams);
+            let dev_label = runtime.dense_encoder().device_label().to_string();
+
+            if jsonl {
+                let stdin = io::stdin();
+                let mut stdout = io::stdout();
+                for line_res in stdin.lock().lines() {
+                    let line = line_res?;
+                    let trimmed = line.trim();
+                    if trimmed.is_empty() {
+                        continue;
+                    }
+                    let (q_text, req_top_k, req_beams) = if trimmed.starts_with('{') {
+                        let req: JsonlRequest = serde_json::from_str(trimmed).map_err(|e| {
+                            ht_mem::HtMemError::Format(format!("invalid jsonl request: {e}"))
+                        })?;
+                        (req.query, req.top_k.unwrap_or(top_k), req.beams)
+                    } else {
+                        (trimmed.to_string(), top_k, None)
+                    };
+                    let eff_beams = req_beams.as_deref().or(beam_vec.as_deref());
+                    let t0 = Instant::now();
+                    let result = runtime.search_text_with_beams(&q_text, eff_beams, req_top_k)?;
+                    let latency_ms = t0.elapsed().as_secs_f64() * 1000.0;
+                    let resp = JsonlResponse {
+                        query: q_text,
+                        latency_ms,
+                        result,
+                    };
+                    writeln!(stdout, "{}", serde_json::to_string(&resp).unwrap())?;
+                    stdout.flush()?;
+                }
+            } else if let Some(q_text) = query {
+                let t0 = Instant::now();
+                let result = runtime.search_text_with_beams(&q_text, beam_vec.as_deref(), top_k)?;
+                let latency_ms = t0.elapsed().as_secs_f64() * 1000.0;
+                let report = BundleSingleQueryOutput {
+                    query: q_text,
+                    device: dev_label,
+                    latency_ms,
+                    active_pct: result.active_pct,
+                    hits: result.hits,
+                };
+                println!("{}", serde_json::to_string(&report).unwrap());
+            } else if let Some(q_file) = queries_file {
+                let raw = fs::read_to_string(&q_file)?;
+                let queries: Vec<String> = raw
+                    .lines()
+                    .map(|l| l.trim().to_string())
+                    .filter(|l| !l.is_empty())
+                    .collect();
+                if queries.is_empty() {
+                    return Err(ht_mem::HtMemError::InvalidArgument(
+                        "queries-file contains no non-empty lines".to_string(),
+                    ));
+                }
+                let q_refs: Vec<&str> = queries.iter().map(|s| s.as_str()).collect();
+                for _ in 0..warmup {
+                    let _ = runtime.search_text_with_beams(q_refs[0], beam_vec.as_deref(), top_k)?;
+                }
+                let eff_reps = repeats.max(1);
+                let mut last_out = Vec::new();
+                let t0 = Instant::now();
+                for _ in 0..eff_reps {
+                    last_out = runtime.search_text_batch(
+                        &q_refs,
+                        beam_vec.as_deref(),
+                        top_k,
+                        batch_size,
+                    )?;
+                }
+                let elapsed_ms = t0.elapsed().as_secs_f64() * 1000.0 / (eff_reps as f64);
+                let n_q = q_refs.len();
+                let mean_act = last_out.iter().map(|r| r.active_pct as f64).sum::<f64>()
+                    / (n_q.max(1) as f64);
+                if let Some(out_path) = out {
+                    let records: Vec<BundleQueryRecord> = queries
+                        .iter()
+                        .zip(last_out.into_iter())
+                        .map(|(q, r)| BundleQueryRecord {
+                            query: q.clone(),
+                            active_pct: r.active_pct,
+                            hits: r.hits,
+                        })
+                        .collect();
+                    let json_out = serde_json::to_string(&records).map_err(|e| {
+                        ht_mem::HtMemError::Format(format!("failed to serialize output: {e}"))
+                    })?;
+                    fs::write(&out_path, json_out)?;
+                }
+                let report = BundleBatchSummaryOutput {
+                    mode: runtime.bundle().manifest.mode.clone(),
+                    device: dev_label,
+                    n_queries: n_q,
+                    batch_size,
+                    threads: if threads == 0 {
+                        rayon::current_num_threads()
+                    } else {
+                        threads
+                    },
+                    mean_latency_ms: elapsed_ms / (n_q.max(1) as f64),
+                    qps: if elapsed_ms > 0.0 {
+                        (n_q as f64) / (elapsed_ms / 1000.0)
+                    } else {
+                        0.0
+                    },
+                    mean_active_pct: mean_act,
+                };
+                println!("{}", serde_json::to_string(&report).unwrap());
+            } else {
+                return Err(ht_mem::HtMemError::InvalidArgument(
+                    "specify --query, --queries-file, or --jsonl".to_string(),
+                ));
+            }
+        }
         Command::Inspect { index } => {
-            let engine = HtMemEngine::load(&index)?;
-            println!("{}", serde_json::to_string(&engine.structural_stats()).unwrap());
+            if index.is_dir() {
+                let bundle = HtMemBundle::load(&index)?;
+                let report = BundleInspectOutput {
+                    stats: bundle.engine.structural_stats(),
+                    manifest: bundle.manifest,
+                };
+                println!("{}", serde_json::to_string(&report).unwrap());
+            } else {
+                let engine = HtMemEngine::load(&index)?;
+                println!("{}", serde_json::to_string(&engine.structural_stats()).unwrap());
+            }
         }
     }
     Ok(())

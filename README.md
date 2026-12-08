@@ -8,7 +8,10 @@ All reported benchmarks enforce strict **Zero Data Leakage (`LEAKAGE=0`)**: `tra
 - **Auto-Tiered Meta FAIR `e-means` Partitioner (`src/ht_mem/partitioners.py`, optional `faiss-cpu>=1.16.0`)**: Automatically dispatches **`BalEmeans-SoftBand`** (`[0.70, 1.35], u=0.005, batch_law="throughput"`) at large tree nodes (`N >= 4,096`) and falls back to `balanced_spherical_kmeans` on tiny leaf nodes (`N < 4,096`) or when `faiss` is unavailable. Lifts downstream `TextE2E-O1` on **4/4 corpora** (`HERB 3A 0.2147 → 0.2804 [+6.57%p]`, `HERB 3B +3.01%p`, `MultiHop +1.61%p`, `LegalBench 200-shot +1.40%p`) and cuts `1M depth=3` build time **`6.75×`** vs. naive all-`e-means` trees (`245.4s → 36.37s`).
 - **Symmetric Branch-Local Centering & Corpus Hygiene Gate (`src/ht_mem/packed_index.py`, `partitioners.py`)**: Zero-training (`0.0s`) `cold_branch_center_alpha` symmetric local-residual scoring (`0.5(q·k) + 0.5(q_b'·k_i')`) for Dense & Dual cold search, plus `compute_informative_fraction` (`>= 0.50` Day-0 corpus hygiene guard against empty-body stub corpora).
 - **Safe Cross-Platform Runtime Dispatch**: Automatically routes `e-means` across CUDA (`cuda_graphs=False` by default for Blackwell stability), Linux CPU (`NumpyEmeans`), and macOS CPU (`torch_cpu` to avoid dual `libomp.dylib` clashes), with full checkpoint persistence (`save()` / `load()`).
-- **Pure-Rust Crates Ecosystem (`crates/ht-mem-core`, `crates/ht-mem`, `crates/ht-mem-cli`)**: Zero-C++/FAISS/Python pure-Rust `v4.2` implementation (including Pure-Rust `e-means` SoftBand, ARM64 NEON / x86 AVX2 SIMD kernels, `gemm` SIMD GEMM, all 4 SPLADE scalpels, dynamic branch creation, and full `$O(1)` `TextE2E-O1` neural inference via portable `HTMM` snapshots). Verified at **`100.0%` Top-10 ID exact match (`|Δ nDCG@10| = 0.000000`, `max_diff <= 1.2e-5`)** across 10 operators & 4 real corpora (`2,158` queries), running **`2.7×–14.9×` faster builds**, **`4.9×–5.7×` faster sparse scalpel indexing**, **`2.1×–5.4×` faster `1t` search** (up to **`315k QPS` @ `8t`**), and **`1.48×` faster `1t` / `7,493 QPS` @ `8t`** neural `TextE2E-O1` inference.
+- **Split Architecture — Train in Python (`ht_mem`), Serve & Run Everywhere in Rust Crates (`crates/`)**:
+  - **Python Training Plane (`src/ht_mem/`)**: Runs offline Top-K LoRA + `$O(1)` `TextE2E-O1` + Dual Modality Gate training and exports a self-contained portable **`.htmem/` bundle** via `engine.export_bundle(...)` (`manifest.json`, `index.htmm`, `doc_ids.json`, and LoRA-merged `query_encoder/model.safetensors`).
+  - **Rust Production Workspace (`ht-mem-core`, `ht-mem`, `ht-mem-candle`, `ht-mem-cli`)**: Zero-Python, zero-C++/FAISS production inference and indexing. `ht-mem` exposes zero-ML-framework `HtMemBundle`, `HtMemRuntime`, and pluggable `DenseQueryEncoder` / `SparseQueryEncoder` traits (for `im-not-llm`/`inl`, HTTP, ONNX, or local encoders); optional `ht-mem-candle` runs merged BERT/BGE `safetensors` natively on CPU / Accelerate / Metal / CUDA; `ht-mem-cli` serves raw text via `ht-mem search-bundle` (`--query`, `--queries-file`, `--jsonl`).
+  - **Verified End-to-End Parity & Speedup**: **`100.0%` exact Top-10 ID match (`|Δ nDCG@10| = 0.000000`)** across all 10 index/neural operators (`max_diff <= 9.54e-7`), 4 real corpora (`2,158` queries), AND full raw-text `MultiHop-RAG` `TextE2E-O1` (`265/265` exact Top-10 match, `max_diff = 4.50e-7`, **`4.997 ms/q` Metal interactive = `3.25×` faster than Python MPS / `1.72×` faster than Python CPU**). Vector/index builds run **`2.7×–14.9×` faster** and `1t` search runs **`2.1×–5.4×` faster** (up to **`315k QPS` @ `8t`**).
 
 ---
 
@@ -126,21 +129,36 @@ flowchart TD
 - [docs/TRACK13_PURE_DOC_COLDSTART.md](docs/TRACK13_PURE_DOC_COLDSTART.md) — Zero-LLM Pure-Document Cold-Start Self-Training (`0.0–19.9s` vs 8-min LLM Synth)
 - [docs/TRACK14_LIMIT_COMPETITORS_AND_MSMARCO.md](docs/TRACK14_LIMIT_COMPETITORS_AND_MSMARCO.md) — Official `LIMIT` Theorem 1 Proof, 5-Seed Fair ICML Competitors (`ReTreever-CA`, `Poly-Encoder`, `Search-Adaptor`), & `300k` Real `MS MARCO` vs. `FAISS`
 - [docs/TRACK15_EMEANS_BENCHMARK.md](docs/TRACK15_EMEANS_BENCHMARK.md) — Meta FAIR `e-means` (`faiss==1.16.1`, `BalEmeans-SoftBand` & Auto-Tiered `1M` Builder) vs. `HT-MEM v4.1` Balanced Spherical K-Means
-- [docs/RUST_PORT_AND_PARITY_REPORT.md](docs/RUST_PORT_AND_PARITY_REPORT.md) — Pure-Rust `v4.2` Crates Architecture, Exact Python↔Rust Operator & Real-Corpus Parity Verification (`0.000000` `nDCG@10` diff), and Speedup Benchmarks (`2.7×–14.9×` build, `2.1×–5.4×` `1t` query, up to `315k QPS`)
+- [docs/ARCHITECTURE_SPLIT.md](docs/ARCHITECTURE_SPLIT.md) — **Train-in-Python / Serve-Everywhere-in-Rust** split architecture, `.htmem/` portable bundle contract, pluggable encoder traits, and live end-to-end raw-text parity (`100.0%` Top-10 match, `4.997 ms/q` Metal)
+- [docs/RUST_PORT_AND_PARITY_REPORT.md](docs/RUST_PORT_AND_PARITY_REPORT.md) — Pure-Rust `v4.2` Crates Architecture, Exact Python↔Rust Operator, Real-Corpus & E2E Raw-Text Parity Verification (`0.000000` `nDCG@10` diff), and Speedup Benchmarks (`2.7×–14.9×` build, `2.1×–5.4×` `1t` query, up to `315k QPS`)
 - [docs/HT_MEM_BENCHMARK_REPORT.md](docs/HT_MEM_BENCHMARK_REPORT.md) — Historical Track 1–4 (`v3/v4.0`) research report archive
 
 ---
 
 ## Installation & Quickstart (`v4.2`)
 
-### Rust Crates (`ht-mem` / `ht-mem-core` / `ht-mem-cli`)
+### Production Inference & Usage: Rust Crates (`ht-mem-core` / `ht-mem` / `ht-mem-candle` / `ht-mem-cli`)
 
 ```bash
 cargo test --workspace --release
 cargo run -p ht-mem --example quickstart --release
+cargo build -p ht-mem-cli --release --features accelerate,metal
 ```
 
-Add `ht-mem` to your `Cargo.toml`:
+**Option 1 — Zero-Python Raw-Text Serving from an Exported `.htmem/` Bundle (`ht-mem-candle`):**
+```rust
+use ht_mem_candle::{open_bundle_runtime, CandleDeviceKind};
+
+let rt = open_bundle_runtime("my_corpus.htmem", CandleDeviceKind::Auto)?;
+let out = rt.search_text("Which clause governs indemnification caps?", 10)?;
+```
+Or directly from the CLI / JSONL stdio server:
+```bash
+ht-mem search-bundle --bundle my_corpus.htmem --query "Which clause governs indemnification caps?" --device auto
+echo '{"query": "indemnification caps", "top_k": 10}' | ht-mem search-bundle --bundle my_corpus.htmem --jsonl
+```
+
+**Option 2 — Embedded Vector / Dual-Modal Index or Custom Encoder Trait (`ht-mem`, Zero ML Deps):**
 ```toml
 [dependencies]
 ht-mem = { git = "https://github.com/vkehfdl1/ht-mem", package = "ht-mem" }
@@ -165,13 +183,12 @@ engine.save("htmem_v42.htmm")?;
 let restored = HtMemEngine::load("htmem_v42.htmm")?;
 ```
 
-To export a trained Python `v4.2` `$O(1)` `TextE2E-O1` engine directly into Rust for zero-PyTorch serving:
-```python
-from ht_mem import export_engine_to_htmm
-export_engine_to_htmm(engine, "htmem_v42_neural.htmm")
-```
+### Offline Training & Bundle Export: Python (`src/ht_mem/`)
 
-### Python (`v4.2` Training & Research Package)
+Train `Top-K LoRA` + `$O(1)` `TextE2E-O1` in Python, then export a self-contained `.htmem/` bundle (merges LoRA weights into standard `query_encoder/model.safetensors`) for Rust serving:
+```python
+engine.export_bundle("my_corpus.htmem", doc_ids=doc_ids, default_beams=(8, 28))
+```
 
 ```bash
 pip install -e .

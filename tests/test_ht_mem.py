@@ -630,6 +630,42 @@ class TestHTMemEngine(unittest.TestCase):
         self.assertAlmostEqual(compute_informative_fraction(texts, min_chars=80), 0.40, places=6)
         self.assertAlmostEqual(compute_informative_fraction(["X" * 100, "Y" * 90], min_chars=80), 1.0, places=6)
 
+    def test_lora_merge_and_bundle_export(self):
+        import json
+
+        torch.manual_seed(77)
+        base = nn.Linear(32, 48, bias=True)
+        lora = LoRALinear(base, rank=6, alpha=12.0, dropout=0.0)
+        with torch.no_grad():
+            lora.lora_b.normal_(mean=0.0, std=0.1)
+        lora.eval()
+        x = torch.randn(4, 7, 32)
+        with torch.no_grad():
+            y_lora = lora(x)
+            w_merged = lora.merged_weight()
+            y_merged = torch.nn.functional.linear(x, w_merged, base.bias)
+        self.assertTrue(torch.allclose(y_lora, y_merged, atol=1e-5))
+
+        embs, labels = _make_clustered_corpus(n_docs=120, dim=32, n_clusters=4, seed=99)
+        d_sp = _make_sparse_for_labels(labels, vocab=128, seed=100)
+        eng = HTMemEngine(HTMemConfig(depth=2, n_branches=4, max_leaf_docs=24, device="cpu")).fit_index(
+            embs, doc_sparse_csr=d_sp
+        )
+        doc_ids = [f"doc-{i:04d}" for i in range(120)]
+        with tempfile.TemporaryDirectory() as tmp:
+            bdir = os.path.join(tmp, "sample.htmem")
+            manifest = eng.export_bundle(bdir, doc_ids=doc_ids, default_beams=(4, 12))
+            self.assertEqual(manifest["format"], "ht-mem-bundle")
+            self.assertEqual(manifest["n_docs"], 120)
+            self.assertEqual(manifest["default_beams"], [4, 12])
+            self.assertTrue(manifest["has_sparse"])
+            self.assertFalse(manifest["has_text_model"])
+            self.assertTrue(os.path.isfile(os.path.join(bdir, "manifest.json")))
+            self.assertTrue(os.path.isfile(os.path.join(bdir, "index.htmm")))
+            with open(os.path.join(bdir, "doc_ids.json"), "r", encoding="utf-8") as f:
+                loaded_ids = json.load(f)
+            self.assertEqual(loaded_ids, doc_ids)
+
 
 if __name__ == "__main__":
     unittest.main()

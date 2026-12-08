@@ -1,7 +1,9 @@
 import math
+import os
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from safetensors.torch import save_file as save_safetensors_file
 from transformers import AutoConfig, AutoModel, AutoTokenizer
 
 GEMMA2_MODEL_NAME = "google/embeddinggemma-2"
@@ -74,6 +76,12 @@ class LoRALinear(nn.Module):
             return (out.to(self.lora_a.dtype) + self.scale * delta).to(out.dtype)
         delta = F.linear(F.linear(self.dropout(x), self.lora_a), self.lora_b)
         return out + self.scale * delta
+
+    @torch.no_grad()
+    def merged_weight(self) -> torch.Tensor:
+        w = self.base.weight.detach().float()
+        delta = self.lora_b.detach().float() @ self.lora_a.detach().float()
+        return (w + self.scale * delta).to(dtype=self.base.weight.dtype).cpu().contiguous()
 
 
 class TopKLoRAEncoder(nn.Module):
@@ -452,3 +460,60 @@ class TopKLoRAEncoder(nn.Module):
         for k, v in state.items():
             if k in cur:
                 cur[k].copy_(v.to(device=cur[k].device, dtype=cur[k].dtype))
+
+    @torch.no_grad()
+    def merged_backbone_state_dict(self) -> dict[str, torch.Tensor]:
+        lora_prefixes: dict[str, LoRALinear] = {}
+        for name, mod in self.backbone.named_modules():
+            if isinstance(mod, LoRALinear):
+                lora_prefixes[name] = mod
+
+        merged: dict[str, torch.Tensor] = {}
+        seen_ptrs: set[int] = set()
+        raw_sd = self.backbone.state_dict()
+
+        for key, tensor in raw_sd.items():
+            matched_prefix = None
+            for prefix in lora_prefixes:
+                if key.startswith(prefix + "."):
+                    matched_prefix = prefix
+                    break
+            if matched_prefix is not None:
+                suffix = key[len(matched_prefix) + 1 :]
+                if suffix == "base.weight":
+                    out_t = lora_prefixes[matched_prefix].merged_weight()
+                    out_key = f"{matched_prefix}.weight"
+                elif suffix == "base.bias":
+                    out_t = tensor.detach().cpu().contiguous()
+                    out_key = f"{matched_prefix}.bias"
+                else:
+                    continue
+            else:
+                out_t = tensor.detach().cpu().contiguous()
+                out_key = key
+
+            ptr = int(out_t.data_ptr())
+            if ptr in seen_ptrs:
+                out_t = out_t.clone()
+            seen_ptrs.add(int(out_t.data_ptr()))
+            merged[out_key] = out_t
+
+        return merged
+
+    def export_merged_safetensors(self, out_dir: str) -> dict:
+        os.makedirs(out_dir, exist_ok=True)
+        merged_sd = self.merged_backbone_state_dict()
+        save_safetensors_file(merged_sd, os.path.join(out_dir, "model.safetensors"))
+        self.backbone.config.save_pretrained(out_dir)
+        self.tokenizer.save_pretrained(out_dir)
+        arch = str(getattr(self.backbone.config, "model_type", "bert")).lower()
+        return {
+            "backbone_name": str(self.model_name),
+            "architecture": arch,
+            "pooling": "mean" if self.is_gemma2 else "cls",
+            "normalize_tokens": bool(self.is_gemma2),
+            "query_prefix": str(self.query_prefix),
+            "prefix_tokens": int(self.prefix_tokens),
+            "dim": int(self.output_dim),
+            "lora_merged": True,
+        }

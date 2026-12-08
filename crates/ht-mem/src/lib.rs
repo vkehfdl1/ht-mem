@@ -1,4 +1,15 @@
+pub mod bundle;
+pub mod runtime;
+
+pub use bundle::{
+    BundleManifest, DenseEncoderManifest, HtMemBundle, SparseEncoderManifest, BUNDLE_FORMAT,
+    BUNDLE_SCHEMA_VERSION, HT_MEM_VERSION,
+};
 pub use ht_mem_core::*;
+pub use runtime::{
+    DenseQueryEncoder, EncodedQuery, HtMemRuntime, NoSparseEncoder, ScoredDocument, SearchOutput,
+    SparseQuery, SparseQueryEncoder,
+};
 use std::path::Path;
 
 #[derive(Debug, Clone)]

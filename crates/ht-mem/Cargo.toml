@@ -8,7 +8,9 @@ description = "Ergonomic Rust facade for HT-MEM v4.2 content-addressed hierarchi
 
 [dependencies]
 ht-mem-core.workspace = true
+rayon.workspace = true
 serde.workspace = true
+serde_json.workspace = true
 
 [dev-dependencies]
 rand.workspace = true

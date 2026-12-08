@@ -4,15 +4,23 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Command-line tool and benchmark runner for HT-MEM v4.2"
+description = "Command-line tool, bundle server, and benchmark runner for HT-MEM v4.2"
 
 [[bin]]
 name = "ht-mem"
 path = "src/main.rs"
 
+[features]
+default = ["candle"]
+candle = ["dep:ht-mem-candle"]
+accelerate = ["ht-mem-candle?/accelerate"]
+metal = ["ht-mem-candle?/metal"]
+cuda = ["ht-mem-candle?/cuda"]
+
 [dependencies]
 clap.workspace = true
 ht-mem.workspace = true
+ht-mem-candle = { workspace = true, optional = true }
 rayon.workspace = true
 serde.workspace = true
 serde_json.workspace = true

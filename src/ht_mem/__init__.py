@@ -43,6 +43,7 @@ from .partitioners import (
     tiered_bounded_leaves,
 )
 from .rust_interop import (
+    export_bundle_from_engine,
     export_engine_to_htmm,
     read_search_results_bin,
     write_csr_bin,
@@ -82,6 +83,7 @@ __all__ = [
     "emeans_available",
     "evaluate_full_metrics",
     "evaluate_rankings",
+    "export_bundle_from_engine",
     "export_engine_to_htmm",
     "filter_leak_free",
     "fuse_candidate_maps",

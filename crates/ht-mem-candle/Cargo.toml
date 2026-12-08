@@ -1,0 +1,23 @@
+[package]
+name = "ht-mem-candle"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Pure-Rust Candle local neural encoder backend for HT-MEM v4.2"
+
+[features]
+default = []
+accelerate = ["candle-core/accelerate", "candle-nn/accelerate"]
+metal = ["candle-core/metal", "candle-nn/metal"]
+cuda = ["candle-core/cuda", "candle-nn/cuda"]
+mkl = ["candle-core/mkl", "candle-nn/mkl"]
+
+[dependencies]
+candle-core.workspace = true
+candle-nn.workspace = true
+ht-mem.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokenizers.workspace = true

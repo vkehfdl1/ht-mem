@@ -17,6 +17,7 @@ from .math_ops import (
 from .metrics import evaluate_full_metrics
 from .neural_modules import ContentAddressedTextTreeModule, build_content_mask
 from .packed_index import PackedHTMemIndex
+from .rust_interop import export_bundle_from_engine
 
 
 def _mine_frozen_hard_negatives(
@@ -1132,6 +1133,23 @@ class HTMemEngine:
             "has_modality_gate": bool(self.text_model is not None and self.text_model.modality_gate is not None),
         }
         torch.save(payload, path)
+
+    def export_bundle(
+        self,
+        out_dir: str,
+        doc_ids: list[str] | None = None,
+        export_encoder: bool = True,
+        default_beams: tuple[int, ...] | list[int] | None = None,
+        sparse_encoder_meta: dict | None = None,
+    ) -> dict:
+        return export_bundle_from_engine(
+            self,
+            out_dir=out_dir,
+            doc_ids=doc_ids,
+            export_encoder=export_encoder,
+            default_beams=default_beams,
+            sparse_encoder_meta=sparse_encoder_meta,
+        )
 
     @classmethod
     def load(cls, path: str, device: str = "auto") -> "HTMemEngine":

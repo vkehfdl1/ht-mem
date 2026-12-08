@@ -1,9 +1,14 @@
+import json
+import os
 import struct
 import numpy as np
 from scipy import sparse
 
 HTMM_MAGIC = b"HTMM"
 HTMM_VERSION = 1
+BUNDLE_FORMAT = "ht-mem-bundle"
+BUNDLE_SCHEMA_VERSION = 1
+HT_MEM_VERSION = "0.4.2"
 
 
 def _write_u8(f, v: int):
@@ -311,3 +316,65 @@ def export_engine_to_htmm(engine, path: str, prefix_tokens: int | None = None):
                 _write_u8(f, 0)
         else:
             _write_u8(f, 0)
+
+
+def export_bundle_from_engine(
+    engine,
+    out_dir: str,
+    doc_ids: list[str] | None = None,
+    export_encoder: bool = True,
+    default_beams: tuple[int, ...] | list[int] | None = None,
+    sparse_encoder_meta: dict | None = None,
+) -> dict:
+    if engine.index.doc_keys_np is None:
+        raise RuntimeError("export_bundle_from_engine requires a built index")
+    os.makedirs(out_dir, exist_ok=True)
+    n_docs = int(engine.index.n_docs)
+    if doc_ids is None:
+        resolved_doc_ids = [str(i) for i in range(n_docs)]
+    else:
+        if len(doc_ids) != n_docs:
+            raise ValueError(f"doc_ids length {len(doc_ids)} != index n_docs {n_docs}")
+        resolved_doc_ids = [str(x) for x in doc_ids]
+
+    index_file = "index.htmm"
+    doc_ids_file = "doc_ids.json"
+    export_engine_to_htmm(engine, os.path.join(out_dir, index_file))
+
+    with open(os.path.join(out_dir, doc_ids_file), "w", encoding="utf-8") as f:
+        json.dump(resolved_doc_ids, f, ensure_ascii=False)
+
+    dense_encoder_meta = None
+    if export_encoder and engine.lora_encoder is not None:
+        enc_subdir = "query_encoder"
+        enc_meta = engine.lora_encoder.export_merged_safetensors(os.path.join(out_dir, enc_subdir))
+        enc_meta["dir"] = enc_subdir
+        enc_meta["max_query_len"] = int(engine.cfg.max_query_len)
+        dense_encoder_meta = enc_meta
+
+    if default_beams is not None:
+        beams_list = [int(b) for b in default_beams]
+    elif int(engine.index.depth) == 2:
+        beams_list = [8, 28]
+    else:
+        beams_list = [6] * (int(engine.index.depth) - 1) + [28]
+
+    manifest = {
+        "format": BUNDLE_FORMAT,
+        "schema_version": BUNDLE_SCHEMA_VERSION,
+        "ht_mem_version": HT_MEM_VERSION,
+        "mode": str(engine.mode),
+        "index_file": index_file,
+        "doc_ids_file": doc_ids_file,
+        "n_docs": n_docs,
+        "dim": int(engine.index.dim),
+        "depth": int(engine.index.depth),
+        "has_sparse": bool(engine.index.has_sparse),
+        "has_text_model": bool(engine.text_model is not None),
+        "default_beams": beams_list,
+        "dense_encoder": dense_encoder_meta,
+        "sparse_encoder": sparse_encoder_meta,
+    }
+    with open(os.path.join(out_dir, "manifest.json"), "w", encoding="utf-8") as f:
+        json.dump(manifest, f, indent=2, ensure_ascii=False)
+    return manifest
