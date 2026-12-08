@@ -1,0 +1,313 @@
+import struct
+import numpy as np
+from scipy import sparse
+
+HTMM_MAGIC = b"HTMM"
+HTMM_VERSION = 1
+
+
+def _write_u8(f, v: int):
+    f.write(struct.pack("<B", int(v)))
+
+
+def _write_u32(f, v: int):
+    f.write(struct.pack("<I", int(v)))
+
+
+def _write_u64(f, v: int):
+    f.write(struct.pack("<Q", int(v)))
+
+
+def _write_f32(f, v: float):
+    f.write(struct.pack("<f", float(v)))
+
+
+def _write_str(f, s: str):
+    b = str(s).encode("utf-8")
+    _write_u32(f, len(b))
+    f.write(b)
+
+
+def _write_f32_arr(f, arr: np.ndarray):
+    a = np.ascontiguousarray(arr, dtype="<f4").ravel()
+    _write_u64(f, a.size)
+    f.write(a.tobytes())
+
+
+def _write_i32_arr(f, arr: np.ndarray):
+    a = np.ascontiguousarray(arr, dtype="<i4").ravel()
+    _write_u64(f, a.size)
+    f.write(a.tobytes())
+
+
+def _write_u32_arr(f, arr: np.ndarray):
+    a = np.ascontiguousarray(arr, dtype="<u4").ravel()
+    _write_u64(f, a.size)
+    f.write(a.tobytes())
+
+
+def _write_u64_arr(f, arr: np.ndarray):
+    a = np.ascontiguousarray(arr, dtype="<u8").ravel()
+    _write_u64(f, a.size)
+    f.write(a.tobytes())
+
+
+def _write_bool_arr(f, arr: np.ndarray):
+    a = np.ascontiguousarray(arr, dtype=np.uint8).ravel()
+    _write_u64(f, a.size)
+    f.write(a.tobytes())
+
+
+def _write_csr_stream(f, mat: sparse.csr_matrix):
+    m = mat.tocsr()
+    m.sort_indices()
+    _write_u64(f, m.shape[0])
+    _write_u64(f, m.shape[1])
+    _write_u64_arr(f, m.indptr)
+    _write_u32_arr(f, m.indices)
+    _write_f32_arr(f, m.data)
+
+
+def write_f32_matrix_bin(path: str, mat: np.ndarray):
+    a = np.ascontiguousarray(mat, dtype="<f4")
+    if a.ndim == 1:
+        a = a[None, :]
+    with open(path, "wb") as f:
+        _write_u64(f, a.shape[0])
+        _write_u64(f, a.shape[1])
+        f.write(a.tobytes())
+
+
+def write_csr_bin(path: str, mat: sparse.csr_matrix):
+    with open(path, "wb") as f:
+        _write_csr_stream(f, mat)
+
+
+def write_encoded_queries_bin(path: str, cls_norm: np.ndarray, h_tok: np.ndarray, raw_mask: np.ndarray):
+    cls_a = np.ascontiguousarray(cls_norm, dtype="<f4")
+    tok_a = np.ascontiguousarray(h_tok, dtype="<f4")
+    msk_a = np.ascontiguousarray(raw_mask, dtype=np.uint8)
+    n_q, seq_len, dim = tok_a.shape
+    with open(path, "wb") as f:
+        _write_u64(f, n_q)
+        _write_u64(f, seq_len)
+        _write_u64(f, dim)
+        _write_f32_arr(f, cls_a)
+        _write_f32_arr(f, tok_a)
+        _write_bool_arr(f, msk_a)
+
+
+def read_search_results_bin(path: str) -> tuple[list[np.ndarray], list[np.ndarray], list[float]]:
+    ids_out: list[np.ndarray] = []
+    scs_out: list[np.ndarray] = []
+    act_out: list[float] = []
+    with open(path, "rb") as f:
+        n_q = struct.unpack("<Q", f.read(8))[0]
+        for _ in range(n_q):
+            act = struct.unpack("<f", f.read(4))[0]
+            n_ids = struct.unpack("<Q", f.read(8))[0]
+            ids = np.frombuffer(f.read(n_ids * 4), dtype="<i4").copy()
+            n_scs = struct.unpack("<Q", f.read(8))[0]
+            scs = np.frombuffer(f.read(n_scs * 4), dtype="<f4").copy()
+            ids_out.append(ids)
+            scs_out.append(scs)
+            act_out.append(float(act))
+    return ids_out, scs_out, act_out
+
+
+def export_engine_to_htmm(engine, path: str, prefix_tokens: int | None = None):
+    idx = engine.index
+    cfg = engine.cfg
+    with open(path, "wb") as f:
+        f.write(HTMM_MAGIC)
+        _write_u32(f, HTMM_VERSION)
+
+        _write_u32(f, idx.depth)
+        _write_u32(f, idx.n_branches)
+        _write_u32(f, idx.max_leaf_docs)
+        _write_u8(f, 1 if idx.balanced else 0)
+        _write_str(f, idx.partitioner)
+        _write_u32(f, idx.emeans_min_n)
+        _write_f32(f, idx.emeans_nepochs)
+        _write_str(f, idx.emeans_batch_law)
+        _write_f32(f, idx.emeans_u)
+        _write_f32(f, idx.emeans_lower_factor)
+        _write_f32(f, idx.emeans_upper_factor)
+        _write_f32(f, idx.target_fill)
+        _write_f32(f, idx.min_fill)
+        _write_f32(f, idx.bias_margin_scale)
+        _write_str(f, idx.root_overlap_mode)
+        _write_f32(f, idx.target_root_overlap)
+        _write_f32(f, idx.root_overlap_ratio)
+        _write_u8(f, 1 if idx.free_slot_leaf_fill else 0)
+        if idx.free_slot_tau_leaf is not None:
+            _write_u8(f, 1)
+            _write_f32(f, idx.free_slot_tau_leaf)
+        else:
+            _write_u8(f, 0)
+        _write_f32(f, idx.cold_branch_center_alpha)
+        _write_u32(f, idx.n_prototypes)
+        _write_u8(f, 1 if idx.enable_dynamic_branches else 0)
+        _write_f32(f, idx.dynamic_novel_quantile)
+        _write_u32(f, idx.dynamic_min_branch_docs)
+        _write_u32(f, idx.dynamic_target_branch_size)
+        _write_u64(f, idx.seed)
+        _write_f32(f, cfg.cold_alpha_route)
+        _write_f32(f, cfg.cold_alpha_score)
+        _write_u8(f, 1 if cfg.use_sparse_branch_rescue else 0)
+        _write_u8(f, 1 if cfg.use_sparse_leaf_rescue else 0)
+
+        _write_str(f, idx.root_partitioner_used)
+        _write_u32(f, idx.n_docs)
+        _write_u32(f, idx.dim)
+        _write_u32(f, idx.n_branches_actual)
+        _write_u32(f, idx.n_leaves_total)
+        _write_u32(f, idx.total_leaf_entries)
+        _write_u32(f, idx.max_slot)
+        _write_u32(f, idx.max_leaves_per_branch)
+        _write_f32(f, idx.novel_sim_threshold)
+        _write_f32(f, idx.dynamic_min_coherence)
+
+        _write_f32_arr(f, idx.doc_keys_np)
+        _write_u32(f, len(idx.leaf_doc_lists))
+        for arr in idx.leaf_doc_lists:
+            _write_i32_arr(f, arr)
+        _write_i32_arr(f, idx.leaf_branch_ids)
+        _write_f32_arr(f, idx.root_protos_np)
+        _write_bool_arr(f, idx.root_proto_mask_np)
+        _write_f32_arr(f, idx.branch_summary_np)
+        _write_f32_arr(
+            f,
+            idx.branch_leaf_centroids_np if idx.branch_leaf_centroids_np is not None else np.empty(0, dtype=np.float32),
+        )
+        _write_bool_arr(
+            f,
+            idx.branch_leaf_valid_np if idx.branch_leaf_valid_np is not None else np.empty(0, dtype=bool),
+        )
+        _write_i32_arr(
+            f,
+            idx.branch_leaf_global_np if idx.branch_leaf_global_np is not None else np.empty(0, dtype=np.int32),
+        )
+
+        _write_u32(f, len(idx.level_protos_np))
+        for lp, lpm, lcids, lcm in zip(
+            idx.level_protos_np,
+            idx.level_proto_mask_np,
+            idx.level_child_ids_np,
+            idx.level_child_mask_np,
+        ):
+            n_p, max_c, p_cnt, dim = lp.shape
+            _write_u32(f, n_p)
+            _write_u32(f, max_c)
+            _write_u32(f, p_cnt)
+            _write_u32(f, dim)
+            _write_f32_arr(f, lp)
+            _write_bool_arr(f, lpm)
+            _write_i32_arr(f, lcids)
+            _write_bool_arr(f, lcm)
+
+        _write_f32_arr(f, idx.leaf_keys_np)
+        _write_i32_arr(f, idx.leaf_doc_ids_np)
+        _write_bool_arr(f, idx.leaf_slot_mask_np)
+        _write_f32_arr(f, idx.leaf_centroids_flat_np)
+
+        if idx.has_sparse and idx.doc_sparse_csr is not None:
+            _write_u8(f, 1)
+            _write_str(f, idx.sparse_scalpel_mode)
+            _write_f32(f, idx.sparse_local_idf_gamma)
+            _write_str(f, idx.sparse_branch_proto_mode)
+            _write_u32(f, idx.sparse_branch_topk)
+            _write_u32(f, idx.sparse_leaf_topk)
+            _write_u8(f, 1 if idx.sparse_build_leaf_protos else 0)
+            _write_csr_stream(f, idx.doc_sparse_csr)
+        else:
+            _write_u8(f, 0)
+
+        tm = engine.text_model
+        if tm is not None:
+            _write_u8(f, 1)
+            eff_prefix = (
+                int(prefix_tokens)
+                if prefix_tokens is not None
+                else (int(engine.lora_encoder.prefix_tokens) if engine.lora_encoder is not None else 0)
+            )
+            _write_u32(f, tm.dim)
+            _write_u8(f, 1 if tm.use_leaf_token_routing else 0)
+            _write_u8(f, 1 if tm.use_leaf_token_attn else 0)
+            _write_u8(f, 1 if cfg.use_sparse_branch_rescue else 0)
+            _write_u8(f, 1 if cfg.use_sparse_leaf_rescue else 0)
+            _write_u32(f, eff_prefix)
+            _write_f32(f, float(tm.log_temp.detach().cpu().item()))
+            _write_f32(f, float(tm.path_weight.detach().cpu().item()))
+            _write_f32(f, float(tm.qb_proto_route_w.detach().cpu().item()))
+            _write_f32(
+                f,
+                float(tm.log_temp_route.detach().cpu().item()) if tm.log_temp_route is not None else 1.252763,
+            )
+            _write_f32(
+                f,
+                float(tm.log_temp_joint.detach().cpu().item()) if tm.log_temp_joint is not None else 1.252763,
+            )
+
+            re = tm.root_expert
+            _write_u32(f, re.fc1.weight.shape[0])
+            _write_f32(f, re.max_norm)
+            _write_f32_arr(f, re.fc1.weight.detach().cpu().numpy())
+            _write_f32_arr(f, re.fc2.weight.detach().cpu().numpy())
+
+            tca = tm.token_cross_attn
+            if tca is not None:
+                _write_u8(f, 1)
+                _write_u32(f, tca.attn_dim)
+                _write_u32(f, tca.n_heads)
+                _write_u32(f, tca.tok_proj_down.weight.shape[0])
+                _write_u32(f, tca.salience_net[0].weight.shape[0])
+                _write_f32(f, tca.max_norm)
+                _write_u8(f, 1 if tca.use_dynamic_proto else 0)
+                _write_f32_arr(f, tca.tok_norm.weight.detach().cpu().numpy())
+                _write_f32_arr(f, tca.tok_norm.bias.detach().cpu().numpy())
+                _write_f32_arr(f, tca.proto_norm.weight.detach().cpu().numpy())
+                _write_f32_arr(f, tca.proto_norm.bias.detach().cpu().numpy())
+                _write_f32_arr(f, tca.w_q.weight.detach().cpu().numpy())
+                _write_f32_arr(f, tca.w_k.weight.detach().cpu().numpy())
+                _write_f32_arr(f, tca.w_v.weight.detach().cpu().numpy())
+                _write_f32_arr(f, tca.w_o.weight.detach().cpu().numpy())
+                _write_f32_arr(f, tca.salience_net[0].weight.detach().cpu().numpy())
+                _write_f32_arr(f, tca.salience_net[0].bias.detach().cpu().numpy())
+                _write_f32_arr(f, tca.salience_net[3].weight.detach().cpu().numpy())
+                _write_f32_arr(f, tca.salience_net[3].bias.detach().cpu().numpy())
+                _write_f32_arr(f, tca.tok_proj_down.weight.detach().cpu().numpy())
+                _write_f32_arr(f, tca.tok_proj_up.weight.detach().cpu().numpy())
+                _write_f32(f, float(tca.geo_beta.detach().cpu().item()))
+                _write_f32(f, float(tca.geo_val_gate.detach().cpu().item()))
+                _write_f32(f, float(tca.proj_val_gate.detach().cpu().item()))
+                _write_f32(f, float(tca.tok_route_scale.detach().cpu().item()))
+                _write_f32(f, float(tca.tok_maxsim_weight.detach().cpu().item()))
+                _write_f32(f, float(tca.leaf_tok_route_w.detach().cpu().item()))
+                _write_f32(f, float(tca.leaf_ctx_gate.detach().cpu().item()))
+            else:
+                _write_u8(f, 0)
+
+            mg = tm.modality_gate
+            if mg is not None:
+                _write_u8(f, 1)
+                _write_u32(f, mg.gate_hidden)
+                _write_u8(f, 1 if mg.use_adaptive else 0)
+                bl = mg.base_logits.detach().cpu().numpy()
+                _write_f32(f, float(bl[0]))
+                _write_f32(f, float(bl[1]))
+                if mg.use_adaptive and mg.fc_out is not None:
+                    _write_f32_arr(f, mg.fc_dn.weight.detach().cpu().numpy())
+                    _write_f32_arr(f, mg.fc_dn.bias.detach().cpu().numpy())
+                    _write_f32_arr(f, mg.fc_stats.weight.detach().cpu().numpy())
+                    _write_f32_arr(f, mg.fc_stats.bias.detach().cpu().numpy())
+                    _write_f32_arr(f, mg.ln.weight.detach().cpu().numpy())
+                    _write_f32_arr(f, mg.ln.bias.detach().cpu().numpy())
+                    _write_f32_arr(f, mg.fc_out.weight.detach().cpu().numpy())
+                else:
+                    for _ in range(7):
+                        _write_f32_arr(f, np.empty(0, dtype=np.float32))
+            else:
+                _write_u8(f, 0)
+        else:
+            _write_u8(f, 0)

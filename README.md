@@ -8,6 +8,7 @@ All reported benchmarks enforce strict **Zero Data Leakage (`LEAKAGE=0`)**: `tra
 - **Auto-Tiered Meta FAIR `e-means` Partitioner (`src/ht_mem/partitioners.py`, optional `faiss-cpu>=1.16.0`)**: Automatically dispatches **`BalEmeans-SoftBand`** (`[0.70, 1.35], u=0.005, batch_law="throughput"`) at large tree nodes (`N >= 4,096`) and falls back to `balanced_spherical_kmeans` on tiny leaf nodes (`N < 4,096`) or when `faiss` is unavailable. Lifts downstream `TextE2E-O1` on **4/4 corpora** (`HERB 3A 0.2147 → 0.2804 [+6.57%p]`, `HERB 3B +3.01%p`, `MultiHop +1.61%p`, `LegalBench 200-shot +1.40%p`) and cuts `1M depth=3` build time **`6.75×`** vs. naive all-`e-means` trees (`245.4s → 36.37s`).
 - **Symmetric Branch-Local Centering & Corpus Hygiene Gate (`src/ht_mem/packed_index.py`, `partitioners.py`)**: Zero-training (`0.0s`) `cold_branch_center_alpha` symmetric local-residual scoring (`0.5(q·k) + 0.5(q_b'·k_i')`) for Dense & Dual cold search, plus `compute_informative_fraction` (`>= 0.50` Day-0 corpus hygiene guard against empty-body stub corpora).
 - **Safe Cross-Platform Runtime Dispatch**: Automatically routes `e-means` across CUDA (`cuda_graphs=False` by default for Blackwell stability), Linux CPU (`NumpyEmeans`), and macOS CPU (`torch_cpu` to avoid dual `libomp.dylib` clashes), with full checkpoint persistence (`save()` / `load()`).
+- **Pure-Rust Crates Ecosystem (`crates/ht-mem-core`, `crates/ht-mem`, `crates/ht-mem-cli`)**: Zero-C++/FAISS/Python pure-Rust `v4.2` implementation (including Pure-Rust `e-means` SoftBand, ARM64 NEON / x86 AVX2 SIMD kernels, `gemm` SIMD GEMM, all 4 SPLADE scalpels, dynamic branch creation, and full `$O(1)` `TextE2E-O1` neural inference via portable `HTMM` snapshots). Verified at **`100.0%` Top-10 ID exact match (`|Δ nDCG@10| = 0.000000`, `max_diff <= 1.2e-5`)** across 10 operators & 4 real corpora (`2,158` queries), running **`2.7×–14.9×` faster builds**, **`4.9×–5.7×` faster sparse scalpel indexing**, **`2.1×–5.4×` faster `1t` search** (up to **`315k QPS` @ `8t`**), and **`1.48×` faster `1t` / `7,493 QPS` @ `8t`** neural `TextE2E-O1` inference.
 
 ---
 
@@ -125,11 +126,52 @@ flowchart TD
 - [docs/TRACK13_PURE_DOC_COLDSTART.md](docs/TRACK13_PURE_DOC_COLDSTART.md) — Zero-LLM Pure-Document Cold-Start Self-Training (`0.0–19.9s` vs 8-min LLM Synth)
 - [docs/TRACK14_LIMIT_COMPETITORS_AND_MSMARCO.md](docs/TRACK14_LIMIT_COMPETITORS_AND_MSMARCO.md) — Official `LIMIT` Theorem 1 Proof, 5-Seed Fair ICML Competitors (`ReTreever-CA`, `Poly-Encoder`, `Search-Adaptor`), & `300k` Real `MS MARCO` vs. `FAISS`
 - [docs/TRACK15_EMEANS_BENCHMARK.md](docs/TRACK15_EMEANS_BENCHMARK.md) — Meta FAIR `e-means` (`faiss==1.16.1`, `BalEmeans-SoftBand` & Auto-Tiered `1M` Builder) vs. `HT-MEM v4.1` Balanced Spherical K-Means
+- [docs/RUST_PORT_AND_PARITY_REPORT.md](docs/RUST_PORT_AND_PARITY_REPORT.md) — Pure-Rust `v4.2` Crates Architecture, Exact Python↔Rust Operator & Real-Corpus Parity Verification (`0.000000` `nDCG@10` diff), and Speedup Benchmarks (`2.7×–14.9×` build, `2.1×–5.4×` `1t` query, up to `315k QPS`)
 - [docs/HT_MEM_BENCHMARK_REPORT.md](docs/HT_MEM_BENCHMARK_REPORT.md) — Historical Track 1–4 (`v3/v4.0`) research report archive
 
 ---
 
 ## Installation & Quickstart (`v4.2`)
+
+### Rust Crates (`ht-mem` / `ht-mem-core` / `ht-mem-cli`)
+
+```bash
+cargo test --workspace --release
+cargo run -p ht-mem --example quickstart --release
+```
+
+Add `ht-mem` to your `Cargo.toml`:
+```toml
+[dependencies]
+ht-mem = { git = "https://github.com/vkehfdl1/ht-mem", package = "ht-mem" }
+```
+
+```rust
+use ht_mem::{HtMemEngine, PartitionerMode, SparseScalpelMode};
+
+let mut engine = HtMemEngine::builder()
+    .depth(2)
+    .max_leaf_docs(32)
+    .partitioner(PartitionerMode::Auto)
+    .branch_center_alpha(0.35)
+    .sparse_scalpel(SparseScalpelMode::Residual, 0.25)
+    .build()
+    .fit_index_with_sparse(&doc_embs, n_docs, dim, doc_sparse)?;
+
+let res = engine.search_dual(&query_emb, q_cols, q_vals, Some((8, 28)), 10)?;
+let new_id = engine.add_document(&new_doc_emb, Some(&new_doc_sparse))?;
+
+engine.save("htmem_v42.htmm")?;
+let restored = HtMemEngine::load("htmem_v42.htmm")?;
+```
+
+To export a trained Python `v4.2` `$O(1)` `TextE2E-O1` engine directly into Rust for zero-PyTorch serving:
+```python
+from ht_mem import export_engine_to_htmm
+export_engine_to_htmm(engine, "htmem_v42_neural.htmm")
+```
+
+### Python (`v4.2` Training & Research Package)
 
 ```bash
 pip install -e .

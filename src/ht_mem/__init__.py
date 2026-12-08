@@ -42,6 +42,13 @@ from .partitioners import (
     resolve_emeans_backend,
     tiered_bounded_leaves,
 )
+from .rust_interop import (
+    export_engine_to_htmm,
+    read_search_results_bin,
+    write_csr_bin,
+    write_encoded_queries_bin,
+    write_f32_matrix_bin,
+)
 from .sparse_encoder import SpladeEncoder
 from .sparse_ht_mem import SparseHTMemConfig, SparseHTMemEngine
 
@@ -75,13 +82,18 @@ __all__ = [
     "emeans_available",
     "evaluate_full_metrics",
     "evaluate_rankings",
+    "export_engine_to_htmm",
     "filter_leak_free",
     "fuse_candidate_maps",
     "l2_normalize_np",
     "partition_vectors",
+    "read_search_results_bin",
     "resolve_backbone_dtype",
     "resolve_emeans_backend",
     "resolve_query_prefix",
     "scores_to_rankings",
     "tiered_bounded_leaves",
+    "write_csr_bin",
+    "write_encoded_queries_bin",
+    "write_f32_matrix_bin",
 ]

@@ -1,0 +1,18 @@
+[package]
+name = "ht-mem-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Command-line tool and benchmark runner for HT-MEM v4.2"
+
+[[bin]]
+name = "ht-mem"
+path = "src/main.rs"
+
+[dependencies]
+clap.workspace = true
+ht-mem.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true

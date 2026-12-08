@@ -1,0 +1,15 @@
+[package]
+name = "ht-mem-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Pure-Rust core implementation of HT-MEM v4.2 hierarchical tree-structured retrieval memory"
+
+[dependencies]
+gemm.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+rayon.workspace = true
+serde.workspace = true
+thiserror.workspace = true

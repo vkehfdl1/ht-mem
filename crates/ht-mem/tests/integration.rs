@@ -1,0 +1,226 @@
+use ht_mem::{
+    assert_zero_leakage, compute_informative_fraction, l2_normalize_rows, l2_normalize_vec,
+    CsrMatrix, HtMemConfig, HtMemEngine, PartitionerMode, RootOverlapMode, SparseScalpelMode,
+};
+use rand::Rng;
+use rand::SeedableRng;
+use rand_chacha::ChaCha8Rng;
+use std::collections::HashSet;
+
+fn make_clustered_corpus(n_docs: usize, dim: usize, n_clusters: usize, seed: u64) -> (Vec<f32>, Vec<usize>) {
+    let mut rng = ChaCha8Rng::seed_from_u64(seed);
+    let mut centers = vec![0.0f32; n_clusters * dim];
+    for v in centers.iter_mut() {
+        *v = rng.gen_range(-1.0..1.0);
+    }
+    let centers = l2_normalize_rows(&centers, n_clusters, dim, 1e-12);
+    let mut embs = vec![0.0f32; n_docs * dim];
+    let mut labels = vec![0usize; n_docs];
+    for i in 0..n_docs {
+        let c = i % n_clusters;
+        labels[i] = c;
+        for d in 0..dim {
+            embs[i * dim + d] = centers[c * dim + d] + 0.28 * rng.gen_range(-1.0..1.0);
+        }
+    }
+    (l2_normalize_rows(&embs, n_docs, dim, 1e-12), labels)
+}
+
+fn make_sparse_for_labels(labels: &[usize], vocab: usize, seed: u64) -> CsrMatrix {
+    let mut rng = ChaCha8Rng::seed_from_u64(seed);
+    let n_c = labels.iter().copied().max().unwrap_or(0) + 1;
+    let stride = ((vocab - 32) / n_c).max(8);
+    let mut rows: Vec<Vec<(u32, f32)>> = Vec::with_capacity(labels.len());
+    for &c in labels {
+        let lo = (c * stride) % (vocab - 16).max(1);
+        let mut map = std::collections::HashMap::<u32, f32>::new();
+        for col in lo..(lo + 12).min(vocab) {
+            map.insert(col as u32, rng.gen_range(0.5..2.0));
+        }
+        let mut picked = HashSet::new();
+        while picked.len() < 8 {
+            let col = rng.gen_range(0..vocab) as u32;
+            if picked.insert(col) {
+                *map.entry(col).or_insert(0.0) += rng.gen_range(0.8..2.5);
+            }
+        }
+        rows.push(map.into_iter().collect());
+    }
+    CsrMatrix::from_rows(vocab, &rows)
+}
+
+#[test]
+fn test_depth2_and_depth3_cold_search() {
+    let (embs, _) = make_clustered_corpus(320, 64, 8, 7);
+    for depth in [2usize, 3usize] {
+        let mut cfg = HtMemConfig::default();
+        cfg.depth = depth;
+        cfg.n_branches = 8;
+        cfg.max_leaf_docs = 24;
+        let eng = HtMemEngine::new(cfg).fit_index(&embs, 320, 64).unwrap();
+        let res = eng.search(&embs[10 * 64..11 * 64], None, 5).unwrap();
+        assert_eq!(res.doc_ids[0], 10);
+        assert!(res.scores[0] >= *res.scores.last().unwrap());
+        assert!(res.active_pct > 0.0 && res.active_pct <= 100.0);
+    }
+}
+
+#[test]
+fn test_auto_tiered_emeans_and_all_partitioner_modes() {
+    let (embs, _) = make_clustered_corpus(320, 48, 8, 91);
+
+    let mut cfg_small = HtMemConfig::default();
+    cfg_small.n_branches = 8;
+    cfg_small.max_leaf_docs = 24;
+    cfg_small.partitioner = PartitionerMode::Auto;
+    cfg_small.emeans_min_n = 4096;
+    let eng_small = HtMemEngine::new(cfg_small).fit_index(&embs, 320, 48).unwrap();
+    assert_eq!(eng_small.index.root_partitioner_used, "balanced_kmeans");
+
+    let mut cfg_auto_em = HtMemConfig::default();
+    cfg_auto_em.n_branches = 8;
+    cfg_auto_em.max_leaf_docs = 24;
+    cfg_auto_em.partitioner = PartitionerMode::Auto;
+    cfg_auto_em.emeans_min_n = 200;
+    cfg_auto_em.emeans_nepochs = 3.0;
+    let eng_em = HtMemEngine::new(cfg_auto_em).fit_index(&embs, 320, 48).unwrap();
+    assert_eq!(eng_em.index.root_partitioner_used, "emeans_softband:rust");
+    let res = eng_em.search(&embs[15 * 48..16 * 48], Some(&[6, 16]), 5).unwrap();
+    assert_eq!(res.doc_ids[0], 15);
+
+    let tmp_path = std::env::temp_dir().join("htmem_rust_test_v42.htmm");
+    eng_em.save(&tmp_path).unwrap();
+    let reloaded = HtMemEngine::load(&tmp_path).unwrap();
+    let _ = std::fs::remove_file(&tmp_path);
+    assert_eq!(reloaded.index.root_partitioner_used, "emeans_softband:rust");
+    let res_r = reloaded.search(&embs[15 * 48..16 * 48], Some(&[6, 16]), 5).unwrap();
+    assert_eq!(res.doc_ids, res_r.doc_ids);
+    for (a, b) in res.scores.iter().zip(res_r.scores.iter()) {
+        assert!((a - b).abs() < 1e-6);
+    }
+
+    for (mode, expected) in [
+        (PartitionerMode::EmeansStrict, "emeans_strict:rust"),
+        (PartitionerMode::EmeansSpherical, "emeans_spherical:rust"),
+        (PartitionerMode::HybridEmeans, "hybrid_emeans:rust"),
+        (PartitionerMode::BalancedKmeans, "balanced_kmeans"),
+        (PartitionerMode::Lloyd, "lloyd"),
+    ] {
+        let mut cfg = HtMemConfig::default();
+        cfg.n_branches = 8;
+        cfg.max_leaf_docs = 24;
+        cfg.partitioner = mode;
+        cfg.emeans_nepochs = 2.0;
+        let eng = HtMemEngine::new(cfg).fit_index(&embs, 320, 48).unwrap();
+        assert_eq!(eng.index.root_partitioner_used, expected);
+        let covered: HashSet<i32> = eng
+            .index
+            .leaf_doc_lists
+            .iter()
+            .flat_map(|v| v.iter().copied())
+            .collect();
+        assert_eq!(covered.len(), 320);
+        let r = eng.search(&embs[22 * 48..23 * 48], Some(&[6, 16]), 5).unwrap();
+        assert_eq!(r.doc_ids[0], 22);
+    }
+}
+
+#[test]
+fn test_dual_modal_scalpels_and_symmetric_branch_centering() {
+    let (embs, labels) = make_clustered_corpus(200, 48, 6, 61);
+    let d_sp = make_sparse_for_labels(&labels, 256, 62);
+
+    for (mode, gam) in [
+        (SparseScalpelMode::None, 0.0),
+        (SparseScalpelMode::Residual, 0.25),
+        (SparseScalpelMode::LocalIdf, 0.50),
+        (SparseScalpelMode::LocalIdfLift, 0.50),
+    ] {
+        let mut cfg = HtMemConfig::default();
+        cfg.n_branches = 6;
+        cfg.max_leaf_docs = 24;
+        cfg.cold_branch_center_alpha = 0.35;
+        cfg.sparse_scalpel_mode = mode;
+        cfg.sparse_local_idf_gamma = gam;
+        cfg.use_sparse_branch_rescue = true;
+        let eng = HtMemEngine::new(cfg)
+            .fit_index_with_sparse(&embs, 200, 48, d_sp.clone())
+            .unwrap();
+        let (qc, qv) = d_sp.row_slice(17);
+        let res = eng
+            .search_dual(&embs[17 * 48..18 * 48], qc, qv, Some((4, 10)), 5)
+            .unwrap();
+        assert_eq!(res.doc_ids[0], 17);
+        assert!(res.scores.iter().all(|s| s.is_finite()));
+
+        let res_dn = eng.search(&embs[17 * 48..18 * 48], Some(&[4, 10]), 5).unwrap();
+        assert_eq!(res_dn.doc_ids[0], 17);
+    }
+}
+
+#[test]
+fn test_online_add_and_dynamic_branch_creation() {
+    let mut rng = ChaCha8Rng::seed_from_u64(51);
+    let dim = 64usize;
+    let mut old_centers = vec![0.0f32; 4 * dim];
+    for i in 0..4 {
+        for d in (i * 8)..((i + 1) * 8) {
+            old_centers[i * dim + d] = 1.0;
+        }
+    }
+    let old_centers = l2_normalize_rows(&old_centers, 4, dim, 1e-12);
+    let mut old_embs = vec![0.0f32; 160 * dim];
+    for i in 0..160 {
+        let c = i % 4;
+        for d in 0..dim {
+            old_embs[i * dim + d] = old_centers[c * dim + d] + 0.12 * rng.gen_range(-1.0..1.0);
+        }
+    }
+    let old_embs = l2_normalize_rows(&old_embs, 160, dim, 1e-12);
+
+    let mut novel_center = vec![0.0f32; dim];
+    for d in 48..64 {
+        novel_center[d] = 1.0;
+    }
+    let novel_center = l2_normalize_vec(&novel_center, 1e-12);
+    let mut novel_embs = vec![0.0f32; 60 * dim];
+    for i in 0..60 {
+        for d in 0..dim {
+            novel_embs[i * dim + d] = novel_center[d] + 0.10 * rng.gen_range(-1.0..1.0);
+        }
+    }
+    let novel_embs = l2_normalize_rows(&novel_embs, 60, dim, 1e-12);
+
+    let mut cfg = HtMemConfig::default();
+    cfg.n_branches = 4;
+    cfg.max_leaf_docs = 16;
+    cfg.root_overlap_mode = RootOverlapMode::None;
+    cfg.free_slot_leaf_fill = false;
+    cfg.enable_dynamic_branches = true;
+    cfg.dynamic_novel_quantile = 0.20;
+    cfg.dynamic_min_branch_docs = 32;
+    let mut eng = HtMemEngine::new(cfg).fit_index(&old_embs, 160, dim).unwrap();
+    let branches_before = eng.index.n_branches_actual;
+
+    let rep = eng.add_documents(&novel_embs, 60, None, false).unwrap();
+    assert!(rep.branches_spawned > 0);
+    assert!(eng.index.n_branches_actual > branches_before);
+    assert_eq!(eng.index.n_docs, 220);
+
+    let r_old = eng.search(&old_embs[12 * dim..13 * dim], Some(&[4, 12]), 5).unwrap();
+    assert_eq!(r_old.doc_ids[0], 12);
+    let r_new = eng.search(&novel_embs[5 * dim..6 * dim], Some(&[4, 12]), 5).unwrap();
+    assert_eq!(r_new.doc_ids[0], 165);
+}
+
+#[test]
+fn test_hygiene_and_zero_leakage() {
+    assert_eq!(compute_informative_fraction::<&str>(&[], 80), 0.0);
+    let long_a = "A".repeat(120);
+    let long_b = format!("   {}   ", "B".repeat(85));
+    let docs = vec!["Short", long_a.as_str(), long_b.as_str(), "Tiny", "Stub"];
+    assert!((compute_informative_fraction(&docs, 80) - 0.40).abs() < 1e-6);
+
+    assert!(assert_zero_leakage(&["q1", "q2"], &["Hello", "World"], &["q3"], &["Third"], None, None).is_ok());
+    assert!(assert_zero_leakage(&["q1"], &["  hello "], &["q2"], &["Hello"], None, None).is_err());
+}

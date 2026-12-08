@@ -1,0 +1,15 @@
+[package]
+name = "ht-mem"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Ergonomic Rust facade for HT-MEM v4.2 content-addressed hierarchical retrieval memory"
+
+[dependencies]
+ht-mem-core.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+rand.workspace = true
+rand_chacha.workspace = true

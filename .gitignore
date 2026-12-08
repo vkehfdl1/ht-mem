@@ -8,4 +8,6 @@ build/
 *.pt
 *.npz
 *.npy
+*.htmm
+target/
 .DS_Store
