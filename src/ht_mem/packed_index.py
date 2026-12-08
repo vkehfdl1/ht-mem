@@ -15,6 +15,7 @@ from .math_ops import (
     split_to_bounded_leaves,
     zscore_np,
 )
+from .partitioners import partition_vectors, tiered_bounded_leaves
 
 
 def _build_leaf_sparse_csr(
@@ -90,6 +91,15 @@ class PackedHTMemIndex:
         n_branches: int = 0,
         max_leaf_docs: int = 32,
         balanced: bool = True,
+        partitioner: str = "auto",
+        emeans_min_n: int = 4096,
+        emeans_nepochs: float = 5.0,
+        emeans_batch_law: str = "throughput",
+        emeans_u: float = 0.005,
+        emeans_lower_factor: float = 0.70,
+        emeans_upper_factor: float = 1.35,
+        emeans_backend: str = "auto",
+        emeans_cuda_graphs: bool = False,
         target_fill: float = 0.80,
         min_fill: float = 0.30,
         bias_margin_scale: float = 0.45,
@@ -98,6 +108,7 @@ class PackedHTMemIndex:
         root_overlap_ratio: float = 0.93,
         free_slot_leaf_fill: bool = True,
         free_slot_tau_leaf: float | None = None,
+        cold_branch_center_alpha: float = 0.0,
         n_prototypes: int = 6,
         enable_dynamic_branches: bool = True,
         dynamic_novel_quantile: float = 0.20,
@@ -109,6 +120,15 @@ class PackedHTMemIndex:
         self.n_branches = int(n_branches)
         self.max_leaf_docs = int(max_leaf_docs)
         self.balanced = bool(balanced)
+        self.partitioner = str(partitioner)
+        self.emeans_min_n = int(emeans_min_n)
+        self.emeans_nepochs = float(emeans_nepochs)
+        self.emeans_batch_law = str(emeans_batch_law)
+        self.emeans_u = float(emeans_u)
+        self.emeans_lower_factor = float(emeans_lower_factor)
+        self.emeans_upper_factor = float(emeans_upper_factor)
+        self.emeans_backend = str(emeans_backend)
+        self.emeans_cuda_graphs = bool(emeans_cuda_graphs)
         self.target_fill = float(target_fill)
         self.min_fill = float(min_fill)
         self.bias_margin_scale = float(bias_margin_scale)
@@ -117,12 +137,14 @@ class PackedHTMemIndex:
         self.root_overlap_ratio = float(root_overlap_ratio)
         self.free_slot_leaf_fill = bool(free_slot_leaf_fill)
         self.free_slot_tau_leaf = free_slot_tau_leaf
+        self.cold_branch_center_alpha = float(cold_branch_center_alpha)
         self.n_prototypes = int(n_prototypes)
         self.enable_dynamic_branches = bool(enable_dynamic_branches)
         self.dynamic_novel_quantile = float(dynamic_novel_quantile)
         self.dynamic_min_branch_docs = int(dynamic_min_branch_docs)
         self.dynamic_target_branch_size = int(dynamic_target_branch_size)
         self.seed = int(seed)
+        self.root_partitioner_used: str = ""
 
         self.n_docs = 0
         self.dim = 0
@@ -339,18 +361,35 @@ class PackedHTMemIndex:
             return assign_with_overlap(keys, c0, lbl0, overlap_ratio=1.0)
         raise ValueError(f"Unknown root_overlap_mode: {self.root_overlap_mode}")
 
+    def _partition_node(
+        self,
+        keys: np.ndarray,
+        n_clusters: int,
+        n_iters: int,
+        seed: int,
+    ) -> tuple[np.ndarray, np.ndarray, str]:
+        return partition_vectors(
+            keys,
+            n_clusters=n_clusters,
+            partitioner=self.partitioner,
+            balanced=self.balanced,
+            n_iters=n_iters,
+            bias_margin_scale=self.bias_margin_scale,
+            emeans_min_n=self.emeans_min_n,
+            emeans_nepochs=self.emeans_nepochs,
+            emeans_batch_law=self.emeans_batch_law,
+            emeans_u=self.emeans_u,
+            emeans_lower_factor=self.emeans_lower_factor,
+            emeans_upper_factor=self.emeans_upper_factor,
+            emeans_backend=self.emeans_backend,
+            emeans_cuda_graphs=self.emeans_cuda_graphs,
+            seed=seed,
+        )
+
     def _build_depth2(self, keys: np.ndarray):
         nb = self._resolve_n_branches(self.n_docs)
-        if self.balanced:
-            lbl0, c0 = balanced_spherical_kmeans(
-                keys,
-                n_clusters=nb,
-                n_iters=16,
-                bias_margin_scale=self.bias_margin_scale,
-                seed=self.seed,
-            )
-        else:
-            lbl0, c0 = fast_spherical_kmeans(keys, n_clusters=nb, n_iters=12, seed=self.seed)
+        lbl0, c0, used_part = self._partition_node(keys, n_clusters=nb, n_iters=16, seed=self.seed)
+        self.root_partitioner_used = used_part
 
         raw_buckets = self._assign_root_buckets(keys, c0, lbl0)
         valid_buckets = [b for b in raw_buckets if len(b) > 0]
@@ -374,13 +413,22 @@ class PackedHTMemIndex:
             branch_summary[b_idx] = l2_normalize_np(bp.mean(axis=0, keepdims=True))[0]
 
             if self.balanced:
-                chunks = balanced_bounded_leaves(
+                chunks = tiered_bounded_leaves(
                     b_arr,
                     b_keys,
                     max_leaf_docs=self.max_leaf_docs,
+                    partitioner=self.partitioner,
                     target_fill=self.target_fill,
                     min_fill=self.min_fill,
                     bias_margin_scale=self.bias_margin_scale,
+                    emeans_min_n=self.emeans_min_n,
+                    emeans_nepochs=self.emeans_nepochs,
+                    emeans_batch_law=self.emeans_batch_law,
+                    emeans_u=self.emeans_u,
+                    emeans_lower_factor=self.emeans_lower_factor,
+                    emeans_upper_factor=self.emeans_upper_factor,
+                    emeans_backend=self.emeans_backend,
+                    emeans_cuda_graphs=self.emeans_cuda_graphs,
                     seed=self.seed + 1000 + b_idx,
                 )
             else:
@@ -438,12 +486,8 @@ class PackedHTMemIndex:
         fanout = max(4, int(round(est_leaves ** (1.0 / float(self.depth)))))
         nb0 = min(self.n_docs, max(4, fanout))
 
-        if self.balanced:
-            lbl0, c0 = balanced_spherical_kmeans(
-                keys, n_clusters=nb0, n_iters=14, bias_margin_scale=self.bias_margin_scale, seed=self.seed
-            )
-        else:
-            lbl0, c0 = fast_spherical_kmeans(keys, n_clusters=nb0, n_iters=12, seed=self.seed)
+        lbl0, c0, used_part = self._partition_node(keys, n_clusters=nb0, n_iters=14, seed=self.seed)
+        self.root_partitioner_used = used_part
         raw_buckets = self._assign_root_buckets(keys, c0, lbl0)
         curr_nodes = [b for b in raw_buckets if len(b) > 0]
         actual_nb = len(curr_nodes)
@@ -481,13 +525,22 @@ class PackedHTMemIndex:
                 origin_b = node_branch_origin[p_idx]
                 if is_last:
                     if self.balanced:
-                        sub_chunks = balanced_bounded_leaves(
+                        sub_chunks = tiered_bounded_leaves(
                             p_docs,
                             p_keys,
                             max_leaf_docs=self.max_leaf_docs,
+                            partitioner=self.partitioner,
                             target_fill=self.target_fill,
                             min_fill=self.min_fill,
                             bias_margin_scale=self.bias_margin_scale,
+                            emeans_min_n=self.emeans_min_n,
+                            emeans_nepochs=self.emeans_nepochs,
+                            emeans_batch_law=self.emeans_batch_law,
+                            emeans_u=self.emeans_u,
+                            emeans_lower_factor=self.emeans_lower_factor,
+                            emeans_upper_factor=self.emeans_upper_factor,
+                            emeans_backend=self.emeans_backend,
+                            emeans_cuda_graphs=self.emeans_cuda_graphs,
                             seed=self.seed + lvl * 10000 + p_idx,
                         )
                     else:
@@ -514,18 +567,12 @@ class PackedHTMemIndex:
                                 int(math.ceil((len(p_docs) / max(1, self.max_leaf_docs)) ** (1.0 / rem_levels))),
                             ),
                         )
-                        if self.balanced:
-                            sub_lbl, _ = balanced_spherical_kmeans(
-                                p_keys,
-                                n_clusters=k_sub,
-                                n_iters=10,
-                                bias_margin_scale=self.bias_margin_scale,
-                                seed=self.seed + lvl * 10000 + p_idx,
-                            )
-                        else:
-                            sub_lbl, _ = fast_spherical_kmeans(
-                                p_keys, n_clusters=k_sub, n_iters=8, seed=self.seed + lvl * 10000 + p_idx
-                            )
+                        sub_lbl, _, _ = self._partition_node(
+                            p_keys,
+                            n_clusters=k_sub,
+                            n_iters=10,
+                            seed=self.seed + lvl * 10000 + p_idx,
+                        )
                         order = np.argsort(sub_lbl, kind="mergesort")
                         counts = np.bincount(sub_lbl[order], minlength=k_sub)
                         splits = np.cumsum(counts)[:-1]
@@ -777,6 +824,8 @@ class PackedHTMemIndex:
         cache: dict[str, torch.Tensor | list[torch.Tensor]] = {
             "root_protos": torch.from_numpy(self.root_protos_np).to(device),
             "root_proto_mask": torch.from_numpy(self.root_proto_mask_np).to(device),
+            "branch_summary": torch.from_numpy(self.branch_summary_np).to(device),
+            "leaf_branch_ids": torch.from_numpy(self.leaf_branch_ids.astype(np.int64)).to(device),
             "leaf_keys": torch.from_numpy(self.leaf_keys_np).to(device),
             "leaf_doc_ids": torch.from_numpy(self.leaf_doc_ids_np.astype(np.int64)).to(device),
             "leaf_slot_mask": torch.from_numpy(self.leaf_slot_mask_np).to(device),
@@ -795,6 +844,7 @@ class PackedHTMemIndex:
         beams: tuple[int, ...] | None = None,
         top_k: int = 10,
         device: torch.device | None = None,
+        branch_center_alpha: float | None = None,
     ) -> tuple[np.ndarray, np.ndarray, float]:
         dev = device or torch.device("cpu")
         t = self.get_device_tensors(dev)
@@ -863,7 +913,18 @@ class PackedHTMemIndex:
         lm = t["leaf_slot_mask"].index_select(0, flat_l) & curr_valid.reshape(-1, 1)
 
         q_lexp = q_t.unsqueeze(1).expand(bsz, k_leaves, dim).reshape(bsz * k_leaves, dim, 1)
-        scores = torch.bmm(lk, q_lexp).squeeze(-1).masked_fill(~lm, -1e9).view(bsz, k_leaves * self.max_slot)
+        raw_sc = torch.bmm(lk, q_lexp).squeeze(-1)
+        eff_alpha = self.cold_branch_center_alpha if branch_center_alpha is None else float(branch_center_alpha)
+        if eff_alpha > 0.0 and "branch_summary" in t:
+            lb_ids = t["leaf_branch_ids"].index_select(0, flat_l)
+            b_mu = t["branch_summary"].index_select(0, lb_ids)
+            lk_c = lk - eff_alpha * b_mu.unsqueeze(1)
+            lk_c = lk_c / lk_c.norm(dim=-1, keepdim=True).clamp(min=1e-12)
+            q_c = q_lexp.squeeze(-1) - eff_alpha * b_mu
+            q_c = q_c / q_c.norm(dim=-1, keepdim=True).clamp(min=1e-12)
+            sym_sc = torch.bmm(lk_c, q_c.unsqueeze(-1)).squeeze(-1)
+            raw_sc = 0.5 * raw_sc + 0.5 * sym_sc
+        scores = raw_sc.masked_fill(~lm, -1e9).view(bsz, k_leaves * self.max_slot)
 
         active_docs = float(lm.view(bsz, -1).sum(dim=1).float().mean().item())
         active_pct = min(100.0, 100.0 * active_docs / max(1, self.n_docs))
@@ -901,6 +962,7 @@ class PackedHTMemIndex:
         use_leaf_rescue: bool = True,
         beams: tuple[int, int] | None = None,
         top_k: int = 10,
+        branch_center_alpha: float | None = None,
     ) -> tuple[np.ndarray, np.ndarray, float]:
         if not self.has_sparse or self.depth != 2:
             return self.search_packed_cold(q_embs, beams=beams, top_k=top_k, device=torch.device("cpu"))
@@ -979,6 +1041,15 @@ class PackedHTMemIndex:
                 ld = self.leaf_doc_ids_np[sel_g_ids]
                 lm = self.leaf_slot_mask_np[sel_g_ids]
                 dn_sc = np.einsum("lsd,d->ls", lk, qv)
+                eff_alpha = self.cold_branch_center_alpha if branch_center_alpha is None else float(branch_center_alpha)
+                if eff_alpha > 0.0 and self.branch_summary_np is not None and self.leaf_branch_ids is not None:
+                    b_mu = self.branch_summary_np[self.leaf_branch_ids[sel_g_ids]]
+                    lk_c = lk - eff_alpha * b_mu[:, None, :]
+                    lk_c = lk_c / np.maximum(np.linalg.norm(lk_c, axis=-1, keepdims=True), 1e-12)
+                    q_c = qv[None, :] - eff_alpha * b_mu
+                    q_c = q_c / np.maximum(np.linalg.norm(q_c, axis=-1, keepdims=True), 1e-12)
+                    sym_sc = np.einsum("lsd,ld->ls", lk_c, q_c)
+                    dn_sc = 0.5 * dn_sc + 0.5 * sym_sc
                 vis_sum += float(lm.sum())
 
                 lm_flat = lm.reshape(-1)
@@ -1450,6 +1521,7 @@ class PackedHTMemIndex:
             "dense_ram_mb": float(dense_mb),
             "sparse_ram_mb": float(sparse_mb),
             "total_ram_mb": float(dense_mb + sparse_mb),
+            "root_partitioner_used": self.root_partitioner_used,
         }
 
     def state_dict(self) -> dict:
@@ -1473,6 +1545,16 @@ class PackedHTMemIndex:
                 "n_branches": self.n_branches,
                 "max_leaf_docs": self.max_leaf_docs,
                 "balanced": self.balanced,
+                "partitioner": self.partitioner,
+                "emeans_min_n": self.emeans_min_n,
+                "emeans_nepochs": self.emeans_nepochs,
+                "emeans_batch_law": self.emeans_batch_law,
+                "emeans_u": self.emeans_u,
+                "emeans_lower_factor": self.emeans_lower_factor,
+                "emeans_upper_factor": self.emeans_upper_factor,
+                "emeans_backend": self.emeans_backend,
+                "emeans_cuda_graphs": self.emeans_cuda_graphs,
+                "root_partitioner_used": self.root_partitioner_used,
                 "target_fill": self.target_fill,
                 "min_fill": self.min_fill,
                 "bias_margin_scale": self.bias_margin_scale,
@@ -1481,6 +1563,7 @@ class PackedHTMemIndex:
                 "root_overlap_ratio": self.root_overlap_ratio,
                 "free_slot_leaf_fill": self.free_slot_leaf_fill,
                 "free_slot_tau_leaf": self.free_slot_tau_leaf,
+                "cold_branch_center_alpha": self.cold_branch_center_alpha,
                 "n_prototypes": self.n_prototypes,
                 "enable_dynamic_branches": self.enable_dynamic_branches,
                 "dynamic_novel_quantile": self.dynamic_novel_quantile,
@@ -1529,6 +1612,15 @@ class PackedHTMemIndex:
             n_branches=meta["n_branches"],
             max_leaf_docs=meta["max_leaf_docs"],
             balanced=meta.get("balanced", True),
+            partitioner=meta.get("partitioner", "auto"),
+            emeans_min_n=meta.get("emeans_min_n", 4096),
+            emeans_nepochs=meta.get("emeans_nepochs", 5.0),
+            emeans_batch_law=meta.get("emeans_batch_law", "throughput"),
+            emeans_u=meta.get("emeans_u", 0.005),
+            emeans_lower_factor=meta.get("emeans_lower_factor", 0.70),
+            emeans_upper_factor=meta.get("emeans_upper_factor", 1.35),
+            emeans_backend=meta.get("emeans_backend", "auto"),
+            emeans_cuda_graphs=meta.get("emeans_cuda_graphs", False),
             target_fill=meta.get("target_fill", 0.80),
             min_fill=meta.get("min_fill", 0.30),
             bias_margin_scale=meta.get("bias_margin_scale", 0.45),
@@ -1537,6 +1629,7 @@ class PackedHTMemIndex:
             root_overlap_ratio=meta.get("root_overlap_ratio", 0.93),
             free_slot_leaf_fill=meta.get("free_slot_leaf_fill", True),
             free_slot_tau_leaf=meta.get("free_slot_tau_leaf", None),
+            cold_branch_center_alpha=meta.get("cold_branch_center_alpha", 0.0),
             n_prototypes=meta["n_prototypes"],
             enable_dynamic_branches=meta.get("enable_dynamic_branches", True),
             dynamic_novel_quantile=meta.get("dynamic_novel_quantile", 0.20),
@@ -1544,6 +1637,7 @@ class PackedHTMemIndex:
             dynamic_target_branch_size=meta.get("dynamic_target_branch_size", 1100),
             seed=meta["seed"],
         )
+        obj.root_partitioner_used = str(meta.get("root_partitioner_used", ""))
         obj.n_docs = meta["n_docs"]
         obj.dim = meta["dim"]
         obj.n_branches_actual = meta["n_branches_actual"]

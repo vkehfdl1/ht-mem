@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ht-mem"
-version = "0.4.1"
-description = "HT-MEM v4.1: Pure O(1) Content-Addressed Hierarchical Tree Memory with Balanced Geometry, EmbeddingGemma-2, and Dual-Modal Dense+SPLADE Leaf Scalpel"
+version = "0.4.2"
+description = "HT-MEM v4.2: Pure O(1) Content-Addressed Hierarchical Tree Memory with Auto-Tiered Balanced e-means, EmbeddingGemma-2, and Dual-Modal Dense+SPLADE Leaf Scalpel"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
@@ -19,7 +19,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
-bench = ["scikit-learn>=1.3", "datasets>=2.18", "sentence-transformers>=2.6"]
+emeans = ["faiss-cpu>=1.16.0"]
+bench = ["scikit-learn>=1.3", "datasets>=2.18", "sentence-transformers>=2.6", "faiss-cpu>=1.16.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

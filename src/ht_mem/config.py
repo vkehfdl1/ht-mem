@@ -7,6 +7,15 @@ class HTMemConfig:
     n_branches: int = 0
     max_leaf_docs: int = 32
     balanced: bool = True
+    partitioner: str = "auto"
+    emeans_min_n: int = 4096
+    emeans_nepochs: float = 5.0
+    emeans_batch_law: str = "throughput"
+    emeans_u: float = 0.005
+    emeans_lower_factor: float = 0.70
+    emeans_upper_factor: float = 1.35
+    emeans_backend: str = "auto"
+    emeans_cuda_graphs: bool = False
     target_fill: float = 0.80
     min_fill: float = 0.30
     bias_margin_scale: float = 0.45
@@ -15,6 +24,7 @@ class HTMemConfig:
     root_overlap_ratio: float = 0.93
     free_slot_leaf_fill: bool = True
     free_slot_tau_leaf: float | None = None
+    cold_branch_center_alpha: float = 0.0
     n_prototypes: int = 6
     enable_dynamic_branches: bool = True
     dynamic_novel_quantile: float = 0.20

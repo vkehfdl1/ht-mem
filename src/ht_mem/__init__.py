@@ -35,6 +35,13 @@ from .neural_modules import (
     ResidualMLPExpert,
 )
 from .packed_index import PackedHTMemIndex
+from .partitioners import (
+    compute_informative_fraction,
+    emeans_available,
+    partition_vectors,
+    resolve_emeans_backend,
+    tiered_bounded_leaves,
+)
 from .sparse_encoder import SpladeEncoder
 from .sparse_ht_mem import SparseHTMemConfig, SparseHTMemEngine
 
@@ -63,13 +70,18 @@ __all__ = [
     "balanced_bounded_leaves",
     "balanced_spherical_kmeans",
     "build_sparse_group_prototypes",
+    "compute_informative_fraction",
     "compute_sparse_query_stats",
+    "emeans_available",
     "evaluate_full_metrics",
     "evaluate_rankings",
     "filter_leak_free",
     "fuse_candidate_maps",
     "l2_normalize_np",
+    "partition_vectors",
     "resolve_backbone_dtype",
+    "resolve_emeans_backend",
     "resolve_query_prefix",
     "scores_to_rankings",
+    "tiered_bounded_leaves",
 ]

@@ -19,9 +19,12 @@ from ht_mem import (
     SparseHTMemConfig,
     SparseHTMemEngine,
     assert_zero_leakage,
+    compute_informative_fraction,
     compute_sparse_query_stats,
+    emeans_available,
     l2_normalize_np,
     resolve_backbone_dtype,
+    resolve_emeans_backend,
     resolve_query_prefix,
 )
 
@@ -488,6 +491,144 @@ class TestHTMemEngine(unittest.TestCase):
             assert_zero_leakage(["q1"], ["Hello World"], ["q1"], ["Different Text"])
         with self.assertRaises(AssertionError):
             assert_zero_leakage(["q1"], ["  hello world "], ["q2"], ["Hello World"])
+
+    def test_v42_auto_tiered_emeans_partitioners_and_fallback(self):
+        embs, _ = _make_clustered_corpus(n_docs=320, dim=48, n_clusters=8, seed=91)
+        cfg_small = HTMemConfig(
+            depth=2,
+            n_branches=8,
+            max_leaf_docs=24,
+            partitioner="auto",
+            emeans_min_n=4096,
+            device="cpu",
+        )
+        eng_small = HTMemEngine(cfg_small).fit_index(embs)
+        self.assertEqual(eng_small.index.root_partitioner_used, "balanced_kmeans")
+        self.assertEqual(eng_small.index.structural_stats()["root_partitioner_used"], "balanced_kmeans")
+
+        if emeans_available():
+            backend = resolve_emeans_backend("auto")
+            self.assertIn(backend, ("cuda", "numpy", "torch_cpu"))
+
+            cfg_auto_em = HTMemConfig(
+                depth=2,
+                n_branches=8,
+                max_leaf_docs=24,
+                partitioner="auto",
+                emeans_min_n=200,
+                emeans_nepochs=3.0,
+                device="cpu",
+            )
+            eng_auto_em = HTMemEngine(cfg_auto_em).fit_index(embs)
+            self.assertTrue(eng_auto_em.index.root_partitioner_used.startswith("emeans_softband:"))
+            ids_a, sc_a, _ = eng_auto_em.search(embs[15], beam_branches=6, beam_leaves=16, top_k=5)
+            self.assertEqual(int(ids_a[0]), 15)
+
+            with tempfile.TemporaryDirectory() as tmp:
+                ckpt = os.path.join(tmp, "htmem_v42.pt")
+                eng_auto_em.save(ckpt)
+                reloaded = HTMemEngine.load(ckpt, device="cpu")
+                self.assertEqual(reloaded.index.root_partitioner_used, eng_auto_em.index.root_partitioner_used)
+                self.assertEqual(reloaded.index.partitioner, "auto")
+                ids_r, sc_r, _ = reloaded.search(embs[15], beam_branches=6, beam_leaves=16, top_k=5)
+                self.assertTrue(np.array_equal(ids_a, ids_r))
+                self.assertTrue(np.allclose(sc_a, sc_r, atol=1e-5))
+
+            for mode_name in ("emeans_strict", "emeans_spherical", "hybrid_emeans"):
+                cfg_m = HTMemConfig(
+                    depth=2,
+                    n_branches=8,
+                    max_leaf_docs=24,
+                    partitioner=mode_name,
+                    emeans_nepochs=2.0,
+                    device="cpu",
+                )
+                eng_m = HTMemEngine(cfg_m).fit_index(embs)
+                self.assertTrue(eng_m.index.root_partitioner_used.startswith(f"{mode_name}:"))
+                ids_m, _, _ = eng_m.search(embs[22], beam_branches=6, beam_leaves=16, top_k=5)
+                self.assertEqual(int(ids_m[0]), 22)
+
+            cfg_d3 = HTMemConfig(
+                depth=3,
+                n_branches=8,
+                max_leaf_docs=24,
+                partitioner="auto",
+                emeans_min_n=200,
+                emeans_nepochs=2.0,
+                device="cpu",
+            )
+            eng_d3 = HTMemEngine(cfg_d3).fit_index(embs)
+            self.assertTrue(eng_d3.index.root_partitioner_used.startswith("emeans_softband:"))
+            ids_d3, _, _ = eng_d3.search(embs[9], top_k=5)
+            self.assertEqual(int(ids_d3[0]), 9)
+
+        with patch("ht_mem.partitioners.emeans_available", return_value=False):
+            cfg_fb = HTMemConfig(
+                depth=2,
+                n_branches=8,
+                max_leaf_docs=24,
+                partitioner="emeans_softband",
+                device="cpu",
+            )
+            eng_fb = HTMemEngine(cfg_fb).fit_index(embs)
+            self.assertEqual(eng_fb.index.root_partitioner_used, "balanced_kmeans")
+            ids_fb, _, _ = eng_fb.search(embs[3], beam_branches=6, beam_leaves=16, top_k=5)
+            self.assertEqual(int(ids_fb[0]), 3)
+
+    def test_v42_symmetric_branch_local_centering_cold_search(self):
+        embs, labels = _make_clustered_corpus(n_docs=240, dim=48, n_clusters=6, seed=97)
+        d_sp = _make_sparse_for_labels(labels, vocab=256, seed=98)
+
+        cfg_d2 = HTMemConfig(
+            depth=2,
+            n_branches=6,
+            max_leaf_docs=24,
+            cold_branch_center_alpha=0.35,
+            sparse_scalpel_mode="local_idf_lift",
+            sparse_local_idf_gamma=0.50,
+            device="cpu",
+        )
+        eng_d2 = HTMemEngine(cfg_d2).fit_index(embs, doc_sparse_csr=d_sp)
+        ids_dn, sc_dn, _ = eng_d2.search(embs[19], beam_branches=4, beam_leaves=10, top_k=5)
+        self.assertEqual(int(ids_dn[0]), 19)
+        self.assertTrue(np.all(np.isfinite(sc_dn)))
+
+        ids_du, sc_du, _ = eng_d2.search(embs[19], sparse_query=d_sp[19:20], beam_branches=4, beam_leaves=10, top_k=5)
+        self.assertEqual(int(ids_du[0]), 19)
+        self.assertTrue(np.all(np.isfinite(sc_du)))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ckpt = os.path.join(tmp, "htmem_center.pt")
+            eng_d2.save(ckpt)
+            reloaded = HTMemEngine.load(ckpt, device="cpu")
+            self.assertAlmostEqual(reloaded.index.cold_branch_center_alpha, 0.35, places=6)
+            ids_r, sc_r, _ = reloaded.search(embs[19], sparse_query=d_sp[19:20], beam_branches=4, beam_leaves=10, top_k=5)
+            self.assertTrue(np.array_equal(ids_du, ids_r))
+            self.assertTrue(np.allclose(sc_du, sc_r, atol=1e-5))
+
+        cfg_d3 = HTMemConfig(
+            depth=3,
+            n_branches=6,
+            max_leaf_docs=24,
+            cold_branch_center_alpha=0.35,
+            device="cpu",
+        )
+        eng_d3 = HTMemEngine(cfg_d3).fit_index(embs)
+        ids_d3, sc_d3, _ = eng_d3.search(embs[11], top_k=5)
+        self.assertEqual(int(ids_d3[0]), 11)
+        self.assertTrue(np.all(np.isfinite(sc_d3)))
+
+    def test_v42_corpus_hygiene_informative_fraction(self):
+        self.assertEqual(compute_informative_fraction([]), 0.0)
+        texts = [
+            "Short stub",
+            "A" * 120,
+            "   " + "B" * 85 + "   ",
+            None,
+            "Tiny header",
+        ]
+        self.assertAlmostEqual(compute_informative_fraction(texts, min_chars=80), 0.40, places=6)
+        self.assertAlmostEqual(compute_informative_fraction(["X" * 100, "Y" * 90], min_chars=80), 1.0, places=6)
 
 
 if __name__ == "__main__":

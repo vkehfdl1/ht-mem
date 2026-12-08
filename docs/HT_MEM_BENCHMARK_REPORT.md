@@ -1,5 +1,8 @@
 # HT-MEM: Hierarchical Tree-Structured Hopfield-Delta Fast-Weight Memory
-## 방법론 아키텍처 및 라이브 실측 벤치마크 종합 리포트
+## 방법론 아키텍처 및 라이브 실측 벤치마크 종합 리포트 (Historical Track 1–4 Archive)
+
+> [!NOTE]
+> **Historical Archive (`v3 / v4.0`, Tracks 1–4)**: This report documents the early Track 1–4 research phase (`VectorE2E`, `Hopfield-Delta`, `SoftTree`, `2-Hop`) preserved for reproducibility. Those components were subsequently retired in favor of the pure $O(1)$ content-addressed **`HT-MEM v4.2`** architecture (Auto-Tiered Meta FAIR `e-means` + `TextE2E-O1` + Single-Tree SPLADE Scalpel + Zero-LLM Cold-Start). For current architecture, API, and latest benchmarks (`Tracks 5–15`), see [README.md](../README.md) and [DESIGN_DECISIONS_AND_ABANDONED.md](./DESIGN_DECISIONS_AND_ABANDONED.md).
 
 > [!IMPORTANT]
 > **엄격한 과학적 검증 원칙 (`LEAKAGE = 0`)**: 본 리포트의 모든 수치는 Apple M4 Max(64GB RAM)에서 직접 실행·실측한 결과입니다. 모든 벤치마크에서 `train ∩ test == ∅` (쿼리 ID 및 정규화 텍스트 완전 분리)를 런타임 `assert`로 검증했고, 체크포인트와 퓨전 가중치는 오직 **내부 Validation(`Val`)**에서만 선택했습니다.
