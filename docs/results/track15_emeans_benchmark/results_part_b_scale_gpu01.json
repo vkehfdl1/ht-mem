@@ -1,0 +1,4653 @@
+{
+  "meta": {
+    "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+    "gpu_cc": [
+      12,
+      0
+    ],
+    "torch_version": "2.11.0+cu128",
+    "faiss_version": "1.16.1",
+    "triton_jit_warmup_s": 1.825,
+    "encode_1m_s": 178.7,
+    "n_total_msmarco": 8841823,
+    "n_must_docs": 5165,
+    "n_dev_q": 1000,
+    "n_dl19_q": 43,
+    "seed": 42,
+    "leakage": 0,
+    "total_elapsed_s": 2510.11
+  },
+  "msmarco_300k_depth3": {
+    "tag": "MS MARCO 300k Real Passages (bge-small 384d)",
+    "n_docs": 300000,
+    "dim": 384,
+    "faiss_flat_ceiling": {
+      "dev_metrics": {
+        "MRR@10": 0.7740333333333334,
+        "nDCG@10": 0.8105306102223842,
+        "Recall@10": 0.9349166666666666,
+        "nDCG@20": 0.8168069826794985,
+        "Recall@20": 0.9581666666666667,
+        "nDCG@100": 0.8233747240574746,
+        "Recall@100": 0.9925,
+        "AllGold@10": 0.927
+      },
+      "dl19_metrics": {
+        "MRR@10": 1.0,
+        "nDCG@10": 0.7197296954904956,
+        "Recall@10": 0.20187064384506678,
+        "nDCG@20": 0.7296069077849854,
+        "Recall@20": 0.3381695446006107,
+        "nDCG@100": 0.7783574752615227,
+        "Recall@100": 0.7132122265787738,
+        "AllGold@10": 0.023255813953488372
+      }
+    },
+    "trees": [
+      {
+        "partitioner": "Emeans-Sph-1.5-GPU",
+        "family": "emeans",
+        "backend": "cuda",
+        "nepochs": 1.5,
+        "build_s": 69.695,
+        "health": {
+          "n_docs": 300000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 23,
+          "max_slot": 32,
+          "n_leaves": 12406,
+          "total_leaf_entries": 385697,
+          "overlap_factor": 1.2857,
+          "fill_ratio_pct": 97.15,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.1444,
+          "branch_max_to_mean": 1.4773,
+          "branch_docs_min": 7018,
+          "branch_docs_max": 24774,
+          "leaf_intra_cos_mean": 0.808455,
+          "leaf_spherical_mse": 0.191545,
+          "leaf_l2_mse": 0.383091,
+          "root_quality": {
+            "k": 23,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.713616,
+            "spherical_mse": 0.286384,
+            "l2_mse": 0.572767,
+            "median_margin": 0.031314,
+            "pre_ov_gini": 0.147872,
+            "pre_ov_max_to_mean": 1.463183,
+            "pre_ov_min": 5518,
+            "pre_ov_max": 19085
+          },
+          "total_dense_ram_mb": 652.348,
+          "total_ram_with_sparse_mb": 583.626,
+          "build_timing": {
+            "total_s": 69.55,
+            "root_cluster_s": 0.206,
+            "root_overlap_s": 0.0604,
+            "mid_cluster_s": 0.4919,
+            "leaf_cluster_s": 57.4149,
+            "leaf_fill_s": 1.2048,
+            "prototypes_s": 6.4627,
+            "pack_s": 2.9665
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 1.3471,
+            "cpu_1q_4t": {
+              "mean_ms": 1.3593,
+              "p50_ms": 1.3546,
+              "p95_ms": 1.4136
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7363170634920634,
+              "nDCG@10": 0.7665761040539525,
+              "Recall@10": 0.8749166666666667,
+              "nDCG@20": 0.7713370686983005,
+              "Recall@20": 0.8921666666666668,
+              "nDCG@100": 0.7765760660050233,
+              "Recall@100": 0.9191666666666667,
+              "AllGold@10": 0.865
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6765707073862524,
+              "Recall@10": 0.17925186661909448,
+              "nDCG@20": 0.6904105431527133,
+              "Recall@20": 0.3096932483110358,
+              "nDCG@100": 0.7175297238442664,
+              "Recall@100": 0.6359015486450657,
+              "AllGold@10": 0.0
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 2.0201,
+            "cpu_1q_4t": {
+              "mean_ms": 1.7504,
+              "p50_ms": 1.739,
+              "p95_ms": 1.8505
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7405059523809523,
+              "nDCG@10": 0.7722108440946286,
+              "Recall@10": 0.8849166666666666,
+              "nDCG@20": 0.7771100784359237,
+              "Recall@20": 0.9026666666666667,
+              "nDCG@100": 0.7824975924188354,
+              "Recall@100": 0.9306666666666668,
+              "AllGold@10": 0.875
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6779140959800314,
+              "Recall@10": 0.18506582010746656,
+              "nDCG@20": 0.6925970192304018,
+              "Recall@20": 0.31980539173150624,
+              "nDCG@100": 0.7265621885518816,
+              "Recall@100": 0.6575055569967879,
+              "AllGold@10": 0.023255813953488372
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "Emeans-Sph-2.5-GPU",
+        "family": "emeans",
+        "backend": "cuda",
+        "nepochs": 2.5,
+        "build_s": 61.631,
+        "health": {
+          "n_docs": 300000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 23,
+          "max_slot": 32,
+          "n_leaves": 12877,
+          "total_leaf_entries": 394336,
+          "overlap_factor": 1.3145,
+          "fill_ratio_pct": 95.7,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.1524,
+          "branch_max_to_mean": 1.4786,
+          "branch_docs_min": 6767,
+          "branch_docs_max": 25351,
+          "leaf_intra_cos_mean": 0.810457,
+          "leaf_spherical_mse": 0.189543,
+          "leaf_l2_mse": 0.379086,
+          "root_quality": {
+            "k": 23,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.713956,
+            "spherical_mse": 0.286044,
+            "l2_mse": 0.572088,
+            "median_margin": 0.032932,
+            "pre_ov_gini": 0.15424,
+            "pre_ov_max_to_mean": 1.47959,
+            "pre_ov_min": 5362,
+            "pre_ov_max": 19299
+          },
+          "total_dense_ram_mb": 671.453,
+          "total_ram_with_sparse_mb": 605.776,
+          "build_timing": {
+            "total_s": 61.4984,
+            "root_cluster_s": 0.1031,
+            "root_overlap_s": 0.0637,
+            "mid_cluster_s": 0.4873,
+            "leaf_cluster_s": 53.0431,
+            "leaf_fill_s": 1.2055,
+            "prototypes_s": 4.6566,
+            "pack_s": 1.5109
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 1.337,
+            "cpu_1q_4t": {
+              "mean_ms": 1.3701,
+              "p50_ms": 1.3645,
+              "p95_ms": 1.4574
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7248563492063492,
+              "nDCG@10": 0.7566878509682529,
+              "Recall@10": 0.8684166666666666,
+              "nDCG@20": 0.7618161420854561,
+              "Recall@20": 0.8871666666666668,
+              "nDCG@100": 0.7669267062801653,
+              "Recall@100": 0.9141666666666668,
+              "AllGold@10": 0.859
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6599563686778301,
+              "Recall@10": 0.1818118218233434,
+              "nDCG@20": 0.6729162816814847,
+              "Recall@20": 0.3114865283189815,
+              "nDCG@100": 0.7076464736479399,
+              "Recall@100": 0.6377616969016078,
+              "AllGold@10": 0.023255813953488372
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 2.0041,
+            "cpu_1q_4t": {
+              "mean_ms": 1.8116,
+              "p50_ms": 1.798,
+              "p95_ms": 1.9083
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7395825396825396,
+              "nDCG@10": 0.7723219954212704,
+              "Recall@10": 0.8874166666666666,
+              "nDCG@20": 0.7775695764179178,
+              "Recall@20": 0.9066666666666667,
+              "nDCG@100": 0.7828770718526799,
+              "Recall@100": 0.9346666666666668,
+              "AllGold@10": 0.878
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6774445802195845,
+              "Recall@10": 0.1853132223835675,
+              "nDCG@20": 0.6926377588667141,
+              "Recall@20": 0.31771576419938014,
+              "nDCG@100": 0.727801521920234,
+              "Recall@100": 0.6581732303702551,
+              "AllGold@10": 0.023255813953488372
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "Emeans-Sph-5.0-GPU",
+        "family": "emeans",
+        "backend": "cuda",
+        "nepochs": 5.0,
+        "build_s": 65.205,
+        "health": {
+          "n_docs": 300000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 23,
+          "max_slot": 32,
+          "n_leaves": 12960,
+          "total_leaf_entries": 395075,
+          "overlap_factor": 1.3169,
+          "fill_ratio_pct": 95.26,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.1226,
+          "branch_max_to_mean": 1.4004,
+          "branch_docs_min": 7435,
+          "branch_docs_max": 24055,
+          "leaf_intra_cos_mean": 0.811384,
+          "leaf_spherical_mse": 0.188616,
+          "leaf_l2_mse": 0.377231,
+          "root_quality": {
+            "k": 23,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.713781,
+            "spherical_mse": 0.286219,
+            "l2_mse": 0.572438,
+            "median_margin": 0.031817,
+            "pre_ov_gini": 0.127984,
+            "pre_ov_max_to_mean": 1.40208,
+            "pre_ov_min": 6176,
+            "pre_ov_max": 18288
+          },
+          "total_dense_ram_mb": 676.095,
+          "total_ram_with_sparse_mb": 609.68,
+          "build_timing": {
+            "total_s": 65.0643,
+            "root_cluster_s": 0.0999,
+            "root_overlap_s": 0.0632,
+            "mid_cluster_s": 0.5626,
+            "leaf_cluster_s": 58.0179,
+            "leaf_fill_s": 1.2492,
+            "prototypes_s": 3.741,
+            "pack_s": 0.9012
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 1.3329,
+            "cpu_1q_4t": {
+              "mean_ms": 1.3509,
+              "p50_ms": 1.3485,
+              "p95_ms": 1.4168
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7285460317460317,
+              "nDCG@10": 0.7603744684521844,
+              "Recall@10": 0.8719166666666667,
+              "nDCG@20": 0.7661674673192774,
+              "Recall@20": 0.8931666666666668,
+              "nDCG@100": 0.7711157013954847,
+              "Recall@100": 0.9191666666666667,
+              "AllGold@10": 0.863
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6950106607110275,
+              "Recall@10": 0.19027930765488532,
+              "nDCG@20": 0.7059079565611087,
+              "Recall@20": 0.32224644704043065,
+              "nDCG@100": 0.7353075865549616,
+              "Recall@100": 0.6567290315798809,
+              "AllGold@10": 0.023255813953488372
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 1.9975,
+            "cpu_1q_4t": {
+              "mean_ms": 1.7529,
+              "p50_ms": 1.7498,
+              "p95_ms": 1.8264
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7409559523809524,
+              "nDCG@10": 0.7735978510497498,
+              "Recall@10": 0.8879166666666666,
+              "nDCG@20": 0.7796243661792691,
+              "Recall@20": 0.9101666666666668,
+              "nDCG@100": 0.7849658410506456,
+              "Recall@100": 0.9381666666666667,
+              "AllGold@10": 0.879
+            },
+            "dl19_metrics": {
+              "MRR@10": 1.0,
+              "nDCG@10": 0.7087486014723475,
+              "Recall@10": 0.19589343622794508,
+              "nDCG@20": 0.7200948306978128,
+              "Recall@20": 0.3303996719260301,
+              "nDCG@100": 0.758117358023825,
+              "Recall@100": 0.6799297642189377,
+              "AllGold@10": 0.023255813953488372
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "Hybrid-Emeans-2.5-GPU",
+        "family": "hybrid_emeans",
+        "backend": "cuda",
+        "nepochs": 2.5,
+        "build_s": 73.296,
+        "health": {
+          "n_docs": 300000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 23,
+          "max_slot": 32,
+          "n_leaves": 13500,
+          "total_leaf_entries": 414111,
+          "overlap_factor": 1.3804,
+          "fill_ratio_pct": 95.86,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.0846,
+          "branch_max_to_mean": 1.2724,
+          "branch_docs_min": 9571,
+          "branch_docs_max": 22909,
+          "leaf_intra_cos_mean": 0.8109,
+          "leaf_spherical_mse": 0.1891,
+          "leaf_l2_mse": 0.3782,
+          "root_quality": {
+            "k": 23,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.713294,
+            "spherical_mse": 0.286706,
+            "l2_mse": 0.573413,
+            "median_margin": 0.03093,
+            "pre_ov_gini": 0.056971,
+            "pre_ov_max_to_mean": 1.440107,
+            "pre_ov_min": 8217,
+            "pre_ov_max": 18784
+          },
+          "total_dense_ram_mb": 695.561,
+          "total_ram_with_sparse_mb": 635.075,
+          "build_timing": {
+            "total_s": 73.1639,
+            "root_cluster_s": 0.1344,
+            "root_overlap_s": 0.0629,
+            "mid_cluster_s": 0.6237,
+            "leaf_cluster_s": 66.4722,
+            "leaf_fill_s": 1.1738,
+            "prototypes_s": 3.2617,
+            "pack_s": 0.997
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 1.3364,
+            "cpu_1q_4t": {
+              "mean_ms": 1.3944,
+              "p50_ms": 1.3903,
+              "p95_ms": 1.5087
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7193892857142857,
+              "nDCG@10": 0.752350753234915,
+              "Recall@10": 0.8650833333333332,
+              "nDCG@20": 0.7576081172464662,
+              "Recall@20": 0.8843333333333333,
+              "nDCG@100": 0.7624904817420677,
+              "Recall@100": 0.91,
+              "AllGold@10": 0.857
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6810611446604855,
+              "Recall@10": 0.18579256429351307,
+              "nDCG@20": 0.6934163487301181,
+              "Recall@20": 0.3145122789937383,
+              "nDCG@100": 0.7232948752351652,
+              "Recall@100": 0.6456727114405328,
+              "AllGold@10": 0.0
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 2.0032,
+            "cpu_1q_4t": {
+              "mean_ms": 1.77,
+              "p50_ms": 1.764,
+              "p95_ms": 1.8756
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7369765873015873,
+              "nDCG@10": 0.7705641153162566,
+              "Recall@10": 0.8865833333333333,
+              "nDCG@20": 0.7754524263306953,
+              "Recall@20": 0.9045,
+              "nDCG@100": 0.7809529215013457,
+              "Recall@100": 0.9328333333333333,
+              "AllGold@10": 0.878
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6830485222949906,
+              "Recall@10": 0.18773054878963708,
+              "nDCG@20": 0.696282701805864,
+              "Recall@20": 0.31645026348986227,
+              "nDCG@100": 0.7302857755274103,
+              "Recall@100": 0.6560986301417515,
+              "AllGold@10": 0.0
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "BalEmeans-Strict-3-GPU",
+        "family": "bal_emeans",
+        "backend": "cuda",
+        "nepochs": 3,
+        "build_s": 64.163,
+        "health": {
+          "n_docs": 300000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 23,
+          "max_slot": 32,
+          "n_leaves": 14314,
+          "total_leaf_entries": 453320,
+          "overlap_factor": 1.5111,
+          "fill_ratio_pct": 98.97,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.0454,
+          "branch_max_to_mean": 1.1869,
+          "branch_docs_min": 17113,
+          "branch_docs_max": 23394,
+          "leaf_intra_cos_mean": 0.808291,
+          "leaf_spherical_mse": 0.191709,
+          "leaf_l2_mse": 0.383418,
+          "root_quality": {
+            "k": 23,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.713172,
+            "spherical_mse": 0.286828,
+            "l2_mse": 0.573657,
+            "median_margin": 0.031504,
+            "pre_ov_gini": 0.003608,
+            "pre_ov_max_to_mean": 1.01614,
+            "pre_ov_min": 12905,
+            "pre_ov_max": 13254
+          },
+          "total_dense_ram_mb": 722.502,
+          "total_ram_with_sparse_mb": 673.355,
+          "build_timing": {
+            "total_s": 64.0229,
+            "root_cluster_s": 0.2251,
+            "root_overlap_s": 0.0621,
+            "mid_cluster_s": 2.8527,
+            "leaf_cluster_s": 54.6974,
+            "leaf_fill_s": 1.2788,
+            "prototypes_s": 3.3122,
+            "pack_s": 1.1692
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 1.3582,
+            "cpu_1q_4t": {
+              "mean_ms": 1.2913,
+              "p50_ms": 1.2811,
+              "p95_ms": 1.3933
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7287813492063492,
+              "nDCG@10": 0.7612458811849617,
+              "Recall@10": 0.8754166666666666,
+              "nDCG@20": 0.7664555610409969,
+              "Recall@20": 0.8945,
+              "nDCG@100": 0.77160126113561,
+              "Recall@100": 0.9215,
+              "AllGold@10": 0.866
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6695714874562679,
+              "Recall@10": 0.18006926433523188,
+              "nDCG@20": 0.680595845272303,
+              "Recall@20": 0.3131014961691821,
+              "nDCG@100": 0.7130507576931228,
+              "Recall@100": 0.634184976092838,
+              "AllGold@10": 0.0
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 2.0371,
+            "cpu_1q_4t": {
+              "mean_ms": 1.6293,
+              "p50_ms": 1.6263,
+              "p95_ms": 1.687
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7355436507936508,
+              "nDCG@10": 0.7691929117619485,
+              "Recall@10": 0.8864166666666666,
+              "nDCG@20": 0.7744575907296286,
+              "Recall@20": 0.9056666666666667,
+              "nDCG@100": 0.779900329950656,
+              "Recall@100": 0.934,
+              "AllGold@10": 0.877
+            },
+            "dl19_metrics": {
+              "MRR@10": 1.0,
+              "nDCG@10": 0.6973267228993371,
+              "Recall@10": 0.18898936646050327,
+              "nDCG@20": 0.7110310210065753,
+              "Recall@20": 0.32563949009015475,
+              "nDCG@100": 0.7452214315805717,
+              "Recall@100": 0.6642021037669298,
+              "AllGold@10": 0.0
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "BalEmeans-Strict-5-GPU",
+        "family": "bal_emeans",
+        "backend": "cuda",
+        "nepochs": 5,
+        "build_s": 65.034,
+        "health": {
+          "n_docs": 300000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 23,
+          "max_slot": 32,
+          "n_leaves": 14301,
+          "total_leaf_entries": 453651,
+          "overlap_factor": 1.5122,
+          "fill_ratio_pct": 99.13,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.0455,
+          "branch_max_to_mean": 1.1844,
+          "branch_docs_min": 17277,
+          "branch_docs_max": 23361,
+          "leaf_intra_cos_mean": 0.809448,
+          "leaf_spherical_mse": 0.190552,
+          "leaf_l2_mse": 0.381104,
+          "root_quality": {
+            "k": 23,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.71321,
+            "spherical_mse": 0.28679,
+            "l2_mse": 0.57358,
+            "median_margin": 0.031199,
+            "pre_ov_gini": 0.003151,
+            "pre_ov_max_to_mean": 1.015373,
+            "pre_ov_min": 12930,
+            "pre_ov_max": 13244
+          },
+          "total_dense_ram_mb": 722.53,
+          "total_ram_with_sparse_mb": 672.744,
+          "build_timing": {
+            "total_s": 64.8993,
+            "root_cluster_s": 0.2687,
+            "root_overlap_s": 0.0624,
+            "mid_cluster_s": 4.4775,
+            "leaf_cluster_s": 54.189,
+            "leaf_fill_s": 1.2678,
+            "prototypes_s": 3.2446,
+            "pack_s": 0.9505
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 1.3589,
+            "cpu_1q_4t": {
+              "mean_ms": 1.3079,
+              "p50_ms": 1.2926,
+              "p95_ms": 1.4251
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7227107142857142,
+              "nDCG@10": 0.7557668828342078,
+              "Recall@10": 0.8694166666666666,
+              "nDCG@20": 0.761887739140711,
+              "Recall@20": 0.892,
+              "nDCG@100": 0.7670320448581203,
+              "Recall@100": 0.919,
+              "AllGold@10": 0.861
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6910419786150103,
+              "Recall@10": 0.18413895795714638,
+              "nDCG@20": 0.7000615333037343,
+              "Recall@20": 0.3142236709259402,
+              "nDCG@100": 0.7234329961293398,
+              "Recall@100": 0.6328759483957143,
+              "AllGold@10": 0.023255813953488372
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 2.038,
+            "cpu_1q_4t": {
+              "mean_ms": 1.69,
+              "p50_ms": 1.6867,
+              "p95_ms": 1.7641
+            },
+            "dev_metrics": {
+              "MRR@10": 0.736554761904762,
+              "nDCG@10": 0.7706384762046589,
+              "Recall@10": 0.8869166666666666,
+              "nDCG@20": 0.7769643365690094,
+              "Recall@20": 0.9101666666666668,
+              "nDCG@100": 0.7828010086496255,
+              "Recall@100": 0.9405,
+              "AllGold@10": 0.879
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6901704292563345,
+              "Recall@10": 0.19020031372161939,
+              "nDCG@20": 0.7016929408496123,
+              "Recall@20": 0.3209796561579274,
+              "nDCG@100": 0.7331894267695919,
+              "Recall@100": 0.6569056941233151,
+              "AllGold@10": 0.023255813953488372
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "Lloyd-25ep-GPU",
+        "family": "lloyd",
+        "backend": "cuda",
+        "nepochs": 2.5,
+        "build_s": 53.29,
+        "health": {
+          "n_docs": 300000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 25,
+          "max_slot": 32,
+          "n_leaves": 12020,
+          "total_leaf_entries": 378308,
+          "overlap_factor": 1.261,
+          "fill_ratio_pct": 98.35,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.1349,
+          "branch_max_to_mean": 1.3755,
+          "branch_docs_min": 7250,
+          "branch_docs_max": 20815,
+          "leaf_intra_cos_mean": 0.8068,
+          "leaf_spherical_mse": 0.1932,
+          "leaf_l2_mse": 0.3864,
+          "root_quality": {
+            "k": 25,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.715185,
+            "spherical_mse": 0.284815,
+            "l2_mse": 0.569631,
+            "median_margin": 0.031716,
+            "pre_ov_gini": 0.139806,
+            "pre_ov_max_to_mean": 1.4595,
+            "pre_ov_min": 6207,
+            "pre_ov_max": 17514
+          },
+          "total_dense_ram_mb": 628.657,
+          "total_ram_with_sparse_mb": 565.491,
+          "build_timing": {
+            "total_s": 53.1552,
+            "root_cluster_s": 0.0837,
+            "root_overlap_s": 0.0704,
+            "mid_cluster_s": 0.2049,
+            "leaf_cluster_s": 46.647,
+            "leaf_fill_s": 1.064,
+            "prototypes_s": 3.8335,
+            "pack_s": 0.8027
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 1.3519,
+            "cpu_1q_4t": {
+              "mean_ms": 1.3438,
+              "p50_ms": 1.3433,
+              "p95_ms": 1.3992
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7286130952380951,
+              "nDCG@10": 0.7616354654685614,
+              "Recall@10": 0.8769166666666667,
+              "nDCG@20": 0.7666888843013258,
+              "Recall@20": 0.8955,
+              "nDCG@100": 0.7717717291655297,
+              "Recall@100": 0.9221666666666667,
+              "AllGold@10": 0.868
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6766200487004509,
+              "Recall@10": 0.17714657410891654,
+              "nDCG@20": 0.6942790608591679,
+              "Recall@20": 0.3051305619926406,
+              "nDCG@100": 0.7297305275327229,
+              "Recall@100": 0.6399761797456125,
+              "AllGold@10": 0.0
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 2.0268,
+            "cpu_1q_4t": {
+              "mean_ms": 1.7884,
+              "p50_ms": 1.7566,
+              "p95_ms": 2.0528
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7398880952380953,
+              "nDCG@10": 0.7736609751806283,
+              "Recall@10": 0.8904166666666666,
+              "nDCG@20": 0.7790452114401066,
+              "Recall@20": 0.91,
+              "nDCG@100": 0.7843254941248056,
+              "Recall@100": 0.9376666666666668,
+              "AllGold@10": 0.882
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6801834079549818,
+              "Recall@10": 0.1793319608811415,
+              "nDCG@20": 0.6971332649347836,
+              "Recall@20": 0.3091155057969807,
+              "nDCG@100": 0.737287370317263,
+              "Recall@100": 0.6543020307854094,
+              "AllGold@10": 0.0
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "Emeans-Sph-1.5-CPU",
+        "family": "emeans",
+        "backend": "numpy",
+        "nepochs": 1.5,
+        "build_s": 66.901,
+        "health": {
+          "n_docs": 300000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 23,
+          "max_slot": 32,
+          "n_leaves": 12412,
+          "total_leaf_entries": 385599,
+          "overlap_factor": 1.2853,
+          "fill_ratio_pct": 97.08,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.1267,
+          "branch_max_to_mean": 1.4095,
+          "branch_docs_min": 7502,
+          "branch_docs_max": 23631,
+          "leaf_intra_cos_mean": 0.808379,
+          "leaf_spherical_mse": 0.191621,
+          "leaf_l2_mse": 0.383242,
+          "root_quality": {
+            "k": 23,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.713864,
+            "spherical_mse": 0.286136,
+            "l2_mse": 0.572273,
+            "median_margin": 0.031832,
+            "pre_ov_gini": 0.132047,
+            "pre_ov_max_to_mean": 1.43589,
+            "pre_ov_min": 6270,
+            "pre_ov_max": 18729
+          },
+          "total_dense_ram_mb": 641.992,
+          "total_ram_with_sparse_mb": 583.909,
+          "build_timing": {
+            "total_s": 66.7645,
+            "root_cluster_s": 0.2532,
+            "root_overlap_s": 0.3641,
+            "mid_cluster_s": 2.8077,
+            "leaf_cluster_s": 50.771,
+            "leaf_fill_s": 1.1637,
+            "prototypes_s": 10.1545,
+            "pack_s": 0.8162
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 1.3475,
+            "cpu_1q_4t": {
+              "mean_ms": 1.3478,
+              "p50_ms": 1.3139,
+              "p95_ms": 1.5758
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7303400793650793,
+              "nDCG@10": 0.762105231194919,
+              "Recall@10": 0.8739166666666667,
+              "nDCG@20": 0.7666832988045712,
+              "Recall@20": 0.8905,
+              "nDCG@100": 0.7712567563485389,
+              "Recall@100": 0.9141666666666668,
+              "AllGold@10": 0.865
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6689001045115054,
+              "Recall@10": 0.17182742517274632,
+              "nDCG@20": 0.6793941493868854,
+              "Recall@20": 0.3024574635918059,
+              "nDCG@100": 0.7110665007165465,
+              "Recall@100": 0.6352851473938551,
+              "AllGold@10": 0.0
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 2.0201,
+            "cpu_1q_4t": {
+              "mean_ms": 1.6911,
+              "p50_ms": 1.6823,
+              "p95_ms": 1.7813
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7449103174603176,
+              "nDCG@10": 0.7775617672748496,
+              "Recall@10": 0.8924166666666666,
+              "nDCG@20": 0.7824077788788824,
+              "Recall@20": 0.9101666666666668,
+              "nDCG@100": 0.7875498514283179,
+              "Recall@100": 0.9371666666666667,
+              "AllGold@10": 0.883
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6682053977868474,
+              "Recall@10": 0.17182742517274632,
+              "nDCG@20": 0.682271533077161,
+              "Recall@20": 0.3057085939915713,
+              "nDCG@100": 0.7186032425533588,
+              "Recall@100": 0.6503485464378597,
+              "AllGold@10": 0.0
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "Emeans-Sph-2.5-CPU",
+        "family": "emeans",
+        "backend": "numpy",
+        "nepochs": 2.5,
+        "build_s": 60.575,
+        "health": {
+          "n_docs": 300000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 23,
+          "max_slot": 32,
+          "n_leaves": 12840,
+          "total_leaf_entries": 393304,
+          "overlap_factor": 1.311,
+          "fill_ratio_pct": 95.72,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.1242,
+          "branch_max_to_mean": 1.3741,
+          "branch_docs_min": 7864,
+          "branch_docs_max": 23498,
+          "leaf_intra_cos_mean": 0.810337,
+          "leaf_spherical_mse": 0.189663,
+          "leaf_l2_mse": 0.379326,
+          "root_quality": {
+            "k": 23,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.714043,
+            "spherical_mse": 0.285957,
+            "l2_mse": 0.571913,
+            "median_margin": 0.033053,
+            "pre_ov_gini": 0.133874,
+            "pre_ov_max_to_mean": 1.429297,
+            "pre_ov_min": 6431,
+            "pre_ov_max": 18643
+          },
+          "total_dense_ram_mb": 665.529,
+          "total_ram_with_sparse_mb": 604.036,
+          "build_timing": {
+            "total_s": 60.4408,
+            "root_cluster_s": 0.341,
+            "root_overlap_s": 0.0593,
+            "mid_cluster_s": 1.1465,
+            "leaf_cluster_s": 52.8694,
+            "leaf_fill_s": 1.2003,
+            "prototypes_s": 3.5731,
+            "pack_s": 0.8273
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 1.3363,
+            "cpu_1q_4t": {
+              "mean_ms": 1.3632,
+              "p50_ms": 1.3477,
+              "p95_ms": 1.4943
+            },
+            "dev_metrics": {
+              "MRR@10": 0.725236507936508,
+              "nDCG@10": 0.7570338538971703,
+              "Recall@10": 0.8684166666666666,
+              "nDCG@20": 0.7629138703226033,
+              "Recall@20": 0.8901666666666668,
+              "nDCG@100": 0.7684612089838347,
+              "Recall@100": 0.9191666666666667,
+              "AllGold@10": 0.859
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6786294309173534,
+              "Recall@10": 0.17889364874015662,
+              "nDCG@20": 0.6913399506005088,
+              "Recall@20": 0.30855635755730326,
+              "nDCG@100": 0.7199937986955758,
+              "Recall@100": 0.6411687060099556,
+              "AllGold@10": 0.0
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 2.0031,
+            "cpu_1q_4t": {
+              "mean_ms": 1.7451,
+              "p50_ms": 1.7421,
+              "p95_ms": 1.8311
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7456702380952381,
+              "nDCG@10": 0.778252461424421,
+              "Recall@10": 0.8924166666666666,
+              "nDCG@20": 0.7838605346994098,
+              "Recall@20": 0.9131666666666668,
+              "nDCG@100": 0.7894588173183557,
+              "Recall@100": 0.9421666666666667,
+              "AllGold@10": 0.883
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6840542863861409,
+              "Recall@10": 0.1859239967526917,
+              "nDCG@20": 0.6953524285529756,
+              "Recall@20": 0.3155458589866287,
+              "nDCG@100": 0.731421295281195,
+              "Recall@100": 0.6594817945836797,
+              "AllGold@10": 0.023255813953488372
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "Emeans-Sph-5.0-CPU",
+        "family": "emeans",
+        "backend": "numpy",
+        "nepochs": 5.0,
+        "build_s": 62.541,
+        "health": {
+          "n_docs": 300000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 23,
+          "max_slot": 32,
+          "n_leaves": 12982,
+          "total_leaf_entries": 394913,
+          "overlap_factor": 1.3164,
+          "fill_ratio_pct": 95.06,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.1169,
+          "branch_max_to_mean": 1.3413,
+          "branch_docs_min": 7786,
+          "branch_docs_max": 23030,
+          "leaf_intra_cos_mean": 0.811638,
+          "leaf_spherical_mse": 0.188362,
+          "leaf_l2_mse": 0.376725,
+          "root_quality": {
+            "k": 23,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.71388,
+            "spherical_mse": 0.28612,
+            "l2_mse": 0.57224,
+            "median_margin": 0.031954,
+            "pre_ov_gini": 0.119875,
+            "pre_ov_max_to_mean": 1.379003,
+            "pre_ov_min": 6416,
+            "pre_ov_max": 17987
+          },
+          "total_dense_ram_mb": 678.548,
+          "total_ram_with_sparse_mb": 610.714,
+          "build_timing": {
+            "total_s": 62.4085,
+            "root_cluster_s": 0.6377,
+            "root_overlap_s": 0.065,
+            "mid_cluster_s": 1.4229,
+            "leaf_cluster_s": 54.2012,
+            "leaf_fill_s": 1.174,
+            "prototypes_s": 3.6444,
+            "pack_s": 0.8426
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 1.3314,
+            "cpu_1q_4t": {
+              "mean_ms": 1.415,
+              "p50_ms": 1.3946,
+              "p95_ms": 1.5553
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7255559523809524,
+              "nDCG@10": 0.7570145832231134,
+              "Recall@10": 0.8689166666666667,
+              "nDCG@20": 0.7620478114424644,
+              "Recall@20": 0.8871666666666668,
+              "nDCG@100": 0.7666943149635352,
+              "Recall@100": 0.9111666666666668,
+              "AllGold@10": 0.859
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6614704861708641,
+              "Recall@10": 0.17334643665888674,
+              "nDCG@20": 0.6676951768829523,
+              "Recall@20": 0.3000133780058568,
+              "nDCG@100": 0.7000188844590007,
+              "Recall@100": 0.627740937091124,
+              "AllGold@10": 0.0
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 1.9954,
+            "cpu_1q_4t": {
+              "mean_ms": 1.8124,
+              "p50_ms": 1.8059,
+              "p95_ms": 1.9244
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7417503968253968,
+              "nDCG@10": 0.7745042180786413,
+              "Recall@10": 0.8894166666666666,
+              "nDCG@20": 0.7800212246167788,
+              "Recall@20": 0.9096666666666667,
+              "nDCG@100": 0.784636804090052,
+              "Recall@100": 0.9336666666666668,
+              "AllGold@10": 0.88
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9825581395348837,
+              "nDCG@10": 0.6733096550487779,
+              "Recall@10": 0.17751053521423016,
+              "nDCG@20": 0.686307504362797,
+              "Recall@20": 0.3100640888089616,
+              "nDCG@100": 0.7209126231076878,
+              "Recall@100": 0.6511831770669511,
+              "AllGold@10": 0.0
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "BalEmeans-Strict-3-CPU",
+        "family": "bal_emeans",
+        "backend": "numpy",
+        "nepochs": 3,
+        "build_s": 56.899,
+        "health": {
+          "n_docs": 300000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 23,
+          "max_slot": 32,
+          "n_leaves": 14312,
+          "total_leaf_entries": 453230,
+          "overlap_factor": 1.5108,
+          "fill_ratio_pct": 98.96,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.0459,
+          "branch_max_to_mean": 1.1278,
+          "branch_docs_min": 16700,
+          "branch_docs_max": 22225,
+          "leaf_intra_cos_mean": 0.808218,
+          "leaf_spherical_mse": 0.191782,
+          "leaf_l2_mse": 0.383565,
+          "root_quality": {
+            "k": 23,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.71335,
+            "spherical_mse": 0.28665,
+            "l2_mse": 0.5733,
+            "median_margin": 0.030875,
+            "pre_ov_gini": 0.002509,
+            "pre_ov_max_to_mean": 1.008473,
+            "pre_ov_min": 12967,
+            "pre_ov_max": 13154
+          },
+          "total_dense_ram_mb": 721.693,
+          "total_ram_with_sparse_mb": 673.261,
+          "build_timing": {
+            "total_s": 56.7634,
+            "root_cluster_s": 0.3319,
+            "root_overlap_s": 0.0634,
+            "mid_cluster_s": 0.903,
+            "leaf_cluster_s": 49.6781,
+            "leaf_fill_s": 1.2067,
+            "prototypes_s": 3.1715,
+            "pack_s": 0.9921
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 1.3575,
+            "cpu_1q_4t": {
+              "mean_ms": 1.2897,
+              "p50_ms": 1.2745,
+              "p95_ms": 1.3902
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7145392857142858,
+              "nDCG@10": 0.7471580392794912,
+              "Recall@10": 0.8589166666666667,
+              "nDCG@20": 0.7525944126585371,
+              "Recall@20": 0.8786666666666667,
+              "nDCG@100": 0.7575010285241831,
+              "Recall@100": 0.9043333333333332,
+              "AllGold@10": 0.851
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.670188106830654,
+              "Recall@10": 0.1700567486906762,
+              "nDCG@20": 0.6805177360022678,
+              "Recall@20": 0.2978313485998578,
+              "nDCG@100": 0.707652904244932,
+              "Recall@100": 0.6279910570763213,
+              "AllGold@10": 0.0
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 2.0363,
+            "cpu_1q_4t": {
+              "mean_ms": 1.6437,
+              "p50_ms": 1.6385,
+              "p95_ms": 1.7247
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7264420634920634,
+              "nDCG@10": 0.7605169775986237,
+              "Recall@10": 0.8769166666666667,
+              "nDCG@20": 0.7663190337653633,
+              "Recall@20": 0.8981666666666668,
+              "nDCG@100": 0.7712988950443769,
+              "Recall@100": 0.9241666666666667,
+              "AllGold@10": 0.869
+            },
+            "dl19_metrics": {
+              "MRR@10": 1.0,
+              "nDCG@10": 0.6808800180523259,
+              "Recall@10": 0.1736345662219821,
+              "nDCG@20": 0.6917453889828439,
+              "Recall@20": 0.3024202884769675,
+              "nDCG@100": 0.7203367385734116,
+              "Recall@100": 0.6354971704184292,
+              "AllGold@10": 0.0
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "BalEmeans-Strict-5-CPU",
+        "family": "bal_emeans",
+        "backend": "numpy",
+        "nepochs": 5,
+        "build_s": 61.509,
+        "health": {
+          "n_docs": 300000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 23,
+          "max_slot": 32,
+          "n_leaves": 14321,
+          "total_leaf_entries": 454529,
+          "overlap_factor": 1.5151,
+          "fill_ratio_pct": 99.18,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.0459,
+          "branch_max_to_mean": 1.1287,
+          "branch_docs_min": 16828,
+          "branch_docs_max": 22305,
+          "leaf_intra_cos_mean": 0.809233,
+          "leaf_spherical_mse": 0.190767,
+          "leaf_l2_mse": 0.381533,
+          "root_quality": {
+            "k": 23,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.713368,
+            "spherical_mse": 0.286632,
+            "l2_mse": 0.573265,
+            "median_margin": 0.030786,
+            "pre_ov_gini": 0.003837,
+            "pre_ov_max_to_mean": 1.013763,
+            "pre_ov_min": 12897,
+            "pre_ov_max": 13223
+          },
+          "total_dense_ram_mb": 722.035,
+          "total_ram_with_sparse_mb": 673.684,
+          "build_timing": {
+            "total_s": 61.3756,
+            "root_cluster_s": 0.5805,
+            "root_overlap_s": 0.0626,
+            "mid_cluster_s": 1.407,
+            "leaf_cluster_s": 53.4684,
+            "leaf_fill_s": 1.222,
+            "prototypes_s": 3.1802,
+            "pack_s": 1.0351
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 1.3593,
+            "cpu_1q_4t": {
+              "mean_ms": 1.2613,
+              "p50_ms": 1.256,
+              "p95_ms": 1.3121
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7109448412698413,
+              "nDCG@10": 0.7439959299584216,
+              "Recall@10": 0.8569166666666667,
+              "nDCG@20": 0.7486702548814447,
+              "Recall@20": 0.8738333333333332,
+              "nDCG@100": 0.7536333909276265,
+              "Recall@100": 0.8995,
+              "AllGold@10": 0.849
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6731233638754169,
+              "Recall@10": 0.1736853154068233,
+              "nDCG@20": 0.6865810311388459,
+              "Recall@20": 0.30314171206647844,
+              "nDCG@100": 0.7127962394070376,
+              "Recall@100": 0.6322093657873064,
+              "AllGold@10": 0.0
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 2.0389,
+            "cpu_1q_4t": {
+              "mean_ms": 1.612,
+              "p50_ms": 1.6102,
+              "p95_ms": 1.6706
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7271519841269842,
+              "nDCG@10": 0.7604574589208003,
+              "Recall@10": 0.8754166666666666,
+              "nDCG@20": 0.7651821385891794,
+              "Recall@20": 0.8926666666666667,
+              "nDCG@100": 0.7703260877831538,
+              "Recall@100": 0.919,
+              "AllGold@10": 0.867
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9825581395348837,
+              "nDCG@10": 0.6799445539563299,
+              "Recall@10": 0.17547422417247627,
+              "nDCG@20": 0.6932956864629716,
+              "Recall@20": 0.3074452465163388,
+              "nDCG@100": 0.7262594241650986,
+              "Recall@100": 0.6498708773729991,
+              "AllGold@10": 0.0
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "BalEmeans-SoftBand-5-CPU",
+        "family": "bal_emeans",
+        "backend": "numpy",
+        "nepochs": 5,
+        "build_s": 57.392,
+        "health": {
+          "n_docs": 300000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 23,
+          "max_slot": 32,
+          "n_leaves": 13667,
+          "total_leaf_entries": 416997,
+          "overlap_factor": 1.39,
+          "fill_ratio_pct": 95.35,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.1152,
+          "branch_max_to_mean": 1.3006,
+          "branch_docs_min": 11163,
+          "branch_docs_max": 23581,
+          "leaf_intra_cos_mean": 0.810755,
+          "leaf_spherical_mse": 0.189245,
+          "leaf_l2_mse": 0.37849,
+          "root_quality": {
+            "k": 23,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.713944,
+            "spherical_mse": 0.286056,
+            "l2_mse": 0.572112,
+            "median_margin": 0.032724,
+            "pre_ov_gini": 0.116042,
+            "pre_ov_max_to_mean": 1.35263,
+            "pre_ov_min": 9163,
+            "pre_ov_max": 17643
+          },
+          "total_dense_ram_mb": 701.592,
+          "total_ram_with_sparse_mb": 642.928,
+          "build_timing": {
+            "total_s": 57.257,
+            "root_cluster_s": 0.5678,
+            "root_overlap_s": 0.0605,
+            "mid_cluster_s": 1.3462,
+            "leaf_cluster_s": 49.4483,
+            "leaf_fill_s": 1.1907,
+            "prototypes_s": 3.3702,
+            "pack_s": 0.8762
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 1.3273,
+            "cpu_1q_4t": {
+              "mean_ms": 1.3588,
+              "p50_ms": 1.3249,
+              "p95_ms": 1.5179
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7196190476190476,
+              "nDCG@10": 0.7517982476645242,
+              "Recall@10": 0.8639166666666667,
+              "nDCG@20": 0.7570997127808617,
+              "Recall@20": 0.8833333333333333,
+              "nDCG@100": 0.7623159670193395,
+              "Recall@100": 0.9105,
+              "AllGold@10": 0.855
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6649457529068613,
+              "Recall@10": 0.17756128439907137,
+              "nDCG@20": 0.6805975097388155,
+              "Recall@20": 0.3101832621731427,
+              "nDCG@100": 0.7068323900698558,
+              "Recall@100": 0.6385494657336707,
+              "AllGold@10": 0.0
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 1.9891,
+            "cpu_1q_4t": {
+              "mean_ms": 1.7121,
+              "p50_ms": 1.7065,
+              "p95_ms": 1.8026
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7401246031746032,
+              "nDCG@10": 0.7732920799645722,
+              "Recall@10": 0.8874166666666666,
+              "nDCG@20": 0.7785460270885487,
+              "Recall@20": 0.9068333333333333,
+              "nDCG@100": 0.7837397910442162,
+              "Recall@100": 0.934,
+              "AllGold@10": 0.879
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6721663146530372,
+              "Recall@10": 0.17756128439907137,
+              "nDCG@20": 0.6868920166094286,
+              "Recall@20": 0.3119024419680914,
+              "nDCG@100": 0.7160662293064455,
+              "Recall@100": 0.6471309209074766,
+              "AllGold@10": 0.0
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "HTMem-v4.1-Bal-CPU",
+        "family": "htmem_bal",
+        "backend": "torch_cpu",
+        "nepochs": 2.5,
+        "build_s": 10.788,
+        "health": {
+          "n_docs": 300000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 23,
+          "max_slot": 32,
+          "n_leaves": 12952,
+          "total_leaf_entries": 403030,
+          "overlap_factor": 1.3434,
+          "fill_ratio_pct": 97.24,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.0371,
+          "branch_max_to_mean": 1.197,
+          "branch_docs_min": 15617,
+          "branch_docs_max": 20975,
+          "leaf_intra_cos_mean": 0.809303,
+          "leaf_spherical_mse": 0.190697,
+          "leaf_l2_mse": 0.381393,
+          "root_quality": {
+            "k": 23,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.712876,
+            "spherical_mse": 0.287124,
+            "l2_mse": 0.574248,
+            "median_margin": 0.029589,
+            "pre_ov_gini": 0.033256,
+            "pre_ov_max_to_mean": 1.101393,
+            "pre_ov_min": 10895,
+            "pre_ov_max": 14366
+          },
+          "total_dense_ram_mb": 668.596,
+          "total_ram_with_sparse_mb": 609.303,
+          "build_timing": {
+            "total_s": 10.6551,
+            "root_cluster_s": 1.4004,
+            "root_overlap_s": 0.0913,
+            "mid_cluster_s": 1.0962,
+            "leaf_cluster_s": 4.3936,
+            "leaf_fill_s": 0.9227,
+            "prototypes_s": 1.5154,
+            "pack_s": 0.8254
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 1.3433,
+            "cpu_1q_4t": {
+              "mean_ms": 1.323,
+              "p50_ms": 1.3197,
+              "p95_ms": 1.3686
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7269801587301588,
+              "nDCG@10": 0.7588074428749448,
+              "Recall@10": 0.8689166666666667,
+              "nDCG@20": 0.7650228246652551,
+              "Recall@20": 0.892,
+              "nDCG@100": 0.7700166943216733,
+              "Recall@100": 0.918,
+              "AllGold@10": 0.861
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6832481621375812,
+              "Recall@10": 0.18115397556034324,
+              "nDCG@20": 0.6958778648258541,
+              "Recall@20": 0.31254249161108216,
+              "nDCG@100": 0.7257744415682804,
+              "Recall@100": 0.6402744503411104,
+              "AllGold@10": 0.0
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 2.0142,
+            "cpu_1q_4t": {
+              "mean_ms": 1.6977,
+              "p50_ms": 1.6894,
+              "p95_ms": 1.7578
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7402523809523809,
+              "nDCG@10": 0.7727052172755976,
+              "Recall@10": 0.8854166666666666,
+              "nDCG@20": 0.7786415822593863,
+              "Recall@20": 0.9075,
+              "nDCG@100": 0.7838207032934891,
+              "Recall@100": 0.9345,
+              "AllGold@10": 0.877
+            },
+            "dl19_metrics": {
+              "MRR@10": 1.0,
+              "nDCG@10": 0.7055206840070043,
+              "Recall@10": 0.18492705280516636,
+              "nDCG@20": 0.7142622348629638,
+              "Recall@20": 0.31840456513094806,
+              "nDCG@100": 0.7448498785538156,
+              "Recall@100": 0.6524129016485697,
+              "AllGold@10": 0.0
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "FaissLloyd-25ep-CPU",
+        "family": "faiss_lloyd",
+        "backend": "numpy",
+        "nepochs": 2.5,
+        "build_s": 51.054,
+        "health": {
+          "n_docs": 300000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 23,
+          "max_slot": 32,
+          "n_leaves": 12051,
+          "total_leaf_entries": 378687,
+          "overlap_factor": 1.2623,
+          "fill_ratio_pct": 98.2,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.1266,
+          "branch_max_to_mean": 1.3855,
+          "branch_docs_min": 7008,
+          "branch_docs_max": 22812,
+          "leaf_intra_cos_mean": 0.807175,
+          "leaf_spherical_mse": 0.192825,
+          "leaf_l2_mse": 0.38565,
+          "root_quality": {
+            "k": 23,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.713903,
+            "spherical_mse": 0.286097,
+            "l2_mse": 0.572194,
+            "median_margin": 0.032215,
+            "pre_ov_gini": 0.137617,
+            "pre_ov_max_to_mean": 1.406833,
+            "pre_ov_min": 5819,
+            "pre_ov_max": 18350
+          },
+          "total_dense_ram_mb": 634.686,
+          "total_ram_with_sparse_mb": 566.932,
+          "build_timing": {
+            "total_s": 50.9228,
+            "root_cluster_s": 1.191,
+            "root_overlap_s": 0.0622,
+            "mid_cluster_s": 1.182,
+            "leaf_cluster_s": 42.5909,
+            "leaf_fill_s": 1.0394,
+            "prototypes_s": 3.6151,
+            "pack_s": 0.8034
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 1.3501,
+            "cpu_1q_4t": {
+              "mean_ms": 1.3484,
+              "p50_ms": 1.3483,
+              "p95_ms": 1.4095
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7254968253968255,
+              "nDCG@10": 0.7581083441776819,
+              "Recall@10": 0.8706666666666666,
+              "nDCG@20": 0.7634973382629449,
+              "Recall@20": 0.8905,
+              "nDCG@100": 0.7687969716041562,
+              "Recall@100": 0.9181666666666668,
+              "AllGold@10": 0.863
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9534883720930233,
+              "nDCG@10": 0.6617112727842817,
+              "Recall@10": 0.1814209678073184,
+              "nDCG@20": 0.6734223147983802,
+              "Recall@20": 0.30982922309210265,
+              "nDCG@100": 0.7142157061533536,
+              "Recall@100": 0.6384302438760943,
+              "AllGold@10": 0.023255813953488372
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 2.0241,
+            "cpu_1q_4t": {
+              "mean_ms": 1.7847,
+              "p50_ms": 1.7699,
+              "p95_ms": 1.8876
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7408642857142858,
+              "nDCG@10": 0.7747284693380805,
+              "Recall@10": 0.8901666666666667,
+              "nDCG@20": 0.7799809048112243,
+              "Recall@20": 0.9096666666666667,
+              "nDCG@100": 0.7853680461476624,
+              "Recall@100": 0.9376666666666668,
+              "AllGold@10": 0.883
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6754492135456017,
+              "Recall@10": 0.18703509638037816,
+              "nDCG@20": 0.6877764375264269,
+              "Recall@20": 0.3155874205867684,
+              "nDCG@100": 0.73142349122492,
+              "Recall@100": 0.6540604408750543,
+              "AllGold@10": 0.023255813953488372
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "msmarco_1m_flat_scaling": {
+    "k36": [
+      {
+        "name": "Emeans-Sph-1.5-GPU",
+        "family": "emeans",
+        "backend": "cuda",
+        "nepochs": 1.5,
+        "time_s": 1.2692,
+        "quality": {
+          "k": 36,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.722879,
+          "spherical_mse": 0.277121,
+          "l2_mse": 0.554242,
+          "median_margin": 0.029696,
+          "pre_ov_gini": 0.125309,
+          "pre_ov_max_to_mean": 1.841616,
+          "pre_ov_min": 15132,
+          "pre_ov_max": 51156
+        }
+      },
+      {
+        "name": "Emeans-Sph-2.5-GPU",
+        "family": "emeans",
+        "backend": "cuda",
+        "nepochs": 2.5,
+        "time_s": 0.6638,
+        "quality": {
+          "k": 36,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.722918,
+          "spherical_mse": 0.277082,
+          "l2_mse": 0.554164,
+          "median_margin": 0.029567,
+          "pre_ov_gini": 0.125203,
+          "pre_ov_max_to_mean": 1.829268,
+          "pre_ov_min": 14532,
+          "pre_ov_max": 50813
+        }
+      },
+      {
+        "name": "Emeans-Sph-5.0-GPU",
+        "family": "emeans",
+        "backend": "cuda",
+        "nepochs": 5.0,
+        "time_s": 0.2283,
+        "quality": {
+          "k": 36,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.722917,
+          "spherical_mse": 0.277083,
+          "l2_mse": 0.554166,
+          "median_margin": 0.029593,
+          "pre_ov_gini": 0.126107,
+          "pre_ov_max_to_mean": 1.828656,
+          "pre_ov_min": 14506,
+          "pre_ov_max": 50796
+        }
+      },
+      {
+        "name": "Hybrid-Emeans-2.5-GPU",
+        "family": "hybrid_emeans",
+        "backend": "cuda",
+        "nepochs": 2.5,
+        "time_s": 0.2782,
+        "quality": {
+          "k": 36,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.722427,
+          "spherical_mse": 0.277573,
+          "l2_mse": 0.555147,
+          "median_margin": 0.028765,
+          "pre_ov_gini": 0.039168,
+          "pre_ov_max_to_mean": 1.395144,
+          "pre_ov_min": 21943,
+          "pre_ov_max": 38754
+        }
+      },
+      {
+        "name": "BalEmeans-Strict-3-GPU",
+        "family": "bal_emeans",
+        "backend": "cuda",
+        "nepochs": 3,
+        "time_s": 3.2907,
+        "quality": {
+          "k": 36,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.722399,
+          "spherical_mse": 0.277601,
+          "l2_mse": 0.555202,
+          "median_margin": 0.028582,
+          "pre_ov_gini": 0.001497,
+          "pre_ov_max_to_mean": 1.006128,
+          "pre_ov_min": 27632,
+          "pre_ov_max": 27948
+        }
+      },
+      {
+        "name": "BalEmeans-Strict-5-GPU",
+        "family": "bal_emeans",
+        "backend": "cuda",
+        "nepochs": 5,
+        "time_s": 0.3046,
+        "quality": {
+          "k": 36,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.722317,
+          "spherical_mse": 0.277683,
+          "l2_mse": 0.555365,
+          "median_margin": 0.028224,
+          "pre_ov_gini": 0.002236,
+          "pre_ov_max_to_mean": 1.009188,
+          "pre_ov_min": 27570,
+          "pre_ov_max": 28033
+        }
+      },
+      {
+        "name": "Lloyd-25ep-GPU",
+        "family": "lloyd",
+        "backend": "cuda",
+        "nepochs": 2.5,
+        "time_s": 0.219,
+        "quality": {
+          "k": 36,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.722284,
+          "spherical_mse": 0.277716,
+          "l2_mse": 0.555432,
+          "median_margin": 0.028902,
+          "pre_ov_gini": 0.139442,
+          "pre_ov_max_to_mean": 1.81242,
+          "pre_ov_min": 15916,
+          "pre_ov_max": 50345
+        }
+      },
+      {
+        "name": "Emeans-Sph-1.5-CPU",
+        "family": "emeans",
+        "backend": "numpy",
+        "nepochs": 1.5,
+        "time_s": 0.8593,
+        "quality": {
+          "k": 36,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.722935,
+          "spherical_mse": 0.277065,
+          "l2_mse": 0.554129,
+          "median_margin": 0.028999,
+          "pre_ov_gini": 0.121222,
+          "pre_ov_max_to_mean": 1.430208,
+          "pre_ov_min": 16864,
+          "pre_ov_max": 39728
+        }
+      },
+      {
+        "name": "Emeans-Sph-2.5-CPU",
+        "family": "emeans",
+        "backend": "numpy",
+        "nepochs": 2.5,
+        "time_s": 1.3225,
+        "quality": {
+          "k": 36,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.723014,
+          "spherical_mse": 0.276986,
+          "l2_mse": 0.553972,
+          "median_margin": 0.030141,
+          "pre_ov_gini": 0.132983,
+          "pre_ov_max_to_mean": 1.563336,
+          "pre_ov_min": 16670,
+          "pre_ov_max": 43426
+        }
+      },
+      {
+        "name": "Emeans-Sph-5.0-CPU",
+        "family": "emeans",
+        "backend": "numpy",
+        "nepochs": 5.0,
+        "time_s": 3.4309,
+        "quality": {
+          "k": 36,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.723021,
+          "spherical_mse": 0.276979,
+          "l2_mse": 0.553958,
+          "median_margin": 0.030681,
+          "pre_ov_gini": 0.145829,
+          "pre_ov_max_to_mean": 1.727568,
+          "pre_ov_min": 13852,
+          "pre_ov_max": 47988
+        }
+      },
+      {
+        "name": "BalEmeans-Strict-3-CPU",
+        "family": "bal_emeans",
+        "backend": "numpy",
+        "nepochs": 3,
+        "time_s": 1.2417,
+        "quality": {
+          "k": 36,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.722637,
+          "spherical_mse": 0.277363,
+          "l2_mse": 0.554727,
+          "median_margin": 0.028945,
+          "pre_ov_gini": 0.001544,
+          "pre_ov_max_to_mean": 1.005372,
+          "pre_ov_min": 27608,
+          "pre_ov_max": 27927
+        }
+      },
+      {
+        "name": "BalEmeans-Strict-5-CPU",
+        "family": "bal_emeans",
+        "backend": "numpy",
+        "nepochs": 5,
+        "time_s": 2.9366,
+        "quality": {
+          "k": 36,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.722692,
+          "spherical_mse": 0.277308,
+          "l2_mse": 0.554616,
+          "median_margin": 0.029314,
+          "pre_ov_gini": 0.002741,
+          "pre_ov_max_to_mean": 1.011348,
+          "pre_ov_min": 27380,
+          "pre_ov_max": 28093
+        }
+      },
+      {
+        "name": "HTMem-v4.1-Bal-CPU",
+        "family": "htmem_bal",
+        "backend": "torch_cpu",
+        "nepochs": 2.5,
+        "time_s": 3.2627,
+        "quality": {
+          "k": 36,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.720598,
+          "spherical_mse": 0.279402,
+          "l2_mse": 0.558804,
+          "median_margin": 0.024817,
+          "pre_ov_gini": 0.065942,
+          "pre_ov_max_to_mean": 1.31364,
+          "pre_ov_min": 21866,
+          "pre_ov_max": 36490
+        }
+      },
+      {
+        "name": "FaissLloyd-25ep-CPU",
+        "family": "faiss_lloyd",
+        "backend": "numpy",
+        "nepochs": 2.5,
+        "time_s": 5.6451,
+        "quality": {
+          "k": 36,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.722607,
+          "spherical_mse": 0.277393,
+          "l2_mse": 0.554786,
+          "median_margin": 0.028759,
+          "pre_ov_gini": 0.106744,
+          "pre_ov_max_to_mean": 1.47906,
+          "pre_ov_min": 15224,
+          "pre_ov_max": 41085
+        }
+      }
+    ],
+    "k1024": [
+      {
+        "name": "Emeans-Sph-1.5-GPU",
+        "family": "emeans",
+        "backend": "cuda",
+        "nepochs": 1.5,
+        "time_s": 2.8332,
+        "quality": {
+          "k": 1024,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.782086,
+          "spherical_mse": 0.217914,
+          "l2_mse": 0.435829,
+          "median_margin": 0.022049,
+          "pre_ov_gini": 0.159845,
+          "pre_ov_max_to_mean": 2.050048,
+          "pre_ov_min": 178,
+          "pre_ov_max": 2002
+        }
+      },
+      {
+        "name": "Emeans-Sph-2.5-GPU",
+        "family": "emeans",
+        "backend": "cuda",
+        "nepochs": 2.5,
+        "time_s": 0.6824,
+        "quality": {
+          "k": 1024,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.782255,
+          "spherical_mse": 0.217745,
+          "l2_mse": 0.435489,
+          "median_margin": 0.022297,
+          "pre_ov_gini": 0.168429,
+          "pre_ov_max_to_mean": 2.388992,
+          "pre_ov_min": 279,
+          "pre_ov_max": 2333
+        }
+      },
+      {
+        "name": "Emeans-Sph-5.0-GPU",
+        "family": "emeans",
+        "backend": "cuda",
+        "nepochs": 5.0,
+        "time_s": 0.3433,
+        "quality": {
+          "k": 1024,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.782591,
+          "spherical_mse": 0.217409,
+          "l2_mse": 0.434818,
+          "median_margin": 0.023033,
+          "pre_ov_gini": 0.170804,
+          "pre_ov_max_to_mean": 2.492416,
+          "pre_ov_min": 328,
+          "pre_ov_max": 2434
+        }
+      },
+      {
+        "name": "Hybrid-Emeans-2.5-GPU",
+        "family": "hybrid_emeans",
+        "backend": "cuda",
+        "nepochs": 2.5,
+        "time_s": 0.4237,
+        "quality": {
+          "k": 1024,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.781802,
+          "spherical_mse": 0.218198,
+          "l2_mse": 0.436397,
+          "median_margin": 0.022089,
+          "pre_ov_gini": 0.072033,
+          "pre_ov_max_to_mean": 1.712128,
+          "pre_ov_min": 345,
+          "pre_ov_max": 1672
+        }
+      },
+      {
+        "name": "BalEmeans-Strict-3-GPU",
+        "family": "bal_emeans",
+        "backend": "cuda",
+        "nepochs": 3,
+        "time_s": 1.4213,
+        "quality": {
+          "k": 1024,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.781296,
+          "spherical_mse": 0.218704,
+          "l2_mse": 0.437408,
+          "median_margin": 0.021418,
+          "pre_ov_gini": 0.011496,
+          "pre_ov_max_to_mean": 1.069056,
+          "pre_ov_min": 855,
+          "pre_ov_max": 1044
+        }
+      },
+      {
+        "name": "BalEmeans-Strict-5-GPU",
+        "family": "bal_emeans",
+        "backend": "cuda",
+        "nepochs": 5,
+        "time_s": 0.3008,
+        "quality": {
+          "k": 1024,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.781655,
+          "spherical_mse": 0.218345,
+          "l2_mse": 0.43669,
+          "median_margin": 0.021861,
+          "pre_ov_gini": 0.012805,
+          "pre_ov_max_to_mean": 1.076224,
+          "pre_ov_min": 905,
+          "pre_ov_max": 1051
+        }
+      },
+      {
+        "name": "Lloyd-25ep-GPU",
+        "family": "lloyd",
+        "backend": "cuda",
+        "nepochs": 2.5,
+        "time_s": 0.73,
+        "quality": {
+          "k": 1024,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.782124,
+          "spherical_mse": 0.217876,
+          "l2_mse": 0.435753,
+          "median_margin": 0.022658,
+          "pre_ov_gini": 0.171066,
+          "pre_ov_max_to_mean": 2.66752,
+          "pre_ov_min": 164,
+          "pre_ov_max": 2605
+        }
+      },
+      {
+        "name": "Emeans-Sph-1.5-CPU",
+        "family": "emeans",
+        "backend": "numpy",
+        "nepochs": 1.5,
+        "time_s": 5.2008,
+        "quality": {
+          "k": 1024,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.78209,
+          "spherical_mse": 0.21791,
+          "l2_mse": 0.43582,
+          "median_margin": 0.021994,
+          "pre_ov_gini": 0.163624,
+          "pre_ov_max_to_mean": 2.41152,
+          "pre_ov_min": 233,
+          "pre_ov_max": 2355
+        }
+      },
+      {
+        "name": "Emeans-Sph-2.5-CPU",
+        "family": "emeans",
+        "backend": "numpy",
+        "nepochs": 2.5,
+        "time_s": 6.893,
+        "quality": {
+          "k": 1024,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.782356,
+          "spherical_mse": 0.217644,
+          "l2_mse": 0.435289,
+          "median_margin": 0.022663,
+          "pre_ov_gini": 0.166542,
+          "pre_ov_max_to_mean": 2.064384,
+          "pre_ov_min": 276,
+          "pre_ov_max": 2016
+        }
+      },
+      {
+        "name": "Emeans-Sph-5.0-CPU",
+        "family": "emeans",
+        "backend": "numpy",
+        "nepochs": 5.0,
+        "time_s": 11.3189,
+        "quality": {
+          "k": 1024,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.782465,
+          "spherical_mse": 0.217535,
+          "l2_mse": 0.43507,
+          "median_margin": 0.023158,
+          "pre_ov_gini": 0.169,
+          "pre_ov_max_to_mean": 2.381824,
+          "pre_ov_min": 118,
+          "pre_ov_max": 2326
+        }
+      },
+      {
+        "name": "BalEmeans-Strict-3-CPU",
+        "family": "bal_emeans",
+        "backend": "numpy",
+        "nepochs": 3,
+        "time_s": 5.1883,
+        "quality": {
+          "k": 1024,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.781411,
+          "spherical_mse": 0.218589,
+          "l2_mse": 0.437177,
+          "median_margin": 0.021343,
+          "pre_ov_gini": 0.011643,
+          "pre_ov_max_to_mean": 1.058816,
+          "pre_ov_min": 820,
+          "pre_ov_max": 1034
+        }
+      },
+      {
+        "name": "BalEmeans-Strict-5-CPU",
+        "family": "bal_emeans",
+        "backend": "numpy",
+        "nepochs": 5,
+        "time_s": 8.7539,
+        "quality": {
+          "k": 1024,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.781636,
+          "spherical_mse": 0.218364,
+          "l2_mse": 0.436728,
+          "median_margin": 0.021809,
+          "pre_ov_gini": 0.012065,
+          "pre_ov_max_to_mean": 1.0752,
+          "pre_ov_min": 919,
+          "pre_ov_max": 1050
+        }
+      },
+      {
+        "name": "HTMem-v4.1-Bal-CPU",
+        "family": "htmem_bal",
+        "backend": "torch_cpu",
+        "nepochs": 2.5,
+        "time_s": 43.9604,
+        "quality": {
+          "k": 1024,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.781,
+          "spherical_mse": 0.219,
+          "l2_mse": 0.438001,
+          "median_margin": 0.020999,
+          "pre_ov_gini": 0.036276,
+          "pre_ov_max_to_mean": 1.783808,
+          "pre_ov_min": 1,
+          "pre_ov_max": 1742
+        }
+      },
+      {
+        "name": "FaissLloyd-25ep-CPU",
+        "family": "faiss_lloyd",
+        "backend": "numpy",
+        "nepochs": 2.5,
+        "time_s": 34.2559,
+        "quality": {
+          "k": 1024,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.782101,
+          "spherical_mse": 0.217899,
+          "l2_mse": 0.435797,
+          "median_margin": 0.022395,
+          "pre_ov_gini": 0.173424,
+          "pre_ov_max_to_mean": 2.480128,
+          "pre_ov_min": 178,
+          "pre_ov_max": 2422
+        }
+      }
+    ]
+  },
+  "msmarco_1m_depth3": {
+    "tag": "MS MARCO 1000k Real Passages (bge-small 384d)",
+    "n_docs": 1000000,
+    "dim": 384,
+    "faiss_flat_ceiling": {
+      "dev_metrics": {
+        "MRR@10": 0.6477813492063492,
+        "nDCG@10": 0.6954543195168885,
+        "Recall@10": 0.85725,
+        "nDCG@20": 0.7078025781761977,
+        "Recall@20": 0.9054166666666668,
+        "nDCG@100": 0.7208377104065788,
+        "Recall@100": 0.9713333333333333,
+        "AllGold@10": 0.85
+      },
+      "dl19_metrics": {
+        "MRR@10": 1.0,
+        "nDCG@10": 0.701340697209411,
+        "Recall@10": 0.1944627142031781,
+        "nDCG@20": 0.7061149772068815,
+        "Recall@20": 0.31621622309031117,
+        "nDCG@100": 0.7339268837910516,
+        "Recall@100": 0.652182761498497,
+        "AllGold@10": 0.023255813953488372
+      }
+    },
+    "trees": [
+      {
+        "partitioner": "Emeans-Sph-2.5-GPU",
+        "family": "emeans",
+        "backend": "cuda",
+        "nepochs": 2.5,
+        "build_s": 152.774,
+        "health": {
+          "n_docs": 1000000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 34,
+          "max_slot": 32,
+          "n_leaves": 42401,
+          "total_leaf_entries": 1294291,
+          "overlap_factor": 1.2943,
+          "fill_ratio_pct": 95.39,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.1156,
+          "branch_max_to_mean": 1.6589,
+          "branch_docs_min": 19752,
+          "branch_docs_max": 63149,
+          "leaf_intra_cos_mean": 0.827268,
+          "leaf_spherical_mse": 0.172732,
+          "leaf_l2_mse": 0.345465,
+          "root_quality": {
+            "k": 34,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.721698,
+            "spherical_mse": 0.278302,
+            "l2_mse": 0.556604,
+            "median_margin": 0.029659,
+            "pre_ov_gini": 0.110411,
+            "pre_ov_max_to_mean": 1.71445,
+            "pre_ov_min": 16921,
+            "pre_ov_max": 50425
+          },
+          "total_dense_ram_mb": 2245.092,
+          "total_ram_with_sparse_mb": 1994.316,
+          "build_timing": {
+            "total_s": 151.5697,
+            "root_cluster_s": 0.2501,
+            "root_overlap_s": 0.1959,
+            "mid_cluster_s": 0.9466,
+            "leaf_cluster_s": 121.5436,
+            "leaf_fill_s": 3.6886,
+            "prototypes_s": 16.6309,
+            "pack_s": 6.3107
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 0.4014,
+            "cpu_1q_4t": {
+              "mean_ms": 1.6379,
+              "p50_ms": 1.6301,
+              "p95_ms": 1.7178
+            },
+            "dev_metrics": {
+              "MRR@10": 0.5883555555555555,
+              "nDCG@10": 0.6287994218868839,
+              "Recall@10": 0.77025,
+              "nDCG@20": 0.6405453369886693,
+              "Recall@20": 0.8160833333333333,
+              "nDCG@100": 0.6496513915075759,
+              "Recall@100": 0.8618333333333333,
+              "AllGold@10": 0.761
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6309552047439619,
+              "Recall@10": 0.1528772695757118,
+              "nDCG@20": 0.6315897195596256,
+              "Recall@20": 0.25666125772098025,
+              "nDCG@100": 0.6377815820874642,
+              "Recall@100": 0.523271222273678,
+              "AllGold@10": 0.0
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 0.6016,
+            "cpu_1q_4t": {
+              "mean_ms": 2.161,
+              "p50_ms": 2.146,
+              "p95_ms": 2.2922
+            },
+            "dev_metrics": {
+              "MRR@10": 0.5959150793650795,
+              "nDCG@10": 0.6383446017949116,
+              "Recall@10": 0.78625,
+              "nDCG@20": 0.6501816872784496,
+              "Recall@20": 0.8320833333333333,
+              "nDCG@100": 0.6602640843531485,
+              "Recall@100": 0.8828333333333334,
+              "AllGold@10": 0.777
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6394152115854181,
+              "Recall@10": 0.1626514522518156,
+              "nDCG@20": 0.6429056041881576,
+              "Recall@20": 0.271410162338439,
+              "nDCG@100": 0.6545185587405942,
+              "Recall@100": 0.5494645945010986,
+              "AllGold@10": 0.0
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "Emeans-Sph-5.0-GPU",
+        "family": "emeans",
+        "backend": "cuda",
+        "nepochs": 5.0,
+        "build_s": 161.22,
+        "health": {
+          "n_docs": 1000000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 34,
+          "max_slot": 32,
+          "n_leaves": 42684,
+          "total_leaf_entries": 1293644,
+          "overlap_factor": 1.2936,
+          "fill_ratio_pct": 94.71,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.1283,
+          "branch_max_to_mean": 1.6595,
+          "branch_docs_min": 19421,
+          "branch_docs_max": 63140,
+          "leaf_intra_cos_mean": 0.828472,
+          "leaf_spherical_mse": 0.171528,
+          "leaf_l2_mse": 0.343056,
+          "root_quality": {
+            "k": 34,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.721673,
+            "spherical_mse": 0.278327,
+            "l2_mse": 0.556653,
+            "median_margin": 0.029822,
+            "pre_ov_gini": 0.12961,
+            "pre_ov_max_to_mean": 1.711798,
+            "pre_ov_min": 16727,
+            "pre_ov_max": 50347
+          },
+          "total_dense_ram_mb": 2259.276,
+          "total_ram_with_sparse_mb": 2007.624,
+          "build_timing": {
+            "total_s": 160.8028,
+            "root_cluster_s": 0.2644,
+            "root_overlap_s": 0.2724,
+            "mid_cluster_s": 1.1726,
+            "leaf_cluster_s": 130.4879,
+            "leaf_fill_s": 3.6645,
+            "prototypes_s": 19.8898,
+            "pack_s": 3.6829
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 0.4001,
+            "cpu_1q_4t": {
+              "mean_ms": 1.6661,
+              "p50_ms": 1.6242,
+              "p95_ms": 1.9425
+            },
+            "dev_metrics": {
+              "MRR@10": 0.596375,
+              "nDCG@10": 0.6368332139353782,
+              "Recall@10": 0.77725,
+              "nDCG@20": 0.6482939579512748,
+              "Recall@20": 0.8215833333333332,
+              "nDCG@100": 0.6576845121535948,
+              "Recall@100": 0.8686666666666666,
+              "AllGold@10": 0.769
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9534883720930233,
+              "nDCG@10": 0.6440976453467333,
+              "Recall@10": 0.17107967239634053,
+              "nDCG@20": 0.6450383310994222,
+              "Recall@20": 0.27812268875926893,
+              "nDCG@100": 0.6565534466211737,
+              "Recall@100": 0.5513706765141385,
+              "AllGold@10": 0.0
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 0.5997,
+            "cpu_1q_4t": {
+              "mean_ms": 2.1476,
+              "p50_ms": 2.1422,
+              "p95_ms": 2.2364
+            },
+            "dev_metrics": {
+              "MRR@10": 0.6056539682539683,
+              "nDCG@10": 0.647576684387184,
+              "Recall@10": 0.79325,
+              "nDCG@20": 0.6593120296915088,
+              "Recall@20": 0.8385833333333332,
+              "nDCG@100": 0.6688282009958036,
+              "Recall@100": 0.8861666666666667,
+              "AllGold@10": 0.785
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9534883720930233,
+              "nDCG@10": 0.646178146404004,
+              "Recall@10": 0.17689362588471264,
+              "nDCG@20": 0.6499929032124249,
+              "Recall@20": 0.2911289697632041,
+              "nDCG@100": 0.6656908627529127,
+              "Recall@100": 0.5769076307598024,
+              "AllGold@10": 0.023255813953488372
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "Hybrid-Emeans-2.5-GPU",
+        "family": "hybrid_emeans",
+        "backend": "cuda",
+        "nepochs": 2.5,
+        "build_s": 191.654,
+        "health": {
+          "n_docs": 1000000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 34,
+          "max_slot": 32,
+          "n_leaves": 44124,
+          "total_leaf_entries": 1344425,
+          "overlap_factor": 1.3444,
+          "fill_ratio_pct": 95.22,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.0726,
+          "branch_max_to_mean": 1.4133,
+          "branch_docs_min": 26374,
+          "branch_docs_max": 55884,
+          "leaf_intra_cos_mean": 0.828272,
+          "leaf_spherical_mse": 0.171728,
+          "leaf_l2_mse": 0.343456,
+          "root_quality": {
+            "k": 34,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.721273,
+            "spherical_mse": 0.278727,
+            "l2_mse": 0.557455,
+            "median_margin": 0.028925,
+            "pre_ov_gini": 0.030598,
+            "pre_ov_max_to_mean": 1.230596,
+            "pre_ov_min": 23616,
+            "pre_ov_max": 36194
+          },
+          "total_dense_ram_mb": 2259.111,
+          "total_ram_with_sparse_mb": 2075.344,
+          "build_timing": {
+            "total_s": 191.2441,
+            "root_cluster_s": 0.3028,
+            "root_overlap_s": 0.1947,
+            "mid_cluster_s": 1.2612,
+            "leaf_cluster_s": 152.1603,
+            "leaf_fill_s": 3.9982,
+            "prototypes_s": 28.878,
+            "pack_s": 3.093
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 0.4011,
+            "cpu_1q_4t": {
+              "mean_ms": 1.5241,
+              "p50_ms": 1.4598,
+              "p95_ms": 1.6778
+            },
+            "dev_metrics": {
+              "MRR@10": 0.5950146825396826,
+              "nDCG@10": 0.6357111728697312,
+              "Recall@10": 0.77725,
+              "nDCG@20": 0.6472753472467906,
+              "Recall@20": 0.82225,
+              "nDCG@100": 0.656231956575705,
+              "Recall@100": 0.8673333333333334,
+              "AllGold@10": 0.769
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9534883720930233,
+              "nDCG@10": 0.6505267232975719,
+              "Recall@10": 0.1734361819677667,
+              "nDCG@20": 0.6512048078401769,
+              "Recall@20": 0.28050776217215034,
+              "nDCG@100": 0.6597667504751216,
+              "Recall@100": 0.5465732490646278,
+              "AllGold@10": 0.0
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 0.6012,
+            "cpu_1q_4t": {
+              "mean_ms": 1.8847,
+              "p50_ms": 1.8691,
+              "p95_ms": 1.9754
+            },
+            "dev_metrics": {
+              "MRR@10": 0.605134126984127,
+              "nDCG@10": 0.6478344379383765,
+              "Recall@10": 0.79475,
+              "nDCG@20": 0.6593012319438905,
+              "Recall@20": 0.83925,
+              "nDCG@100": 0.6693077114511446,
+              "Recall@100": 0.8893333333333334,
+              "AllGold@10": 0.787
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9534883720930233,
+              "nDCG@10": 0.6517787234763457,
+              "Recall@10": 0.17739641115549842,
+              "nDCG@20": 0.6546091341921996,
+              "Recall@20": 0.2883938612065832,
+              "nDCG@100": 0.6681804909828342,
+              "Recall@100": 0.5662003408305999,
+              "AllGold@10": 0.0
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "BalEmeans-Strict-5-GPU",
+        "family": "bal_emeans",
+        "backend": "cuda",
+        "nepochs": 5,
+        "build_s": 245.348,
+        "health": {
+          "n_docs": 1000000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 34,
+          "max_slot": 32,
+          "n_leaves": 47441,
+          "total_leaf_entries": 1498892,
+          "overlap_factor": 1.4989,
+          "fill_ratio_pct": 98.73,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.053,
+          "branch_max_to_mean": 1.1817,
+          "branch_docs_min": 36543,
+          "branch_docs_max": 52096,
+          "leaf_intra_cos_mean": 0.826401,
+          "leaf_spherical_mse": 0.173599,
+          "leaf_l2_mse": 0.347198,
+          "root_quality": {
+            "k": 34,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.721348,
+            "spherical_mse": 0.278652,
+            "l2_mse": 0.557304,
+            "median_margin": 0.028546,
+            "pre_ov_gini": 0.002153,
+            "pre_ov_max_to_mean": 1.00912,
+            "pre_ov_min": 29125,
+            "pre_ov_max": 29680
+          },
+          "total_dense_ram_mb": 2390.822,
+          "total_ram_with_sparse_mb": 2231.335,
+          "build_timing": {
+            "total_s": 244.9375,
+            "root_cluster_s": 0.3049,
+            "root_overlap_s": 0.1892,
+            "mid_cluster_s": 7.0335,
+            "leaf_cluster_s": 207.4582,
+            "leaf_fill_s": 4.2926,
+            "prototypes_s": 20.9819,
+            "pack_s": 3.3321
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 0.4069,
+            "cpu_1q_4t": {
+              "mean_ms": 1.3816,
+              "p50_ms": 1.3616,
+              "p95_ms": 1.5028
+            },
+            "dev_metrics": {
+              "MRR@10": 0.5973607142857142,
+              "nDCG@10": 0.6387983550815796,
+              "Recall@10": 0.78275,
+              "nDCG@20": 0.6492791038485718,
+              "Recall@20": 0.82375,
+              "nDCG@100": 0.6586601567482332,
+              "Recall@100": 0.8703333333333334,
+              "AllGold@10": 0.774
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9147286821705427,
+              "nDCG@10": 0.6310368691271334,
+              "Recall@10": 0.1704924998780464,
+              "nDCG@20": 0.6349434107510861,
+              "Recall@20": 0.27762978357436824,
+              "nDCG@100": 0.6474816899604362,
+              "Recall@100": 0.5475117614579541,
+              "AllGold@10": 0.0
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 0.6103,
+            "cpu_1q_4t": {
+              "mean_ms": 1.7468,
+              "p50_ms": 1.7385,
+              "p95_ms": 1.81
+            },
+            "dev_metrics": {
+              "MRR@10": 0.6107884920634921,
+              "nDCG@10": 0.6532810601089956,
+              "Recall@10": 0.80075,
+              "nDCG@20": 0.6639241509359984,
+              "Recall@20": 0.84225,
+              "nDCG@100": 0.6739522988940729,
+              "Recall@100": 0.8923333333333334,
+              "AllGold@10": 0.792
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.937984496124031,
+              "nDCG@10": 0.642195539610381,
+              "Recall@10": 0.17155386009220067,
+              "nDCG@20": 0.6448185002273262,
+              "Recall@20": 0.2789334362851813,
+              "nDCG@100": 0.6632937369600015,
+              "Recall@100": 0.5621656971924662,
+              "AllGold@10": 0.0
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "Lloyd-25ep-GPU",
+        "family": "lloyd",
+        "backend": "cuda",
+        "nepochs": 2.5,
+        "build_s": 139.411,
+        "health": {
+          "n_docs": 1000000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 37,
+          "max_slot": 32,
+          "n_leaves": 39157,
+          "total_leaf_entries": 1234933,
+          "overlap_factor": 1.2349,
+          "fill_ratio_pct": 98.56,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.1375,
+          "branch_max_to_mean": 1.5228,
+          "branch_docs_min": 19102,
+          "branch_docs_max": 50827,
+          "leaf_intra_cos_mean": 0.822915,
+          "leaf_spherical_mse": 0.177085,
+          "leaf_l2_mse": 0.354171,
+          "root_quality": {
+            "k": 37,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.722827,
+            "spherical_mse": 0.277173,
+            "l2_mse": 0.554346,
+            "median_margin": 0.028186,
+            "pre_ov_gini": 0.134113,
+            "pre_ov_max_to_mean": 1.5503,
+            "pre_ov_min": 16503,
+            "pre_ov_max": 41900
+          },
+          "total_dense_ram_mb": 2065.274,
+          "total_ram_with_sparse_mb": 1841.784,
+          "build_timing": {
+            "total_s": 138.9967,
+            "root_cluster_s": 0.2449,
+            "root_overlap_s": 0.2491,
+            "mid_cluster_s": 0.4684,
+            "leaf_cluster_s": 109.6677,
+            "leaf_fill_s": 3.4234,
+            "prototypes_s": 21.24,
+            "pack_s": 2.3504
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 0.4066,
+            "cpu_1q_4t": {
+              "mean_ms": 1.6266,
+              "p50_ms": 1.5591,
+              "p95_ms": 1.8544
+            },
+            "dev_metrics": {
+              "MRR@10": 0.5865928571428571,
+              "nDCG@10": 0.6264724282642403,
+              "Recall@10": 0.76475,
+              "nDCG@20": 0.638524654393573,
+              "Recall@20": 0.8120833333333333,
+              "nDCG@100": 0.6477300655613064,
+              "Recall@100": 0.8583333333333334,
+              "AllGold@10": 0.757
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9534883720930233,
+              "nDCG@10": 0.6336907128771121,
+              "Recall@10": 0.16612250017312868,
+              "nDCG@20": 0.6365876703104607,
+              "Recall@20": 0.2754874037075096,
+              "nDCG@100": 0.6463155140282836,
+              "Recall@100": 0.551643375073091,
+              "AllGold@10": 0.0
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 0.6097,
+            "cpu_1q_4t": {
+              "mean_ms": 2.1623,
+              "p50_ms": 2.0897,
+              "p95_ms": 2.4064
+            },
+            "dev_metrics": {
+              "MRR@10": 0.602545634920635,
+              "nDCG@10": 0.6429544395218497,
+              "Recall@10": 0.78325,
+              "nDCG@20": 0.6554128799149342,
+              "Recall@20": 0.83225,
+              "nDCG@100": 0.6649251932846894,
+              "Recall@100": 0.8798333333333334,
+              "AllGold@10": 0.775
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9534883720930233,
+              "nDCG@10": 0.6371192247600828,
+              "Recall@10": 0.17202013273715433,
+              "nDCG@20": 0.6438954925645337,
+              "Recall@20": 0.28467350313974,
+              "nDCG@100": 0.6603010699170664,
+              "Recall@100": 0.5735384368433347,
+              "AllGold@10": 0.023255813953488372
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "Emeans-Sph-2.5-CPU",
+        "family": "emeans",
+        "backend": "numpy",
+        "nepochs": 2.5,
+        "build_s": 168.538,
+        "health": {
+          "n_docs": 1000000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 34,
+          "max_slot": 32,
+          "n_leaves": 42328,
+          "total_leaf_entries": 1293359,
+          "overlap_factor": 1.2934,
+          "fill_ratio_pct": 95.49,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.1286,
+          "branch_max_to_mean": 1.6825,
+          "branch_docs_min": 21350,
+          "branch_docs_max": 64002,
+          "leaf_intra_cos_mean": 0.827305,
+          "leaf_spherical_mse": 0.172695,
+          "leaf_l2_mse": 0.34539,
+          "root_quality": {
+            "k": 34,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.721698,
+            "spherical_mse": 0.278302,
+            "l2_mse": 0.556604,
+            "median_margin": 0.030573,
+            "pre_ov_gini": 0.131644,
+            "pre_ov_max_to_mean": 1.740732,
+            "pre_ov_min": 17431,
+            "pre_ov_max": 51198
+          },
+          "total_dense_ram_mb": 2264.224,
+          "total_ram_with_sparse_mb": 1990.883,
+          "build_timing": {
+            "total_s": 168.1201,
+            "root_cluster_s": 1.2499,
+            "root_overlap_s": 0.1964,
+            "mid_cluster_s": 6.2173,
+            "leaf_cluster_s": 127.1915,
+            "leaf_fill_s": 3.8004,
+            "prototypes_s": 21.9099,
+            "pack_s": 6.0814
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 0.4012,
+            "cpu_1q_4t": {
+              "mean_ms": 1.8482,
+              "p50_ms": 1.8196,
+              "p95_ms": 1.9714
+            },
+            "dev_metrics": {
+              "MRR@10": 0.5937797619047619,
+              "nDCG@10": 0.6342734205050524,
+              "Recall@10": 0.77325,
+              "nDCG@20": 0.6455412128583693,
+              "Recall@20": 0.8170833333333333,
+              "nDCG@100": 0.654699666299084,
+              "Recall@100": 0.8633333333333334,
+              "AllGold@10": 0.766
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9534883720930233,
+              "nDCG@10": 0.648528387480821,
+              "Recall@10": 0.17631144909051408,
+              "nDCG@20": 0.652472524372367,
+              "Recall@20": 0.2861774961359406,
+              "nDCG@100": 0.6639624879939485,
+              "Recall@100": 0.5592241538454619,
+              "AllGold@10": 0.023255813953488372
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 0.6013,
+            "cpu_1q_4t": {
+              "mean_ms": 2.335,
+              "p50_ms": 2.3093,
+              "p95_ms": 2.546
+            },
+            "dev_metrics": {
+              "MRR@10": 0.6098619047619047,
+              "nDCG@10": 0.6520042814875217,
+              "Recall@10": 0.79625,
+              "nDCG@20": 0.6637745780361443,
+              "Recall@20": 0.84225,
+              "nDCG@100": 0.673204991516688,
+              "Recall@100": 0.8893333333333334,
+              "AllGold@10": 0.789
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9534883720930233,
+              "nDCG@10": 0.6531163991507373,
+              "Recall@10": 0.1772804413385761,
+              "nDCG@20": 0.6555997168731426,
+              "Recall@20": 0.28847089355937056,
+              "nDCG@100": 0.6736574384283581,
+              "Recall@100": 0.5764704017217419,
+              "AllGold@10": 0.023255813953488372
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "BalEmeans-Strict-5-CPU",
+        "family": "bal_emeans",
+        "backend": "numpy",
+        "nepochs": 5,
+        "build_s": 151.917,
+        "health": {
+          "n_docs": 1000000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 34,
+          "max_slot": 32,
+          "n_leaves": 47438,
+          "total_leaf_entries": 1498651,
+          "overlap_factor": 1.4987,
+          "fill_ratio_pct": 98.72,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.0487,
+          "branch_max_to_mean": 1.1745,
+          "branch_docs_min": 36266,
+          "branch_docs_max": 51771,
+          "leaf_intra_cos_mean": 0.826214,
+          "leaf_spherical_mse": 0.173786,
+          "leaf_l2_mse": 0.347572,
+          "root_quality": {
+            "k": 34,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.721388,
+            "spherical_mse": 0.278612,
+            "l2_mse": 0.557225,
+            "median_margin": 0.029043,
+            "pre_ov_gini": 0.002541,
+            "pre_ov_max_to_mean": 1.01167,
+            "pre_ov_min": 28988,
+            "pre_ov_max": 29755
+          },
+          "total_dense_ram_mb": 2390.75,
+          "total_ram_with_sparse_mb": 2231.194,
+          "build_timing": {
+            "total_s": 151.4584,
+            "root_cluster_s": 3.7023,
+            "root_overlap_s": 0.2335,
+            "mid_cluster_s": 4.2501,
+            "leaf_cluster_s": 124.8653,
+            "leaf_fill_s": 4.3396,
+            "prototypes_s": 9.4805,
+            "pack_s": 3.0997
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 0.4068,
+            "cpu_1q_4t": {
+              "mean_ms": 1.418,
+              "p50_ms": 1.4049,
+              "p95_ms": 1.5182
+            },
+            "dev_metrics": {
+              "MRR@10": 0.5961940476190476,
+              "nDCG@10": 0.6367570274585644,
+              "Recall@10": 0.77825,
+              "nDCG@20": 0.6479124577541912,
+              "Recall@20": 0.82175,
+              "nDCG@100": 0.657091012368525,
+              "Recall@100": 0.868,
+              "AllGold@10": 0.77
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6397570709742376,
+              "Recall@10": 0.1716619148582165,
+              "nDCG@20": 0.6367422162636586,
+              "Recall@20": 0.27692502301113026,
+              "nDCG@100": 0.6476856987420837,
+              "Recall@100": 0.5481038058887878,
+              "AllGold@10": 0.0
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 0.6101,
+            "cpu_1q_4t": {
+              "mean_ms": 1.9318,
+              "p50_ms": 1.9156,
+              "p95_ms": 2.1271
+            },
+            "dev_metrics": {
+              "MRR@10": 0.6074706349206349,
+              "nDCG@10": 0.6493676110171027,
+              "Recall@10": 0.79375,
+              "nDCG@20": 0.661572815414077,
+              "Recall@20": 0.84125,
+              "nDCG@100": 0.6711850176563049,
+              "Recall@100": 0.8893333333333334,
+              "AllGold@10": 0.786
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.639782539247508,
+              "Recall@10": 0.1774758683465886,
+              "nDCG@20": 0.6394810811029463,
+              "Recall@20": 0.2833430236151774,
+              "nDCG@100": 0.6522617188832034,
+              "Recall@100": 0.5632179279322772,
+              "AllGold@10": 0.0
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "HTMem-v4.1-Bal-CPU",
+        "family": "htmem_bal",
+        "backend": "torch_cpu",
+        "nepochs": 2.5,
+        "build_s": 40.172,
+        "health": {
+          "n_docs": 1000000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 34,
+          "max_slot": 32,
+          "n_leaves": 42197,
+          "total_leaf_entries": 1307136,
+          "overlap_factor": 1.3071,
+          "fill_ratio_pct": 96.8,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.0754,
+          "branch_max_to_mean": 1.4077,
+          "branch_docs_min": 29299,
+          "branch_docs_max": 54119,
+          "leaf_intra_cos_mean": 0.826137,
+          "leaf_spherical_mse": 0.173863,
+          "leaf_l2_mse": 0.347727,
+          "root_quality": {
+            "k": 34,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.719611,
+            "spherical_mse": 0.280389,
+            "l2_mse": 0.560777,
+            "median_margin": 0.025173,
+            "pre_ov_gini": 0.054767,
+            "pre_ov_max_to_mean": 1.333786,
+            "pre_ov_min": 20852,
+            "pre_ov_max": 39229
+          },
+          "total_dense_ram_mb": 2161.78,
+          "total_ram_with_sparse_mb": 1984.722,
+          "build_timing": {
+            "total_s": 39.6694,
+            "root_cluster_s": 5.2704,
+            "root_overlap_s": 0.352,
+            "mid_cluster_s": 5.6225,
+            "leaf_cluster_s": 13.7922,
+            "leaf_fill_s": 3.392,
+            "prototypes_s": 5.7541,
+            "pack_s": 2.6667
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 0.4028,
+            "cpu_1q_4t": {
+              "mean_ms": 1.5495,
+              "p50_ms": 1.5317,
+              "p95_ms": 1.6731
+            },
+            "dev_metrics": {
+              "MRR@10": 0.591756746031746,
+              "nDCG@10": 0.6309361019963108,
+              "Recall@10": 0.7684166666666666,
+              "nDCG@20": 0.6435746530841527,
+              "Recall@20": 0.81775,
+              "nDCG@100": 0.6523683020008633,
+              "Recall@100": 0.8625,
+              "AllGold@10": 0.76
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9534883720930233,
+              "nDCG@10": 0.6403870703251798,
+              "Recall@10": 0.16142070481147777,
+              "nDCG@20": 0.6365630662942546,
+              "Recall@20": 0.26169699440452415,
+              "nDCG@100": 0.6386133561270437,
+              "Recall@100": 0.5244701449515398,
+              "AllGold@10": 0.0
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 0.6038,
+            "cpu_1q_4t": {
+              "mean_ms": 1.9306,
+              "p50_ms": 1.9077,
+              "p95_ms": 2.0857
+            },
+            "dev_metrics": {
+              "MRR@10": 0.6088623015873016,
+              "nDCG@10": 0.6494650371694313,
+              "Recall@10": 0.7914166666666667,
+              "nDCG@20": 0.661610695888567,
+              "Recall@20": 0.8389166666666668,
+              "nDCG@100": 0.6710735938835737,
+              "Recall@100": 0.886,
+              "AllGold@10": 0.783
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6530733588022352,
+              "Recall@10": 0.17377535597426846,
+              "nDCG@20": 0.6494138342616996,
+              "Recall@20": 0.2784612000493331,
+              "nDCG@100": 0.6551846181140941,
+              "Recall@100": 0.5505431972731615,
+              "AllGold@10": 0.023255813953488372
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "FaissLloyd-25ep-CPU",
+        "family": "faiss_lloyd",
+        "backend": "numpy",
+        "nepochs": 2.5,
+        "build_s": 155.266,
+        "health": {
+          "n_docs": 1000000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 34,
+          "max_slot": 32,
+          "n_leaves": 39204,
+          "total_leaf_entries": 1236938,
+          "overlap_factor": 1.2369,
+          "fill_ratio_pct": 98.6,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.1094,
+          "branch_max_to_mean": 1.2783,
+          "branch_docs_min": 18469,
+          "branch_docs_max": 46506,
+          "leaf_intra_cos_mean": 0.823235,
+          "leaf_spherical_mse": 0.176765,
+          "leaf_l2_mse": 0.35353,
+          "root_quality": {
+            "k": 34,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.721405,
+            "spherical_mse": 0.278595,
+            "l2_mse": 0.55719,
+            "median_margin": 0.028975,
+            "pre_ov_gini": 0.109943,
+            "pre_ov_max_to_mean": 1.40879,
+            "pre_ov_min": 15764,
+            "pre_ov_max": 41435
+          },
+          "total_dense_ram_mb": 2044.48,
+          "total_ram_with_sparse_mb": 1843.968,
+          "build_timing": {
+            "total_s": 154.77,
+            "root_cluster_s": 5.8446,
+            "root_overlap_s": 0.2114,
+            "mid_cluster_s": 6.5474,
+            "leaf_cluster_s": 111.4765,
+            "leaf_fill_s": 3.3403,
+            "prototypes_s": 23.32,
+            "pack_s": 2.443
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 0.4067,
+            "cpu_1q_4t": {
+              "mean_ms": 1.5742,
+              "p50_ms": 1.5821,
+              "p95_ms": 1.6366
+            },
+            "dev_metrics": {
+              "MRR@10": 0.5815261904761906,
+              "nDCG@10": 0.6217358498734916,
+              "Recall@10": 0.76025,
+              "nDCG@20": 0.6333265033654087,
+              "Recall@20": 0.80575,
+              "nDCG@100": 0.6413752404550425,
+              "Recall@100": 0.846,
+              "AllGold@10": 0.752
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9418604651162791,
+              "nDCG@10": 0.6357622915064639,
+              "Recall@10": 0.17387776745934966,
+              "nDCG@20": 0.6349401398094869,
+              "Recall@20": 0.2799453249781657,
+              "nDCG@100": 0.6482058774063594,
+              "Recall@100": 0.5556188554780388,
+              "AllGold@10": 0.0
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 0.6099,
+            "cpu_1q_4t": {
+              "mean_ms": 2.0176,
+              "p50_ms": 1.9773,
+              "p95_ms": 2.2361
+            },
+            "dev_metrics": {
+              "MRR@10": 0.5998428571428571,
+              "nDCG@10": 0.6425558538898325,
+              "Recall@10": 0.78975,
+              "nDCG@20": 0.6531902078468325,
+              "Recall@20": 0.83125,
+              "nDCG@100": 0.662793524774042,
+              "Recall@100": 0.879,
+              "AllGold@10": 0.782
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9651162790697675,
+              "nDCG@10": 0.6663558132118413,
+              "Recall@10": 0.18139858875174586,
+              "nDCG@20": 0.665863240096681,
+              "Recall@20": 0.29478655880560006,
+              "nDCG@100": 0.6790232397468912,
+              "Recall@100": 0.5906191248754058,
+              "AllGold@10": 0.023255813953488372
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "msmarco_1m_flat_gpu_warmed": {
+    "k36": [
+      {
+        "name": "Emeans-Sph-1.5-GPU",
+        "time_s": 0.3186,
+        "quality": {
+          "k": 36,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.722879,
+          "spherical_mse": 0.277121,
+          "l2_mse": 0.554242,
+          "median_margin": 0.029696,
+          "pre_ov_gini": 0.125309,
+          "pre_ov_max_to_mean": 1.841616,
+          "pre_ov_min": 15132,
+          "pre_ov_max": 51156
+        }
+      },
+      {
+        "name": "Emeans-Sph-2.5-GPU",
+        "time_s": 0.2614,
+        "quality": {
+          "k": 36,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.722918,
+          "spherical_mse": 0.277082,
+          "l2_mse": 0.554164,
+          "median_margin": 0.029567,
+          "pre_ov_gini": 0.125203,
+          "pre_ov_max_to_mean": 1.829268,
+          "pre_ov_min": 14532,
+          "pre_ov_max": 50813
+        }
+      },
+      {
+        "name": "Emeans-Sph-5.0-GPU",
+        "time_s": 0.2556,
+        "quality": {
+          "k": 36,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.722917,
+          "spherical_mse": 0.277083,
+          "l2_mse": 0.554166,
+          "median_margin": 0.029593,
+          "pre_ov_gini": 0.126107,
+          "pre_ov_max_to_mean": 1.828656,
+          "pre_ov_min": 14506,
+          "pre_ov_max": 50796
+        }
+      },
+      {
+        "name": "Hybrid-Emeans-2.5-GPU",
+        "time_s": 0.3137,
+        "quality": {
+          "k": 36,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.722427,
+          "spherical_mse": 0.277573,
+          "l2_mse": 0.555147,
+          "median_margin": 0.028766,
+          "pre_ov_gini": 0.039171,
+          "pre_ov_max_to_mean": 1.395144,
+          "pre_ov_min": 21941,
+          "pre_ov_max": 38754
+        }
+      },
+      {
+        "name": "BalEmeans-Strict-3-GPU",
+        "time_s": 0.3432,
+        "quality": {
+          "k": 36,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.722399,
+          "spherical_mse": 0.277601,
+          "l2_mse": 0.555202,
+          "median_margin": 0.028582,
+          "pre_ov_gini": 0.001497,
+          "pre_ov_max_to_mean": 1.006128,
+          "pre_ov_min": 27632,
+          "pre_ov_max": 27948
+        }
+      },
+      {
+        "name": "BalEmeans-Strict-5-GPU",
+        "time_s": 0.3009,
+        "quality": {
+          "k": 36,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.722317,
+          "spherical_mse": 0.277683,
+          "l2_mse": 0.555365,
+          "median_margin": 0.028224,
+          "pre_ov_gini": 0.002236,
+          "pre_ov_max_to_mean": 1.009188,
+          "pre_ov_min": 27570,
+          "pre_ov_max": 28033
+        }
+      },
+      {
+        "name": "BalEmeans-SoftBand-5-GPU",
+        "time_s": 0.3067,
+        "quality": {
+          "k": 36,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.722799,
+          "spherical_mse": 0.277201,
+          "l2_mse": 0.554402,
+          "median_margin": 0.029445,
+          "pre_ov_gini": 0.110741,
+          "pre_ov_max_to_mean": 1.357992,
+          "pre_ov_min": 18793,
+          "pre_ov_max": 37722
+        }
+      },
+      {
+        "name": "Lloyd-25ep-GPU",
+        "time_s": 0.2364,
+        "quality": {
+          "k": 36,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.722284,
+          "spherical_mse": 0.277716,
+          "l2_mse": 0.555432,
+          "median_margin": 0.0289,
+          "pre_ov_gini": 0.13944,
+          "pre_ov_max_to_mean": 1.812708,
+          "pre_ov_min": 15918,
+          "pre_ov_max": 50353
+        }
+      }
+    ],
+    "k1024": [
+      {
+        "name": "Emeans-Sph-1.5-GPU",
+        "time_s": 0.2576,
+        "quality": {
+          "k": 1024,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.782086,
+          "spherical_mse": 0.217914,
+          "l2_mse": 0.435829,
+          "median_margin": 0.022049,
+          "pre_ov_gini": 0.159845,
+          "pre_ov_max_to_mean": 2.050048,
+          "pre_ov_min": 178,
+          "pre_ov_max": 2002
+        }
+      },
+      {
+        "name": "Emeans-Sph-2.5-GPU",
+        "time_s": 0.2729,
+        "quality": {
+          "k": 1024,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.782255,
+          "spherical_mse": 0.217745,
+          "l2_mse": 0.435489,
+          "median_margin": 0.022297,
+          "pre_ov_gini": 0.168429,
+          "pre_ov_max_to_mean": 2.388992,
+          "pre_ov_min": 279,
+          "pre_ov_max": 2333
+        }
+      },
+      {
+        "name": "Emeans-Sph-5.0-GPU",
+        "time_s": 0.2784,
+        "quality": {
+          "k": 1024,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.782591,
+          "spherical_mse": 0.217409,
+          "l2_mse": 0.434818,
+          "median_margin": 0.023033,
+          "pre_ov_gini": 0.170804,
+          "pre_ov_max_to_mean": 2.492416,
+          "pre_ov_min": 328,
+          "pre_ov_max": 2434
+        }
+      },
+      {
+        "name": "Hybrid-Emeans-2.5-GPU",
+        "time_s": 0.4566,
+        "quality": {
+          "k": 1024,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.781802,
+          "spherical_mse": 0.218198,
+          "l2_mse": 0.436396,
+          "median_margin": 0.022095,
+          "pre_ov_gini": 0.072016,
+          "pre_ov_max_to_mean": 1.712128,
+          "pre_ov_min": 345,
+          "pre_ov_max": 1672
+        }
+      },
+      {
+        "name": "BalEmeans-Strict-3-GPU",
+        "time_s": 0.2529,
+        "quality": {
+          "k": 1024,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.781296,
+          "spherical_mse": 0.218704,
+          "l2_mse": 0.437408,
+          "median_margin": 0.021418,
+          "pre_ov_gini": 0.011496,
+          "pre_ov_max_to_mean": 1.069056,
+          "pre_ov_min": 855,
+          "pre_ov_max": 1044
+        }
+      },
+      {
+        "name": "BalEmeans-Strict-5-GPU",
+        "time_s": 0.2924,
+        "quality": {
+          "k": 1024,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.781655,
+          "spherical_mse": 0.218345,
+          "l2_mse": 0.43669,
+          "median_margin": 0.021861,
+          "pre_ov_gini": 0.012805,
+          "pre_ov_max_to_mean": 1.076224,
+          "pre_ov_min": 905,
+          "pre_ov_max": 1051
+        }
+      },
+      {
+        "name": "BalEmeans-SoftBand-5-GPU",
+        "time_s": 0.298,
+        "quality": {
+          "k": 1024,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.782093,
+          "spherical_mse": 0.217907,
+          "l2_mse": 0.435813,
+          "median_margin": 0.022269,
+          "pre_ov_gini": 0.133077,
+          "pre_ov_max_to_mean": 1.472512,
+          "pre_ov_min": 443,
+          "pre_ov_max": 1438
+        }
+      },
+      {
+        "name": "Lloyd-25ep-GPU",
+        "time_s": 0.7543,
+        "quality": {
+          "k": 1024,
+          "dead_clusters": 0,
+          "intra_cos_mean": 0.782125,
+          "spherical_mse": 0.217875,
+          "l2_mse": 0.43575,
+          "median_margin": 0.022666,
+          "pre_ov_gini": 0.170999,
+          "pre_ov_max_to_mean": 2.676736,
+          "pre_ov_min": 164,
+          "pre_ov_max": 2614
+        }
+      }
+    ]
+  },
+  "tiered_builder_verification": {
+    "leaf_threshold": 4096,
+    "msmarco_300k": [
+      {
+        "partitioner": "Tiered-Emeans2.5-GPU+HTMemLeaf",
+        "family": "emeans",
+        "backend": "cuda",
+        "build_s": 14.313,
+        "health": {
+          "n_docs": 300000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 23,
+          "max_slot": 32,
+          "n_leaves": 12904,
+          "total_leaf_entries": 401427,
+          "overlap_factor": 1.3381,
+          "fill_ratio_pct": 97.21,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.1539,
+          "branch_max_to_mean": 1.505,
+          "branch_docs_min": 7035,
+          "branch_docs_max": 26267,
+          "leaf_intra_cos_mean": 0.810358,
+          "leaf_spherical_mse": 0.189642,
+          "leaf_l2_mse": 0.379285,
+          "root_quality": {
+            "k": 23,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.713956,
+            "spherical_mse": 0.286044,
+            "l2_mse": 0.572088,
+            "median_margin": 0.032932,
+            "pre_ov_gini": 0.15424,
+            "pre_ov_max_to_mean": 1.47959,
+            "pre_ov_min": 5362,
+            "pre_ov_max": 19299
+          },
+          "total_dense_ram_mb": 673.49,
+          "total_ram_with_sparse_mb": 607.046,
+          "build_timing": {
+            "total_s": 14.181,
+            "root_cluster_s": 0.0944,
+            "root_overlap_s": 0.0634,
+            "mid_cluster_s": 0.5093,
+            "leaf_cluster_s": 4.6392,
+            "leaf_fill_s": 1.1029,
+            "prototypes_s": 6.4838,
+            "pack_s": 0.8696
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 1.3431,
+            "cpu_1q_4t": {
+              "mean_ms": 1.3807,
+              "p50_ms": 1.3809,
+              "p95_ms": 1.4233
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7260825396825397,
+              "nDCG@10": 0.7581275047024709,
+              "Recall@10": 0.8699166666666667,
+              "nDCG@20": 0.7639528205800971,
+              "Recall@20": 0.8911666666666668,
+              "nDCG@100": 0.7692762513727999,
+              "Recall@100": 0.9191666666666667,
+              "AllGold@10": 0.861
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9534883720930233,
+              "nDCG@10": 0.6580994969329677,
+              "Recall@10": 0.1855443390756674,
+              "nDCG@20": 0.6709232423967826,
+              "Recall@20": 0.31599261081135493,
+              "nDCG@100": 0.7092002401354361,
+              "Recall@100": 0.6437780963277481,
+              "AllGold@10": 0.023255813953488372
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 2.0125,
+            "cpu_1q_4t": {
+              "mean_ms": 1.7644,
+              "p50_ms": 1.7605,
+              "p95_ms": 1.8427
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7425075396825397,
+              "nDCG@10": 0.7753678836606315,
+              "Recall@10": 0.8899166666666666,
+              "nDCG@20": 0.7808995146043083,
+              "Recall@20": 0.9101666666666668,
+              "nDCG@100": 0.7864235774833122,
+              "Recall@100": 0.9391666666666667,
+              "AllGold@10": 0.881
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.681898841604679,
+              "Recall@10": 0.18749860915579245,
+              "nDCG@20": 0.694509596413295,
+              "Recall@20": 0.31990115097160515,
+              "nDCG@100": 0.7293374610710358,
+              "Recall@100": 0.6623037228506045,
+              "AllGold@10": 0.023255813953488372
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "Tiered-BalEmeansSoft5-GPU+HTMemLeaf",
+        "family": "bal_emeans",
+        "backend": "cuda",
+        "build_s": 15.091,
+        "health": {
+          "n_docs": 300000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 23,
+          "max_slot": 32,
+          "n_leaves": 12950,
+          "total_leaf_entries": 402878,
+          "overlap_factor": 1.3429,
+          "fill_ratio_pct": 97.22,
+          "splinter_le4_pct": 0.01,
+          "branch_gini": 0.1047,
+          "branch_max_to_mean": 1.3266,
+          "branch_docs_min": 10408,
+          "branch_docs_max": 23238,
+          "leaf_intra_cos_mean": 0.810147,
+          "leaf_spherical_mse": 0.189853,
+          "leaf_l2_mse": 0.379706,
+          "root_quality": {
+            "k": 23,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.713665,
+            "spherical_mse": 0.286335,
+            "l2_mse": 0.57267,
+            "median_margin": 0.031803,
+            "pre_ov_gini": 0.104227,
+            "pre_ov_max_to_mean": 1.34297,
+            "pre_ov_min": 9280,
+            "pre_ov_max": 17517
+          },
+          "total_dense_ram_mb": 666.152,
+          "total_ram_with_sparse_mb": 609.209,
+          "build_timing": {
+            "total_s": 14.9543,
+            "root_cluster_s": 0.2845,
+            "root_overlap_s": 0.0624,
+            "mid_cluster_s": 4.0864,
+            "leaf_cluster_s": 4.0658,
+            "leaf_fill_s": 0.9242,
+            "prototypes_s": 4.2794,
+            "pack_s": 0.8242
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 1.342,
+            "cpu_1q_4t": {
+              "mean_ms": 1.3117,
+              "p50_ms": 1.3054,
+              "p95_ms": 1.3816
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7273674603174604,
+              "nDCG@10": 0.7597635570952237,
+              "Recall@10": 0.8719166666666667,
+              "nDCG@20": 0.7648561258041158,
+              "Recall@20": 0.8903333333333333,
+              "nDCG@100": 0.7696353332383913,
+              "Recall@100": 0.9155,
+              "AllGold@10": 0.863
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6760973723210544,
+              "Recall@10": 0.1860511629086147,
+              "nDCG@20": 0.6857743525917319,
+              "Recall@20": 0.3134654954803109,
+              "nDCG@100": 0.7152641863220279,
+              "Recall@100": 0.6358180352937571,
+              "AllGold@10": 0.023255813953488372
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 2.0115,
+            "cpu_1q_4t": {
+              "mean_ms": 1.7213,
+              "p50_ms": 1.7208,
+              "p95_ms": 1.7981
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7368492063492064,
+              "nDCG@10": 0.7707945609054943,
+              "Recall@10": 0.8879166666666666,
+              "nDCG@20": 0.7761887550430169,
+              "Recall@20": 0.9075,
+              "nDCG@100": 0.7814166129475125,
+              "Recall@100": 0.935,
+              "AllGold@10": 0.879
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.692306076559109,
+              "Recall@10": 0.1895525634688388,
+              "nDCG@20": 0.7038726817205202,
+              "Recall@20": 0.32089214609900946,
+              "nDCG@100": 0.7342012478537199,
+              "Recall@100": 0.6587650173698051,
+              "AllGold@10": 0.023255813953488372
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "Tiered-BalEmeansStrict5-GPU+HTMemLeaf",
+        "family": "bal_emeans",
+        "backend": "cuda",
+        "build_s": 14.369,
+        "health": {
+          "n_docs": 300000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 23,
+          "max_slot": 32,
+          "n_leaves": 12961,
+          "total_leaf_entries": 403551,
+          "overlap_factor": 1.3452,
+          "fill_ratio_pct": 97.3,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.046,
+          "branch_max_to_mean": 1.1832,
+          "branch_docs_min": 15386,
+          "branch_docs_max": 20760,
+          "leaf_intra_cos_mean": 0.80974,
+          "leaf_spherical_mse": 0.19026,
+          "leaf_l2_mse": 0.380521,
+          "root_quality": {
+            "k": 23,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.71321,
+            "spherical_mse": 0.28679,
+            "l2_mse": 0.57358,
+            "median_margin": 0.031199,
+            "pre_ov_gini": 0.003151,
+            "pre_ov_max_to_mean": 1.015373,
+            "pre_ov_min": 12930,
+            "pre_ov_max": 13244
+          },
+          "total_dense_ram_mb": 656.038,
+          "total_ram_with_sparse_mb": 609.727,
+          "build_timing": {
+            "total_s": 14.2392,
+            "root_cluster_s": 0.2646,
+            "root_overlap_s": 0.0691,
+            "mid_cluster_s": 4.6543,
+            "leaf_cluster_s": 3.9807,
+            "leaf_fill_s": 0.8385,
+            "prototypes_s": 3.1495,
+            "pack_s": 0.8285
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 1.3441,
+            "cpu_1q_4t": {
+              "mean_ms": 1.2456,
+              "p50_ms": 1.2399,
+              "p95_ms": 1.2774
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7234630952380952,
+              "nDCG@10": 0.7562658492158982,
+              "Recall@10": 0.8699166666666667,
+              "nDCG@20": 0.762420966982394,
+              "Recall@20": 0.8925,
+              "nDCG@100": 0.767366345299182,
+              "Recall@100": 0.9185,
+              "AllGold@10": 0.861
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6888048572711056,
+              "Recall@10": 0.18389155568104543,
+              "nDCG@20": 0.6992692017582286,
+              "Recall@20": 0.31397626864983924,
+              "nDCG@100": 0.7240534828797643,
+              "Recall@100": 0.6346023976371243,
+              "AllGold@10": 0.023255813953488372
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 2.015,
+            "cpu_1q_4t": {
+              "mean_ms": 1.5932,
+              "p50_ms": 1.5923,
+              "p95_ms": 1.6359
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7383964285714285,
+              "nDCG@10": 0.7721989083661825,
+              "Recall@10": 0.8884166666666666,
+              "nDCG@20": 0.7780151115265183,
+              "Recall@20": 0.9096666666666667,
+              "nDCG@100": 0.7838499285250541,
+              "Recall@100": 0.94,
+              "AllGold@10": 0.88
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6919414458249256,
+              "Recall@10": 0.1904477159977203,
+              "nDCG@20": 0.7028452297039348,
+              "Recall@20": 0.3209796561579274,
+              "nDCG@100": 0.7340173134730951,
+              "Recall@100": 0.6565687675921539,
+              "AllGold@10": 0.023255813953488372
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "Tiered-Emeans2.5-CPU+HTMemLeaf",
+        "family": "emeans",
+        "backend": "numpy",
+        "build_s": 11.433,
+        "health": {
+          "n_docs": 300000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 23,
+          "max_slot": 32,
+          "n_leaves": 12954,
+          "total_leaf_entries": 402993,
+          "overlap_factor": 1.3433,
+          "fill_ratio_pct": 97.22,
+          "splinter_le4_pct": 0.01,
+          "branch_gini": 0.1292,
+          "branch_max_to_mean": 1.3717,
+          "branch_docs_min": 8194,
+          "branch_docs_max": 24034,
+          "leaf_intra_cos_mean": 0.810344,
+          "leaf_spherical_mse": 0.189656,
+          "leaf_l2_mse": 0.379312,
+          "root_quality": {
+            "k": 23,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.714043,
+            "spherical_mse": 0.285957,
+            "l2_mse": 0.571913,
+            "median_margin": 0.033053,
+            "pre_ov_gini": 0.133874,
+            "pre_ov_max_to_mean": 1.429297,
+            "pre_ov_min": 6431,
+            "pre_ov_max": 18643
+          },
+          "total_dense_ram_mb": 671.058,
+          "total_ram_with_sparse_mb": 609.398,
+          "build_timing": {
+            "total_s": 11.3072,
+            "root_cluster_s": 0.3708,
+            "root_overlap_s": 0.0634,
+            "mid_cluster_s": 1.3021,
+            "leaf_cluster_s": 3.8868,
+            "leaf_fill_s": 0.865,
+            "prototypes_s": 3.5955,
+            "pack_s": 0.8274
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 1.3434,
+            "cpu_1q_4t": {
+              "mean_ms": 1.4034,
+              "p50_ms": 1.406,
+              "p95_ms": 1.4503
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7270912698412699,
+              "nDCG@10": 0.7586263151807512,
+              "Recall@10": 0.8694166666666666,
+              "nDCG@20": 0.7641936783901114,
+              "Recall@20": 0.8896666666666667,
+              "nDCG@100": 0.7701233743800634,
+              "Recall@100": 0.9206666666666667,
+              "AllGold@10": 0.86
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9534883720930233,
+              "nDCG@10": 0.6672291920722833,
+              "Recall@10": 0.1834501779354051,
+              "nDCG@20": 0.6849435587518017,
+              "Recall@20": 0.3133990487185751,
+              "nDCG@100": 0.7167911117280557,
+              "Recall@100": 0.6498241438199417,
+              "AllGold@10": 0.023255813953488372
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 2.0139,
+            "cpu_1q_4t": {
+              "mean_ms": 1.8576,
+              "p50_ms": 1.8521,
+              "p95_ms": 1.9441
+            },
+            "dev_metrics": {
+              "MRR@10": 0.7438345238095238,
+              "nDCG@10": 0.7757494658796461,
+              "Recall@10": 0.8889166666666666,
+              "nDCG@20": 0.7812742321100962,
+              "Recall@20": 0.9091666666666668,
+              "nDCG@100": 0.787175920648052,
+              "Recall@100": 0.9401666666666667,
+              "AllGold@10": 0.879
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6718819324144419,
+              "Recall@10": 0.18381355002842836,
+              "nDCG@20": 0.687104276939777,
+              "Recall@20": 0.31291909446876337,
+              "nDCG@100": 0.7237375957804868,
+              "Recall@100": 0.6576839412069848,
+              "AllGold@10": 0.023255813953488372
+            }
+          }
+        ]
+      }
+    ],
+    "msmarco_1m": [
+      {
+        "partitioner": "Tiered-Emeans2.5-GPU+HTMemLeaf",
+        "family": "emeans",
+        "backend": "cuda",
+        "build_s": 41.918,
+        "health": {
+          "n_docs": 1000000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 34,
+          "max_slot": 32,
+          "n_leaves": 42134,
+          "total_leaf_entries": 1304677,
+          "overlap_factor": 1.3047,
+          "fill_ratio_pct": 96.77,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.1155,
+          "branch_max_to_mean": 1.6192,
+          "branch_docs_min": 19695,
+          "branch_docs_max": 62134,
+          "leaf_intra_cos_mean": 0.826893,
+          "leaf_spherical_mse": 0.173107,
+          "leaf_l2_mse": 0.346214,
+          "root_quality": {
+            "k": 34,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.721698,
+            "spherical_mse": 0.278302,
+            "l2_mse": 0.556604,
+            "median_margin": 0.029659,
+            "pre_ov_gini": 0.110411,
+            "pre_ov_max_to_mean": 1.71445,
+            "pre_ov_min": 16921,
+            "pre_ov_max": 50425
+          },
+          "total_dense_ram_mb": 2237.015,
+          "total_ram_with_sparse_mb": 1981.759,
+          "build_timing": {
+            "total_s": 41.4888,
+            "root_cluster_s": 0.2681,
+            "root_overlap_s": 0.2277,
+            "mid_cluster_s": 0.9725,
+            "leaf_cluster_s": 13.2253,
+            "leaf_fill_s": 3.1662,
+            "prototypes_s": 19.5519,
+            "pack_s": 2.5717
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 0.4023,
+            "cpu_1q_4t": {
+              "mean_ms": 1.8529,
+              "p50_ms": 1.831,
+              "p95_ms": 1.9892
+            },
+            "dev_metrics": {
+              "MRR@10": 0.5838904761904762,
+              "nDCG@10": 0.6246191217105633,
+              "Recall@10": 0.76875,
+              "nDCG@20": 0.63514690028436,
+              "Recall@20": 0.8095833333333332,
+              "nDCG@100": 0.6444854591051287,
+              "Recall@100": 0.8563333333333334,
+              "AllGold@10": 0.759
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.638245138920833,
+              "Recall@10": 0.1586912230640839,
+              "nDCG@20": 0.6376215340350134,
+              "Recall@20": 0.26147585422724967,
+              "nDCG@100": 0.6459337402690545,
+              "Recall@100": 0.5304418671330846,
+              "AllGold@10": 0.0
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 0.6031,
+            "cpu_1q_4t": {
+              "mean_ms": 2.6802,
+              "p50_ms": 2.6679,
+              "p95_ms": 2.9761
+            },
+            "dev_metrics": {
+              "MRR@10": 0.5906194444444445,
+              "nDCG@10": 0.6333619172921554,
+              "Recall@10": 0.78225,
+              "nDCG@20": 0.6449942590425847,
+              "Recall@20": 0.8270833333333333,
+              "nDCG@100": 0.6547874584154997,
+              "Recall@100": 0.8763333333333334,
+              "AllGold@10": 0.773
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9767441860465116,
+              "nDCG@10": 0.6495973010801549,
+              "Recall@10": 0.1686608327482002,
+              "nDCG@20": 0.6499231655507093,
+              "Recall@20": 0.27670811497785935,
+              "nDCG@100": 0.6632020005843755,
+              "Recall@100": 0.5581340127733269,
+              "AllGold@10": 0.0
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "Tiered-BalEmeansSoft5-GPU+HTMemLeaf",
+        "family": "bal_emeans",
+        "backend": "cuda",
+        "build_s": 46.036,
+        "health": {
+          "n_docs": 1000000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 34,
+          "max_slot": 32,
+          "n_leaves": 42176,
+          "total_leaf_entries": 1305031,
+          "overlap_factor": 1.305,
+          "fill_ratio_pct": 96.7,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.1107,
+          "branch_max_to_mean": 1.5158,
+          "branch_docs_min": 21498,
+          "branch_docs_max": 58181,
+          "leaf_intra_cos_mean": 0.826893,
+          "leaf_spherical_mse": 0.173107,
+          "leaf_l2_mse": 0.346214,
+          "root_quality": {
+            "k": 34,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.721549,
+            "spherical_mse": 0.278451,
+            "l2_mse": 0.556901,
+            "median_margin": 0.028954,
+            "pre_ov_gini": 0.099404,
+            "pre_ov_max_to_mean": 1.366018,
+            "pre_ov_min": 19789,
+            "pre_ov_max": 40177
+          },
+          "total_dense_ram_mb": 2179.097,
+          "total_ram_with_sparse_mb": 1983.734,
+          "build_timing": {
+            "total_s": 45.535,
+            "root_cluster_s": 0.3098,
+            "root_overlap_s": 0.2232,
+            "mid_cluster_s": 6.4282,
+            "leaf_cluster_s": 13.8539,
+            "leaf_fill_s": 3.1951,
+            "prototypes_s": 17.6145,
+            "pack_s": 2.4244
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 0.4023,
+            "cpu_1q_4t": {
+              "mean_ms": 1.5245,
+              "p50_ms": 1.4971,
+              "p95_ms": 1.6504
+            },
+            "dev_metrics": {
+              "MRR@10": 0.5851341269841269,
+              "nDCG@10": 0.6245639242544979,
+              "Recall@10": 0.76325,
+              "nDCG@20": 0.6369700040239717,
+              "Recall@20": 0.8115833333333332,
+              "nDCG@100": 0.645150744414754,
+              "Recall@100": 0.8528333333333333,
+              "AllGold@10": 0.754
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9302325581395349,
+              "nDCG@10": 0.6348478274483205,
+              "Recall@10": 0.1709393424194801,
+              "nDCG@20": 0.6384707174112076,
+              "Recall@20": 0.2764539282705358,
+              "nDCG@100": 0.6507597055287572,
+              "Recall@100": 0.5492216496302529,
+              "AllGold@10": 0.0
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 0.6031,
+            "cpu_1q_4t": {
+              "mean_ms": 2.0249,
+              "p50_ms": 2.0248,
+              "p95_ms": 2.1187
+            },
+            "dev_metrics": {
+              "MRR@10": 0.5990051587301587,
+              "nDCG@10": 0.6407242383375589,
+              "Recall@10": 0.78575,
+              "nDCG@20": 0.6529531801587514,
+              "Recall@20": 0.8335833333333332,
+              "nDCG@100": 0.6619933562553593,
+              "Recall@100": 0.879,
+              "AllGold@10": 0.777
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9534883720930233,
+              "nDCG@10": 0.63993480829877,
+              "Recall@10": 0.1708873671513917,
+              "nDCG@20": 0.6435312677082059,
+              "Recall@20": 0.2783175788028696,
+              "nDCG@100": 0.657409773302463,
+              "Recall@100": 0.5591448474046973,
+              "AllGold@10": 0.0
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "Tiered-BalEmeansStrict5-GPU+HTMemLeaf",
+        "family": "bal_emeans",
+        "backend": "cuda",
+        "build_s": 36.367,
+        "health": {
+          "n_docs": 1000000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 34,
+          "max_slot": 32,
+          "n_leaves": 42177,
+          "total_leaf_entries": 1305699,
+          "overlap_factor": 1.3057,
+          "fill_ratio_pct": 96.74,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.0516,
+          "branch_max_to_mean": 1.163,
+          "branch_docs_min": 32025,
+          "branch_docs_max": 44661,
+          "leaf_intra_cos_mean": 0.826671,
+          "leaf_spherical_mse": 0.173329,
+          "leaf_l2_mse": 0.346658,
+          "root_quality": {
+            "k": 34,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.721348,
+            "spherical_mse": 0.278652,
+            "l2_mse": 0.557304,
+            "median_margin": 0.028546,
+            "pre_ov_gini": 0.002153,
+            "pre_ov_max_to_mean": 1.00912,
+            "pre_ov_min": 29125,
+            "pre_ov_max": 29680
+          },
+          "total_dense_ram_mb": 2130.568,
+          "total_ram_with_sparse_mb": 1983.781,
+          "build_timing": {
+            "total_s": 35.9452,
+            "root_cluster_s": 0.3048,
+            "root_overlap_s": 0.2607,
+            "mid_cluster_s": 6.6844,
+            "leaf_cluster_s": 12.6322,
+            "leaf_fill_s": 3.0158,
+            "prototypes_s": 9.1552,
+            "pack_s": 2.5621
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 0.4021,
+            "cpu_1q_4t": {
+              "mean_ms": 1.3895,
+              "p50_ms": 1.3795,
+              "p95_ms": 1.4737
+            },
+            "dev_metrics": {
+              "MRR@10": 0.5932373015873016,
+              "nDCG@10": 0.634552516195578,
+              "Recall@10": 0.77675,
+              "nDCG@20": 0.6454018357779253,
+              "Recall@20": 0.8190833333333333,
+              "nDCG@100": 0.6547409898874202,
+              "Recall@100": 0.8658333333333333,
+              "AllGold@10": 0.769
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9534883720930233,
+              "nDCG@10": 0.640193947001066,
+              "Recall@10": 0.1681806763707384,
+              "nDCG@20": 0.6373366995807387,
+              "Recall@20": 0.27034492092963036,
+              "nDCG@100": 0.6487778936197106,
+              "Recall@100": 0.5407956555231584,
+              "AllGold@10": 0.0
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 0.6028,
+            "cpu_1q_4t": {
+              "mean_ms": 1.8383,
+              "p50_ms": 1.8297,
+              "p95_ms": 1.9351
+            },
+            "dev_metrics": {
+              "MRR@10": 0.6073912698412698,
+              "nDCG@10": 0.6509360311409373,
+              "Recall@10": 0.80075,
+              "nDCG@20": 0.6617809752345488,
+              "Recall@20": 0.8430833333333333,
+              "nDCG@100": 0.671511772006582,
+              "Recall@100": 0.8918333333333334,
+              "AllGold@10": 0.793
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9534883720930233,
+              "nDCG@10": 0.6420605092140922,
+              "Recall@10": 0.1681806763707384,
+              "nDCG@20": 0.6434637418099218,
+              "Recall@20": 0.2731263193116496,
+              "nDCG@100": 0.662316684506228,
+              "Recall@100": 0.5593691683422691,
+              "AllGold@10": 0.0
+            }
+          }
+        ]
+      },
+      {
+        "partitioner": "Tiered-Emeans2.5-CPU+HTMemLeaf",
+        "family": "emeans",
+        "backend": "numpy",
+        "build_s": 44.093,
+        "health": {
+          "n_docs": 1000000,
+          "dim": 384,
+          "depth": 3,
+          "n_branches_actual": 34,
+          "max_slot": 32,
+          "n_leaves": 42070,
+          "total_leaf_entries": 1303180,
+          "overlap_factor": 1.3032,
+          "fill_ratio_pct": 96.8,
+          "splinter_le4_pct": 0.0,
+          "branch_gini": 0.1275,
+          "branch_max_to_mean": 1.6583,
+          "branch_docs_min": 21466,
+          "branch_docs_max": 63560,
+          "leaf_intra_cos_mean": 0.827236,
+          "leaf_spherical_mse": 0.172764,
+          "leaf_l2_mse": 0.345527,
+          "root_quality": {
+            "k": 34,
+            "dead_clusters": 0,
+            "intra_cos_mean": 0.721698,
+            "spherical_mse": 0.278302,
+            "l2_mse": 0.556604,
+            "median_margin": 0.030573,
+            "pre_ov_gini": 0.131644,
+            "pre_ov_max_to_mean": 1.740732,
+            "pre_ov_min": 17431,
+            "pre_ov_max": 51198
+          },
+          "total_dense_ram_mb": 2254.934,
+          "total_ram_with_sparse_mb": 1978.749,
+          "build_timing": {
+            "total_s": 43.6532,
+            "root_cluster_s": 1.3887,
+            "root_overlap_s": 0.2361,
+            "mid_cluster_s": 3.9977,
+            "leaf_cluster_s": 12.8689,
+            "leaf_fill_s": 3.0518,
+            "prototypes_s": 18.2422,
+            "pack_s": 2.4665
+          }
+        },
+        "beam_eval": [
+          {
+            "beams": [
+              6,
+              24,
+              128
+            ],
+            "active_pct": 0.4024,
+            "cpu_1q_4t": {
+              "mean_ms": 1.7182,
+              "p50_ms": 1.7172,
+              "p95_ms": 1.7641
+            },
+            "dev_metrics": {
+              "MRR@10": 0.5949678571428572,
+              "nDCG@10": 0.6356262727241516,
+              "Recall@10": 0.77525,
+              "nDCG@20": 0.6462846825540068,
+              "Recall@20": 0.8170833333333333,
+              "nDCG@100": 0.6554219754238197,
+              "Recall@100": 0.8633333333333334,
+              "AllGold@10": 0.768
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9534883720930233,
+              "nDCG@10": 0.6494419427655276,
+              "Recall@10": 0.1772804413385761,
+              "nDCG@20": 0.6527206822540699,
+              "Recall@20": 0.28714648838400264,
+              "nDCG@100": 0.6643725988526317,
+              "Recall@100": 0.5618013500286417,
+              "AllGold@10": 0.023255813953488372
+            }
+          },
+          {
+            "beams": [
+              8,
+              32,
+              192
+            ],
+            "active_pct": 0.6032,
+            "cpu_1q_4t": {
+              "mean_ms": 2.2637,
+              "p50_ms": 2.2626,
+              "p95_ms": 2.3152
+            },
+            "dev_metrics": {
+              "MRR@10": 0.6055551587301587,
+              "nDCG@10": 0.6468937757980152,
+              "Recall@10": 0.78975,
+              "nDCG@20": 0.6585431552101695,
+              "Recall@20": 0.8350833333333333,
+              "nDCG@100": 0.6682121010548028,
+              "Recall@100": 0.8833333333333334,
+              "AllGold@10": 0.782
+            },
+            "dl19_metrics": {
+              "MRR@10": 0.9534883720930233,
+              "nDCG@10": 0.6535805999913902,
+              "Recall@10": 0.1772804413385761,
+              "nDCG@20": 0.6551114626252328,
+              "Recall@20": 0.2896586905086079,
+              "nDCG@100": 0.6717123019294496,
+              "Recall@100": 0.5758674911844015,
+              "AllGold@10": 0.023255813953488372
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

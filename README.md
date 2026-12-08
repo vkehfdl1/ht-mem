@@ -91,6 +91,7 @@ flowchart TD
 - [docs/TRACK12_SYMMETRIC_LORA_SHOWDOWN.md](docs/TRACK12_SYMMETRIC_LORA_SHOWDOWN.md) — Symmetric Full-Reindex LoRA vs. Query-Only LoRA vs. `TextE2E-O1` & Synergy Proof
 - [docs/TRACK13_PURE_DOC_COLDSTART.md](docs/TRACK13_PURE_DOC_COLDSTART.md) — Zero-LLM Pure-Document Cold-Start Self-Training (`0.0–19.9s` vs 8-min LLM Synth)
 - [docs/TRACK14_LIMIT_COMPETITORS_AND_MSMARCO.md](docs/TRACK14_LIMIT_COMPETITORS_AND_MSMARCO.md) — Official `LIMIT` Theorem 1 Proof, 5-Seed Fair ICML Competitors (`ReTreever-CA`, `Poly-Encoder`, `Search-Adaptor`), & `300k` Real `MS MARCO` vs. `FAISS`
+- [docs/TRACK15_EMEANS_BENCHMARK.md](docs/TRACK15_EMEANS_BENCHMARK.md) — Meta FAIR `e-means` (`faiss==1.16.1`, `BalEmeans-SoftBand` & Auto-Tiered `1M` Builder) vs. `HT-MEM v4.1` Balanced Spherical K-Means
 
 ---
 

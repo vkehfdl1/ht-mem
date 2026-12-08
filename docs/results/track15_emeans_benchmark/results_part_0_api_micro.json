@@ -1,0 +1,465 @@
+{
+  "api": {
+    "faiss_version": "1.16.1",
+    "classes": {
+      "NumpyEmeans": {
+        "init": "(self, d, k, nepochs=5, batch_size=None, alpha0=None, batch_law='auto', seed=1234, verbose=False, assignment_chunk_size=None, capture_assignments=True, spherical=False, *, unused_threshold=None, max_points_per_centroid=None, closing_handover=True)",
+        "train": "(self, x, init_centroids=None)",
+        "assign": "(self, x)"
+      },
+      "Emeans": {
+        "init": "(self, d, k, nepochs=5, batch_size=None, alpha0=None, batch_law='auto', seed=1234, verbose=False, assignment_chunk_size=None, centroid_chunk_size=4096, *, assignment_backend='auto', capture_assignments=True, spherical=False, unused_threshold=None, max_points_per_centroid=None, closing_handover=True)",
+        "train": "(self, x, init_centroids=None)",
+        "assign": "(self, x)"
+      },
+      "NumpyEmeansBalanced": {
+        "init": "(self, d, k, nepochs=25, batch_size=None, alpha0=None, batch_law='quality', seed=1234, verbose=False, assignment_chunk_size=None, capture_assignments=True, spherical=False, *, u=0.02, lower_factor=1.0, upper_factor=1.0, polish_epochs=None, polish_u_cap=0.02, cap_mode='rounds', cap_factor=2.0, cap_rounds=2, cap_anneal=True, cap_phase='both', inplace_quantile=0.5, donor_rule='proportional', unused_threshold=0.1, split_eps=0.0001, alpha_min_factor=0.0, max_points_per_centroid=None)",
+        "train": "(self, x, init_centroids=None)",
+        "assign": "(self, x, biased=True)"
+      },
+      "EmeansBalanced": {
+        "init": "(self, d, k, nepochs=25, batch_size=None, alpha0=None, batch_law='quality', seed=1234, verbose=False, assignment_chunk_size=None, centroid_chunk_size=4096, *, assignment_backend='auto', capture_assignments=True, u=0.02, lower_factor=1.0, upper_factor=1.0, polish_epochs=None, polish_u_cap=0.02, cap_mode='rounds', cap_factor=2.0, cap_rounds=2, cap_anneal=True, cap_phase='both', inplace_quantile=0.5, donor_rule='proportional', unused_threshold=0.1, split_eps=0.0001, alpha_min_factor=0.0, cuda_graphs=True, max_points_per_centroid=None, spherical=False)",
+        "train": "(self, x, init_centroids=None)",
+        "assign": "(self, x, biased=True)"
+      }
+    },
+    "constraints": {
+      "NumpyEmeans_spherical": "OK",
+      "NumpyEmeansBalanced_spherical": "ValueError: NumpyEmeansBalanced supports Euclidean clustering only",
+      "NumpyEmeansBalanced_frac_nepochs": "ValueError: nepochs must be a positive integer",
+      "EmeansBalanced_spherical": "ValueError: EmeansBalanced supports Euclidean clustering only",
+      "Emeans_mps": "AssertionError: Torch not compiled with CUDA enabled"
+    }
+  },
+  "root_micro_benchmark_m4_max_4t": {
+    "multihop_eg2": {
+      "n": 609,
+      "d": 768,
+      "k": 12,
+      "numpy_faiss_4t": {
+        "NumpyEmeans_sph_1.5": {
+          "time_s": 0.1008,
+          "spherical_mse": 0.197054,
+          "intra_cos": 0.802946,
+          "dead": 0,
+          "max_to_mean": 2.5025
+        },
+        "NumpyEmeans_sph_2.5": {
+          "time_s": 0.0059,
+          "spherical_mse": 0.194064,
+          "intra_cos": 0.805936,
+          "dead": 0,
+          "max_to_mean": 1.8916
+        },
+        "NumpyEmeans_sph_5.0": {
+          "time_s": 0.0066,
+          "spherical_mse": 0.192485,
+          "intra_cos": 0.807515,
+          "dead": 0,
+          "max_to_mean": 1.7931
+        },
+        "NumpyEmeansBal_3_tp": {
+          "time_s": 0.0065,
+          "spherical_mse": 0.198675,
+          "intra_cos": 0.801325,
+          "dead": 0,
+          "max_to_mean": 1.2611
+        },
+        "NumpyEmeansBal_5_tp": {
+          "time_s": 0.0097,
+          "spherical_mse": 0.196133,
+          "intra_cos": 0.803867,
+          "dead": 0,
+          "max_to_mean": 1.2217
+        },
+        "NumpyEmeansBal_5_qual": {
+          "time_s": 0.0545,
+          "spherical_mse": 0.198757,
+          "intra_cos": 0.801243,
+          "dead": 0,
+          "max_to_mean": 1.1429
+        }
+      },
+      "torch_cpu_4t": {
+        "Lloyd_12it_torch": {
+          "time_s": 0.0043,
+          "spherical_mse": 0.197919,
+          "intra_cos": 0.802081,
+          "dead": 0,
+          "max_to_mean": 2.4631
+        },
+        "HTMem_v41_Bal_16it_torch": {
+          "time_s": 0.0041,
+          "spherical_mse": 0.197314,
+          "intra_cos": 0.802686,
+          "dead": 0,
+          "max_to_mean": 1.5369
+        },
+        "Emeans_sph_1.5_torch": {
+          "time_s": 0.0275,
+          "spherical_mse": 0.196029,
+          "intra_cos": 0.803971,
+          "dead": 0,
+          "max_to_mean": 1.7931
+        },
+        "Emeans_sph_2.5_torch": {
+          "time_s": 0.0247,
+          "spherical_mse": 0.19302,
+          "intra_cos": 0.80698,
+          "dead": 0,
+          "max_to_mean": 1.3793
+        },
+        "Emeans_sph_5.0_torch": {
+          "time_s": 0.0279,
+          "spherical_mse": 0.193266,
+          "intra_cos": 0.806734,
+          "dead": 0,
+          "max_to_mean": 2.0296
+        },
+        "EmeansBal_3_tp_torch": {
+          "time_s": 0.0184,
+          "spherical_mse": 0.198242,
+          "intra_cos": 0.801758,
+          "dead": 0,
+          "max_to_mean": 1.2217
+        },
+        "EmeansBal_5_tp_torch": {
+          "time_s": 0.0262,
+          "spherical_mse": 0.197939,
+          "intra_cos": 0.802061,
+          "dead": 0,
+          "max_to_mean": 1.1823
+        },
+        "EmeansBal_5_qual_torch": {
+          "time_s": 0.1908,
+          "spherical_mse": 0.198192,
+          "intra_cos": 0.801808,
+          "dead": 0,
+          "max_to_mean": 1.1429
+        }
+      }
+    },
+    "legalbench_eg2": {
+      "n": 18278,
+      "d": 768,
+      "k": 32,
+      "numpy_faiss_4t": {
+        "NumpyEmeans_sph_1.5": {
+          "time_s": 0.0207,
+          "spherical_mse": 0.12852,
+          "intra_cos": 0.87148,
+          "dead": 0,
+          "max_to_mean": 1.7805
+        },
+        "NumpyEmeans_sph_2.5": {
+          "time_s": 0.0345,
+          "spherical_mse": 0.128555,
+          "intra_cos": 0.871445,
+          "dead": 0,
+          "max_to_mean": 2.0063
+        },
+        "NumpyEmeans_sph_5.0": {
+          "time_s": 0.0543,
+          "spherical_mse": 0.128161,
+          "intra_cos": 0.871839,
+          "dead": 0,
+          "max_to_mean": 1.7035
+        },
+        "NumpyEmeansBal_3_tp": {
+          "time_s": 0.0334,
+          "spherical_mse": 0.130532,
+          "intra_cos": 0.869468,
+          "dead": 0,
+          "max_to_mean": 1.1345
+        },
+        "NumpyEmeansBal_5_tp": {
+          "time_s": 0.0421,
+          "spherical_mse": 0.131678,
+          "intra_cos": 0.868322,
+          "dead": 0,
+          "max_to_mean": 1.1625
+        },
+        "NumpyEmeansBal_5_qual": {
+          "time_s": 0.1074,
+          "spherical_mse": 0.130629,
+          "intra_cos": 0.869371,
+          "dead": 0,
+          "max_to_mean": 1.0697
+        }
+      },
+      "torch_cpu_4t": {
+        "Lloyd_12it_torch": {
+          "time_s": 0.0243,
+          "spherical_mse": 0.129546,
+          "intra_cos": 0.870454,
+          "dead": 0,
+          "max_to_mean": 2.2707
+        },
+        "HTMem_v41_Bal_16it_torch": {
+          "time_s": 0.0308,
+          "spherical_mse": 0.130508,
+          "intra_cos": 0.869492,
+          "dead": 0,
+          "max_to_mean": 1.756
+        },
+        "Emeans_sph_1.5_torch": {
+          "time_s": 0.0447,
+          "spherical_mse": 0.12871,
+          "intra_cos": 0.87129,
+          "dead": 0,
+          "max_to_mean": 2.444
+        },
+        "Emeans_sph_2.5_torch": {
+          "time_s": 0.0715,
+          "spherical_mse": 0.12821,
+          "intra_cos": 0.87179,
+          "dead": 0,
+          "max_to_mean": 2.1849
+        },
+        "Emeans_sph_5.0_torch": {
+          "time_s": 0.0914,
+          "spherical_mse": 0.128467,
+          "intra_cos": 0.871533,
+          "dead": 0,
+          "max_to_mean": 2.5421
+        },
+        "EmeansBal_3_tp_torch": {
+          "time_s": 0.0557,
+          "spherical_mse": 0.13113,
+          "intra_cos": 0.86887,
+          "dead": 0,
+          "max_to_mean": 1.1152
+        },
+        "EmeansBal_5_tp_torch": {
+          "time_s": 0.0569,
+          "spherical_mse": 0.131239,
+          "intra_cos": 0.868761,
+          "dead": 0,
+          "max_to_mean": 1.1415
+        },
+        "EmeansBal_5_qual_torch": {
+          "time_s": 0.2675,
+          "spherical_mse": 0.130637,
+          "intra_cos": 0.869363,
+          "dead": 0,
+          "max_to_mean": 1.0557
+        }
+      }
+    },
+    "herb_38k_bge": {
+      "n": 38540,
+      "d": 384,
+      "k": 28,
+      "numpy_faiss_4t": {
+        "NumpyEmeans_sph_1.5": {
+          "time_s": 0.024,
+          "spherical_mse": 0.049682,
+          "intra_cos": 0.950318,
+          "dead": 0,
+          "max_to_mean": 3.1284
+        },
+        "NumpyEmeans_sph_2.5": {
+          "time_s": 0.0385,
+          "spherical_mse": 0.049116,
+          "intra_cos": 0.950884,
+          "dead": 0,
+          "max_to_mean": 3.1037
+        },
+        "NumpyEmeans_sph_5.0": {
+          "time_s": 0.0636,
+          "spherical_mse": 0.049039,
+          "intra_cos": 0.950961,
+          "dead": 0,
+          "max_to_mean": 3.0732
+        },
+        "NumpyEmeansBal_3_tp": {
+          "time_s": 0.042,
+          "spherical_mse": 0.050874,
+          "intra_cos": 0.949126,
+          "dead": 0,
+          "max_to_mean": 1.3535
+        },
+        "NumpyEmeansBal_5_tp": {
+          "time_s": 0.0678,
+          "spherical_mse": 0.052193,
+          "intra_cos": 0.947807,
+          "dead": 0,
+          "max_to_mean": 1.2605
+        },
+        "NumpyEmeansBal_5_qual": {
+          "time_s": 0.1789,
+          "spherical_mse": 0.051933,
+          "intra_cos": 0.948067,
+          "dead": 0,
+          "max_to_mean": 1.036
+        }
+      },
+      "torch_cpu_4t": {
+        "Lloyd_12it_torch": {
+          "time_s": 0.0284,
+          "spherical_mse": 0.052464,
+          "intra_cos": 0.947536,
+          "dead": 0,
+          "max_to_mean": 3.3522
+        },
+        "HTMem_v41_Bal_16it_torch": {
+          "time_s": 0.0386,
+          "spherical_mse": 0.051537,
+          "intra_cos": 0.948463,
+          "dead": 0,
+          "max_to_mean": 5.1227
+        },
+        "Emeans_sph_1.5_torch": {
+          "time_s": 0.0534,
+          "spherical_mse": 0.04989,
+          "intra_cos": 0.95011,
+          "dead": 0,
+          "max_to_mean": 3.8266
+        },
+        "Emeans_sph_2.5_torch": {
+          "time_s": 0.0832,
+          "spherical_mse": 0.049769,
+          "intra_cos": 0.950231,
+          "dead": 0,
+          "max_to_mean": 4.1186
+        },
+        "Emeans_sph_5.0_torch": {
+          "time_s": 0.1165,
+          "spherical_mse": 0.050223,
+          "intra_cos": 0.949777,
+          "dead": 0,
+          "max_to_mean": 4.4666
+        },
+        "EmeansBal_3_tp_torch": {
+          "time_s": 0.0735,
+          "spherical_mse": 0.053614,
+          "intra_cos": 0.946386,
+          "dead": 0,
+          "max_to_mean": 1.6499
+        },
+        "EmeansBal_5_tp_torch": {
+          "time_s": 0.1187,
+          "spherical_mse": 0.052425,
+          "intra_cos": 0.947575,
+          "dead": 0,
+          "max_to_mean": 1.1958
+        },
+        "EmeansBal_5_qual_torch": {
+          "time_s": 0.5603,
+          "spherical_mse": 0.051962,
+          "intra_cos": 0.948038,
+          "dead": 0,
+          "max_to_mean": 1.0375
+        }
+      }
+    },
+    "fiqa_bge": {
+      "n": 57638,
+      "d": 384,
+      "k": 48,
+      "numpy_faiss_4t": {
+        "NumpyEmeans_sph_1.5": {
+          "time_s": 0.0403,
+          "spherical_mse": 0.169882,
+          "intra_cos": 0.830118,
+          "dead": 0,
+          "max_to_mean": 1.5648
+        },
+        "NumpyEmeans_sph_2.5": {
+          "time_s": 0.0546,
+          "spherical_mse": 0.169153,
+          "intra_cos": 0.830847,
+          "dead": 0,
+          "max_to_mean": 1.9287
+        },
+        "NumpyEmeans_sph_5.0": {
+          "time_s": 0.0962,
+          "spherical_mse": 0.169052,
+          "intra_cos": 0.830948,
+          "dead": 0,
+          "max_to_mean": 1.7847
+        },
+        "NumpyEmeansBal_3_tp": {
+          "time_s": 0.0553,
+          "spherical_mse": 0.170086,
+          "intra_cos": 0.829914,
+          "dead": 0,
+          "max_to_mean": 1.0443
+        },
+        "NumpyEmeansBal_5_tp": {
+          "time_s": 0.092,
+          "spherical_mse": 0.169953,
+          "intra_cos": 0.830047,
+          "dead": 0,
+          "max_to_mean": 1.031
+        },
+        "NumpyEmeansBal_5_qual": {
+          "time_s": 0.1992,
+          "spherical_mse": 0.169793,
+          "intra_cos": 0.830207,
+          "dead": 0,
+          "max_to_mean": 1.0343
+        }
+      },
+      "torch_cpu_4t": {
+        "Lloyd_12it_torch": {
+          "time_s": 0.0673,
+          "spherical_mse": 0.169622,
+          "intra_cos": 0.830378,
+          "dead": 0,
+          "max_to_mean": 1.8146
+        },
+        "HTMem_v41_Bal_16it_torch": {
+          "time_s": 0.0916,
+          "spherical_mse": 0.170009,
+          "intra_cos": 0.829991,
+          "dead": 0,
+          "max_to_mean": 1.9079
+        },
+        "Emeans_sph_1.5_torch": {
+          "time_s": 0.0863,
+          "spherical_mse": 0.169867,
+          "intra_cos": 0.830133,
+          "dead": 0,
+          "max_to_mean": 1.7655
+        },
+        "Emeans_sph_2.5_torch": {
+          "time_s": 0.1034,
+          "spherical_mse": 0.169244,
+          "intra_cos": 0.830756,
+          "dead": 0,
+          "max_to_mean": 1.9654
+        },
+        "Emeans_sph_5.0_torch": {
+          "time_s": 0.1589,
+          "spherical_mse": 0.169175,
+          "intra_cos": 0.830825,
+          "dead": 0,
+          "max_to_mean": 2.0012
+        },
+        "EmeansBal_3_tp_torch": {
+          "time_s": 0.0921,
+          "spherical_mse": 0.170126,
+          "intra_cos": 0.829874,
+          "dead": 0,
+          "max_to_mean": 1.0501
+        },
+        "EmeansBal_5_tp_torch": {
+          "time_s": 0.1413,
+          "spherical_mse": 0.169948,
+          "intra_cos": 0.830052,
+          "dead": 0,
+          "max_to_mean": 1.0401
+        },
+        "EmeansBal_5_qual_torch": {
+          "time_s": 0.4475,
+          "spherical_mse": 0.169918,
+          "intra_cos": 0.830082,
+          "dead": 0,
+          "max_to_mean": 1.0435
+        }
+      }
+    }
+  },
+  "elapsed_s": 8.98
+}
