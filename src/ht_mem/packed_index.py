@@ -93,6 +93,7 @@ class PackedHTMemIndex:
         balanced: bool = True,
         partitioner: str = "auto",
         emeans_min_n: int = 4096,
+        emeans_strict_min_n: int = 100000,
         emeans_nepochs: float = 5.0,
         emeans_batch_law: str = "throughput",
         emeans_u: float = 0.005,
@@ -111,6 +112,7 @@ class PackedHTMemIndex:
         cold_branch_center_alpha: float = 0.0,
         n_prototypes: int = 6,
         enable_dynamic_branches: bool = True,
+        stage_novel_docs: bool = True,
         dynamic_novel_quantile: float = 0.20,
         dynamic_min_branch_docs: int = 0,
         dynamic_target_branch_size: int = 1100,
@@ -122,6 +124,7 @@ class PackedHTMemIndex:
         self.balanced = bool(balanced)
         self.partitioner = str(partitioner)
         self.emeans_min_n = int(emeans_min_n)
+        self.emeans_strict_min_n = int(emeans_strict_min_n)
         self.emeans_nepochs = float(emeans_nepochs)
         self.emeans_batch_law = str(emeans_batch_law)
         self.emeans_u = float(emeans_u)
@@ -140,6 +143,7 @@ class PackedHTMemIndex:
         self.cold_branch_center_alpha = float(cold_branch_center_alpha)
         self.n_prototypes = int(n_prototypes)
         self.enable_dynamic_branches = bool(enable_dynamic_branches)
+        self.stage_novel_docs = bool(stage_novel_docs)
         self.dynamic_novel_quantile = float(dynamic_novel_quantile)
         self.dynamic_min_branch_docs = int(dynamic_min_branch_docs)
         self.dynamic_target_branch_size = int(dynamic_target_branch_size)
@@ -376,6 +380,7 @@ class PackedHTMemIndex:
             n_iters=n_iters,
             bias_margin_scale=self.bias_margin_scale,
             emeans_min_n=self.emeans_min_n,
+            emeans_strict_min_n=self.emeans_strict_min_n,
             emeans_nepochs=self.emeans_nepochs,
             emeans_batch_law=self.emeans_batch_law,
             emeans_u=self.emeans_u,
@@ -422,6 +427,7 @@ class PackedHTMemIndex:
                     min_fill=self.min_fill,
                     bias_margin_scale=self.bias_margin_scale,
                     emeans_min_n=self.emeans_min_n,
+                    emeans_strict_min_n=self.emeans_strict_min_n,
                     emeans_nepochs=self.emeans_nepochs,
                     emeans_batch_law=self.emeans_batch_law,
                     emeans_u=self.emeans_u,
@@ -534,6 +540,7 @@ class PackedHTMemIndex:
                             min_fill=self.min_fill,
                             bias_margin_scale=self.bias_margin_scale,
                             emeans_min_n=self.emeans_min_n,
+                            emeans_strict_min_n=self.emeans_strict_min_n,
                             emeans_nepochs=self.emeans_nepochs,
                             emeans_batch_law=self.emeans_batch_law,
                             emeans_u=self.emeans_u,
@@ -926,10 +933,12 @@ class PackedHTMemIndex:
             raw_sc = 0.5 * raw_sc + 0.5 * sym_sc
         scores = raw_sc.masked_fill(~lm, -1e9).view(bsz, k_leaves * self.max_slot)
 
-        active_docs = float(lm.view(bsz, -1).sum(dim=1).float().mean().item())
+        staged_ids = self.get_staged_doc_ids()
+        staged_scores = (q_arr @ self.doc_keys_np[staged_ids].T) if len(staged_ids) > 0 else None
+        active_docs = float(lm.view(bsz, -1).sum(dim=1).float().mean().item()) + float(len(staged_ids))
         active_pct = min(100.0, 100.0 * active_docs / max(1, self.n_docs))
 
-        k_out = min(top_k, scores.shape[1])
+        k_out = min(top_k, max(scores.shape[1], len(staged_ids)))
         top_vals, top_pos = torch.topk(scores, k=min(scores.shape[1], max(k_out * 3, 64)), dim=1)
         cand_ids = torch.gather(ld, 1, top_pos).cpu().numpy()
         cand_vals = top_vals.cpu().numpy()
@@ -937,18 +946,33 @@ class PackedHTMemIndex:
         out_ids = np.full((bsz, k_out), -1, dtype=np.int32)
         out_scores = np.full((bsz, k_out), -1e9, dtype=np.float32)
         for qi in range(bsz):
-            seen: set[int] = set()
-            pos_w = 0
+            best_map: dict[int, float] = {}
             for di, sc in zip(cand_ids[qi], cand_vals[qi]):
                 di_int = int(di)
-                if di_int < 0 or di_int in seen:
+                if di_int < 0:
                     continue
-                seen.add(di_int)
-                out_ids[qi, pos_w] = di_int
-                out_scores[qi, pos_w] = float(sc)
-                pos_w += 1
-                if pos_w >= k_out:
-                    break
+                sc_f = float(sc)
+                prev = best_map.get(di_int)
+                if prev is None or sc_f > prev:
+                    best_map[di_int] = sc_f
+            if staged_scores is not None:
+                for di, sc in zip(staged_ids, staged_scores[qi]):
+                    di_int = int(di)
+                    sc_f = float(sc)
+                    prev = best_map.get(di_int)
+                    if prev is None or sc_f > prev:
+                        best_map[di_int] = sc_f
+            if best_map:
+                u_ids = np.fromiter(best_map.keys(), dtype=np.int32, count=len(best_map))
+                u_vals = np.fromiter(best_map.values(), dtype=np.float32, count=len(best_map))
+                take = min(k_out, len(u_ids))
+                if take < len(u_ids):
+                    p = np.argpartition(-u_vals, take - 1)[:take]
+                    p = p[np.argsort(-u_vals[p])]
+                else:
+                    p = np.argsort(-u_vals)
+                out_ids[qi, :take] = u_ids[p]
+                out_scores[qi, :take] = u_vals[p]
         return out_ids, out_scores, active_pct
 
     @torch.no_grad()
@@ -1062,6 +1086,21 @@ class PackedHTMemIndex:
                 else:
                     fused = dn_v
 
+                staged_ids = self.get_staged_doc_ids()
+                if len(staged_ids) > 0:
+                    st_dn = (q_arr[qi] @ self.doc_keys_np[staged_ids].T).astype(np.float32, copy=False)
+                    if alpha_score > 0.0 and len(q_cols) > 0:
+                        st_sp = self.score_sparse_doc_ids_from_buf(staged_ids.tolist(), q_buf)
+                        all_dn = np.concatenate([dn_v, st_dn], axis=0)
+                        all_sp = np.concatenate([sp_v, st_sp], axis=0)
+                        all_fused = (1.0 - alpha_score) * zscore_np(all_dn) + alpha_score * zscore_np(all_sp)
+                        cand_docs = np.concatenate([cand_docs, staged_ids], axis=0)
+                        fused = all_fused
+                    else:
+                        cand_docs = np.concatenate([cand_docs, staged_ids], axis=0)
+                        fused = np.concatenate([fused, st_dn], axis=0)
+                    vis_sum += float(len(staged_ids))
+
                 best_map: dict[int, float] = {}
                 for di, fv in zip(cand_docs, fused):
                     di_int = int(di)
@@ -1149,6 +1188,14 @@ class PackedHTMemIndex:
         self.level_child_ids_np = [self.branch_leaf_global_np]
         self.level_child_mask_np = [self.branch_leaf_valid_np]
         return ret
+
+    def get_staged_doc_ids(self) -> np.ndarray:
+        if not self._novel_doc_ids:
+            return np.empty(0, dtype=np.int32)
+        staged = [int(di) for di in self._novel_doc_ids if not self.doc_to_leaves.get(int(di))]
+        if not staged:
+            return np.empty(0, dtype=np.int32)
+        return np.asarray(staged, dtype=np.int32)
 
     def _detach_docs_from_existing_leaves(self, doc_ids_set: set[int]):
         touched_leaves: set[tuple[int, int, int]] = set()
@@ -1372,10 +1419,12 @@ class PackedHTMemIndex:
             self.doc_sparse_csr = sparse.vstack([self.doc_sparse_csr, add_sp], format="csr")
 
         max_sim = float(self._max_root_proto_similarity(vec[None, :])[0])
-        b_idx, local_li, global_li = self._insert_doc_into_existing_branch(new_id, vec)
+        is_novel = bool(self.enable_dynamic_branches and max_sim < self.novel_sim_threshold)
+        if not (is_novel and self.stage_novel_docs):
+            self._insert_doc_into_existing_branch(new_id, vec)
 
         spawned = 0
-        if self.enable_dynamic_branches and max_sim < self.novel_sim_threshold:
+        if is_novel:
             self._novel_doc_ids.append(new_id)
             if len(self._novel_doc_ids) >= self._effective_min_branch_docs():
                 spawned = self.flush_novel_branches(force=False)
@@ -1426,11 +1475,14 @@ class PackedHTMemIndex:
             for loc_i in range(end - start):
                 new_id = start_id + start + loc_i
                 vec = chunk[loc_i]
-                self._insert_doc_into_existing_branch(new_id, vec)
-                if self.enable_dynamic_branches and float(max_sims[loc_i]) < self.novel_sim_threshold:
+                is_novel = bool(self.enable_dynamic_branches and float(max_sims[loc_i]) < self.novel_sim_threshold)
+                if is_novel:
+                    if not self.stage_novel_docs:
+                        self._insert_doc_into_existing_branch(new_id, vec)
                     self._novel_doc_ids.append(new_id)
                     n_flagged += 1
                 else:
+                    self._insert_doc_into_existing_branch(new_id, vec)
                     n_routed_old += 1
             if self.enable_dynamic_branches and len(self._novel_doc_ids) >= min_docs:
                 self.flush_novel_branches(force=False)
@@ -1566,6 +1618,8 @@ class PackedHTMemIndex:
                 "cold_branch_center_alpha": self.cold_branch_center_alpha,
                 "n_prototypes": self.n_prototypes,
                 "enable_dynamic_branches": self.enable_dynamic_branches,
+                "stage_novel_docs": self.stage_novel_docs,
+                "emeans_strict_min_n": self.emeans_strict_min_n,
                 "dynamic_novel_quantile": self.dynamic_novel_quantile,
                 "dynamic_min_branch_docs": self.dynamic_min_branch_docs,
                 "dynamic_target_branch_size": self.dynamic_target_branch_size,
@@ -1614,6 +1668,7 @@ class PackedHTMemIndex:
             balanced=meta.get("balanced", True),
             partitioner=meta.get("partitioner", "auto"),
             emeans_min_n=meta.get("emeans_min_n", 4096),
+            emeans_strict_min_n=meta.get("emeans_strict_min_n", 100000),
             emeans_nepochs=meta.get("emeans_nepochs", 5.0),
             emeans_batch_law=meta.get("emeans_batch_law", "throughput"),
             emeans_u=meta.get("emeans_u", 0.005),
@@ -1632,6 +1687,7 @@ class PackedHTMemIndex:
             cold_branch_center_alpha=meta.get("cold_branch_center_alpha", 0.0),
             n_prototypes=meta["n_prototypes"],
             enable_dynamic_branches=meta.get("enable_dynamic_branches", True),
+            stage_novel_docs=meta.get("stage_novel_docs", True),
             dynamic_novel_quantile=meta.get("dynamic_novel_quantile", 0.20),
             dynamic_min_branch_docs=meta.get("dynamic_min_branch_docs", 0),
             dynamic_target_branch_size=meta.get("dynamic_target_branch_size", 1100),

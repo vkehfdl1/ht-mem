@@ -666,6 +666,124 @@ class TestHTMemEngine(unittest.TestCase):
                 loaded_ids = json.load(f)
             self.assertEqual(loaded_ids, doc_ids)
 
+    def test_lemma33_strict_bounded_residual_and_zero_gate_init(self):
+        from ht_mem.neural_modules import PrototypeTokenCrossAttention
+
+        torch.manual_seed(123)
+        attn_zero = PrototypeTokenCrossAttention(dim=32, attn_dim=32, n_heads=4, tok_proj_rank=16, zero_gate_init=True)
+        for p in (
+            attn_zero.geo_val_gate,
+            attn_zero.proj_val_gate,
+            attn_zero.tok_route_scale,
+            attn_zero.tok_maxsim_weight,
+            attn_zero.leaf_tok_route_w,
+            attn_zero.leaf_ctx_gate,
+        ):
+            self.assertAlmostEqual(float(p.item()), 0.0, places=7)
+
+        attn = PrototypeTokenCrossAttention(dim=32, attn_dim=32, n_heads=4, tok_proj_rank=16, out_max_norm=0.85)
+        with torch.no_grad():
+            attn.w_o.weight.normal_(0.0, 2.0)
+            attn.geo_val_gate.fill_(100.0)
+            attn.proj_val_gate.fill_(100.0)
+        attn.eval()
+        h_tok = torch.nn.functional.normalize(torch.randn(4, 8, 32), p=2, dim=-1)
+        cmask = torch.ones(4, 8, dtype=torch.bool)
+        h_space, k, v, sal_bias, cm, _ = attn.encode_tokens(h_tok, cmask)
+        nodes = torch.nn.functional.normalize(torch.randn(4, 6, 32), p=2, dim=-1)
+        geo_aff = torch.matmul(nodes, h_space.transpose(-2, -1))
+        with torch.no_grad():
+            delta = attn.attend_node_vectors(nodes, geo_aff, h_space, k, v, sal_bias, cm)
+        norms = delta.norm(dim=-1)
+        self.assertLessEqual(float(norms.max().item()), 0.8501)
+        q0 = torch.nn.functional.normalize(torch.randn(4, 1, 32), p=2, dim=-1)
+        sum_norms = (q0 + delta).norm(dim=-1)
+        self.assertGreaterEqual(float(sum_norms.min().item()), 0.1499)
+
+    def test_staged_novel_docs_zero_t1_leaf_drift_and_immediate_search(self):
+        rng = np.random.default_rng(2026)
+        t1_centers = np.zeros((4, 32), dtype=np.float32)
+        for c in range(4):
+            t1_centers[c, c * 4 : (c + 1) * 4] = 1.0
+        t1_centers = l2_normalize_np(t1_centers)
+        t1_embs = np.vstack(
+            [l2_normalize_np(t1_centers[i % 4] + 0.05 * rng.normal(size=(1, 32)).astype(np.float32)) for i in range(160)]
+        )
+        cfg = HTMemConfig(
+            depth=2,
+            n_branches=4,
+            max_leaf_docs=24,
+            enable_dynamic_branches=True,
+            stage_novel_docs=True,
+            dynamic_min_branch_docs=40,
+            device="cpu",
+        )
+        eng = HTMemEngine(cfg).fit_index(t1_embs)
+        t1_leaves_before = eng.index.n_leaves_total
+        t1_leaf_cents_before = eng.index.leaf_centroids_flat_np[:t1_leaves_before].copy()
+        t1_root_protos_before = eng.index.root_protos_np.copy()
+
+        t2_center = np.zeros((1, 32), dtype=np.float32)
+        t2_center[0, 24:32] = 1.0
+        t2_center = l2_normalize_np(t2_center)[0]
+        t2_part1 = np.vstack(
+            [l2_normalize_np(t2_center + 0.04 * rng.normal(size=(1, 32)).astype(np.float32)) for _ in range(20)]
+        )
+        t2_part2 = np.vstack(
+            [l2_normalize_np(t2_center + 0.04 * rng.normal(size=(1, 32)).astype(np.float32)) for _ in range(40)]
+        )
+
+        eng.add_documents(t2_part1, flush_remaining=False)
+        self.assertEqual(len(eng.index.get_staged_doc_ids()), 20)
+        ids_pre, _, _ = eng.search(t2_part1[0], beam_branches=4, beam_leaves=8, top_k=5)
+        self.assertEqual(int(ids_pre[0]), 160)
+        self.assertEqual(eng.index.n_leaves_total, t1_leaves_before)
+
+        rep = eng.add_documents(t2_part2, flush_remaining=True)
+        self.assertGreaterEqual(rep["branches_spawned"], 1)
+        self.assertEqual(len(eng.index.get_staged_doc_ids()), 0)
+        t1_leaf_drift = float(np.max(np.abs(eng.index.leaf_centroids_flat_np[:t1_leaves_before] - t1_leaf_cents_before)))
+        t1_root_drift = float(
+            np.max(np.abs(eng.index.root_protos_np[: len(t1_root_protos_before)] - t1_root_protos_before))
+        )
+        self.assertEqual(t1_leaf_drift, 0.0)
+        self.assertEqual(t1_root_drift, 0.0)
+        ids_post, _, _ = eng.search(t2_part2[0], beam_branches=5, beam_leaves=10, top_k=5)
+        self.assertEqual(int(ids_post[0]), 180)
+
+    def test_sparse_hard_negative_mining_csr_inverted_index_exactness(self):
+        from ht_mem.engine import _mine_sparse_hard_negatives
+
+        embs, labels = _make_clustered_corpus(n_docs=100, dim=32, n_clusters=5, seed=31)
+        d_sp = _make_sparse_for_labels(labels, vocab=128, seed=32)
+        q_sp = d_sp[:12].tocsr()
+        pos_lists = [[i] for i in range(12)]
+        mined = _mine_sparse_hard_negatives(q_sp, d_sp, pos_lists, top_k=10)
+        dense_sims = (q_sp @ d_sp.T).toarray()
+        for qi in range(12):
+            row = dense_sims[qi].copy()
+            row[qi] = -1.0
+            exp = [int(x) for x in np.argsort(-row) if row[x] > 0.0][:10]
+            self.assertEqual(len(mined[qi]), len(exp))
+            for a, b in zip(mined[qi], exp):
+                self.assertAlmostEqual(float(dense_sims[qi, a]), float(dense_sims[qi, b]), places=5)
+
+    def test_auto_partitioner_three_tier_routing(self):
+        from ht_mem.partitioners import partition_vectors
+
+        embs, _ = _make_clustered_corpus(n_docs=200, dim=32, n_clusters=4, seed=55)
+        _, _, u_small = partition_vectors(embs, n_clusters=4, partitioner="auto", emeans_min_n=500, emeans_strict_min_n=1000)
+        self.assertEqual(u_small, "balanced_kmeans")
+        if emeans_available():
+            _, _, u_mid = partition_vectors(
+                embs, n_clusters=4, partitioner="auto", emeans_min_n=64, emeans_strict_min_n=500, emeans_nepochs=1.0
+            )
+            self.assertTrue(u_mid.startswith("emeans_softband:"))
+            _, _, u_big = partition_vectors(
+                embs, n_clusters=4, partitioner="auto", emeans_min_n=64, emeans_strict_min_n=150, emeans_nepochs=1.0
+            )
+            self.assertTrue(u_big.startswith("emeans_strict:"))
+
 
 if __name__ == "__main__":
     unittest.main()

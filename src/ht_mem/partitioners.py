@@ -249,6 +249,7 @@ def partition_vectors(
     n_iters: int = 16,
     bias_margin_scale: float = 0.45,
     emeans_min_n: int = 4096,
+    emeans_strict_min_n: int = 100000,
     emeans_nepochs: float = 5.0,
     emeans_batch_law: str = "throughput",
     emeans_u: float = 0.005,
@@ -290,6 +291,21 @@ def partition_vectors(
         return lbl, c, "lloyd"
 
     eff_backend = resolve_emeans_backend(emeans_backend)
+    if mode == "auto" and n >= int(emeans_strict_min_n):
+        lbl, c = _run_emeans_balanced(
+            keys,
+            k=k,
+            nepochs=emeans_nepochs,
+            batch_law=emeans_batch_law,
+            u=max(0.02, float(emeans_u)),
+            lower_factor=1.0,
+            upper_factor=1.0,
+            backend=eff_backend,
+            cuda_graphs=emeans_cuda_graphs,
+            seed=seed,
+        )
+        return lbl, c, f"emeans_strict:{eff_backend}"
+
     if mode in ("auto", "emeans_softband"):
         lbl, c = _run_emeans_balanced(
             keys,
@@ -441,6 +457,7 @@ def tiered_bounded_leaves(
     min_fill: float = 0.30,
     bias_margin_scale: float = 0.45,
     emeans_min_n: int = 4096,
+    emeans_strict_min_n: int = 100000,
     emeans_nepochs: float = 5.0,
     emeans_batch_law: str = "throughput",
     emeans_u: float = 0.005,
@@ -479,6 +496,7 @@ def tiered_bounded_leaves(
         n_iters=14,
         bias_margin_scale=bias_margin_scale,
         emeans_min_n=emeans_min_n,
+        emeans_strict_min_n=emeans_strict_min_n,
         emeans_nepochs=emeans_nepochs,
         emeans_batch_law=emeans_batch_law,
         emeans_u=emeans_u,

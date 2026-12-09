@@ -52,7 +52,7 @@ def _mine_sparse_hard_negatives(
     n_q = int(q_sp_csr.shape[0])
     n_d = int(doc_sp_csr.shape[0])
     k_fetch = min(n_d, top_k + 24)
-    doc_t = doc_sp_csr.T.tocsc()
+    doc_t = doc_sp_csr.T.tocsr()
     hard_negs: list[list[int]] = []
     for start in range(0, n_q, 64):
         end = min(n_q, start + 64)
@@ -93,6 +93,7 @@ class HTMemEngine:
             balanced=self.cfg.balanced,
             partitioner=self.cfg.partitioner,
             emeans_min_n=self.cfg.emeans_min_n,
+            emeans_strict_min_n=self.cfg.emeans_strict_min_n,
             emeans_nepochs=self.cfg.emeans_nepochs,
             emeans_batch_law=self.cfg.emeans_batch_law,
             emeans_u=self.cfg.emeans_u,
@@ -111,6 +112,7 @@ class HTMemEngine:
             cold_branch_center_alpha=self.cfg.cold_branch_center_alpha,
             n_prototypes=self.cfg.n_prototypes,
             enable_dynamic_branches=self.cfg.enable_dynamic_branches,
+            stage_novel_docs=self.cfg.stage_novel_docs,
             dynamic_novel_quantile=self.cfg.dynamic_novel_quantile,
             dynamic_min_branch_docs=self.cfg.dynamic_min_branch_docs,
             dynamic_target_branch_size=self.cfg.dynamic_target_branch_size,
@@ -429,6 +431,7 @@ class HTMemEngine:
             use_leaf_token_routing=self.cfg.use_leaf_token_routing,
             use_leaf_token_attn=self.cfg.use_leaf_token_attn,
             use_dynamic_proto=self.cfg.use_dynamic_proto,
+            zero_gate_init=self.cfg.zero_gate_init,
             dropout=self.cfg.lora_dropout,
             use_modality_gate=use_dual,
             use_adaptive_gate=self.cfg.use_adaptive_modality_gate,
@@ -471,6 +474,7 @@ class HTMemEngine:
             l_targets_all.append(lw_map)
 
         k_t = torch.from_numpy(self.index.doc_keys_np).to(self.device)
+        leaf_cents_flat_t = torch.from_numpy(self.index.leaf_centroids_flat_np).to(self.device)
         b_targets_t = torch.from_numpy(b_targets_np).to(self.device)
 
         gate_param_ids: set[int] = set()
@@ -695,27 +699,64 @@ class HTMemEngine:
                                 and self.text_model.token_cross_attn is not None
                                 and tok_item is not None
                             ):
-                                doc_leaf_ids = []
-                                for d in b_pos:
-                                    matched_l = [
-                                        ll_i for bb, ll_i, _ in self.index.doc_to_leaves.get(int(d), []) if bb == bid
-                                    ]
-                                    doc_leaf_ids.append(matched_l[0] if matched_l else int(np.argmax(b_map[bid])))
-                                uniq_ls = sorted(set(doc_leaf_ids))
-                                l_to_pos = {ll_i: idx for idx, ll_i in enumerate(uniq_ls)}
-                                g_cents = self.text_model.leaf_centroids[bid, uniq_ls]
-                                h_sp, kt_i, vt_i, sal_i, cm_i, _ = tok_item
-                                q_leaves = self.text_model.token_cross_attn.refine_leaf_queries(
-                                    qb.expand(len(uniq_ls), -1), g_cents, h_sp, kt_i, vt_i, sal_i, cm_i
-                                )
-                                doc_slots = torch.tensor(
-                                    [l_to_pos[ll_i] for ll_i in doc_leaf_ids], dtype=torch.long, device=self.device
-                                )
-                                pos_dn_raw = (q_leaves[doc_slots] * pos_k).sum(dim=-1)
-                                neg_s_mat = torch.mm(q_leaves, neg_k.T) * temp
-                                neg_s = torch.logsumexp(neg_s_mat, dim=0) - math.log(len(uniq_ls))
-                                pos_s = pos_dn_raw * temp
-                                neg_dn_raw = neg_s / temp
+                                if self.cfg.own_leaf_neg_scoring:
+                                    pos_gids = []
+                                    for d in b_pos:
+                                        matched_g = [
+                                            g for bb_i, _, g in self.index.doc_to_leaves.get(int(d), []) if bb_i == bid
+                                        ]
+                                        pos_gids.append(
+                                            matched_g[0]
+                                            if matched_g
+                                            else int(self.index.branch_leaf_global_np[bid, int(np.argmax(b_map[bid]))])
+                                        )
+                                    neg_gids = []
+                                    for d in neg_ids:
+                                        ents = self.index.doc_to_leaves.get(int(d), [])
+                                        neg_gids.append(ents[0][2] if ents else pos_gids[0])
+                                    all_gids = list(dict.fromkeys(pos_gids + neg_gids))
+                                    g_to_slot = {g: j for j, g in enumerate(all_gids)}
+                                    g_cents = leaf_cents_flat_t[all_gids]
+                                    g_bids = [int(self.index.leaf_branch_ids[g]) for g in all_gids]
+                                    base_qs = qb_all[bi, g_bids, :]
+                                    h_sp, kt_i, vt_i, sal_i, cm_i, _ = tok_item
+                                    q_all_l = self.text_model.token_cross_attn.refine_leaf_queries(
+                                        base_qs, g_cents, h_sp, kt_i, vt_i, sal_i, cm_i
+                                    )
+                                    p_slots = torch.tensor(
+                                        [g_to_slot[g] for g in pos_gids], dtype=torch.long, device=self.device
+                                    )
+                                    n_slots = torch.tensor(
+                                        [g_to_slot[g] for g in neg_gids], dtype=torch.long, device=self.device
+                                    )
+                                    pos_dn_raw = (q_all_l[p_slots] * pos_k).sum(dim=-1)
+                                    neg_dn_raw = (q_all_l[n_slots] * neg_k).sum(dim=-1)
+                                    pos_s = pos_dn_raw * temp
+                                    neg_s = neg_dn_raw * temp
+                                else:
+                                    doc_leaf_ids = []
+                                    for d in b_pos:
+                                        matched_l = [
+                                            ll_i
+                                            for bb, ll_i, _ in self.index.doc_to_leaves.get(int(d), [])
+                                            if bb == bid
+                                        ]
+                                        doc_leaf_ids.append(matched_l[0] if matched_l else int(np.argmax(b_map[bid])))
+                                    uniq_ls = sorted(set(doc_leaf_ids))
+                                    l_to_pos = {ll_i: idx for idx, ll_i in enumerate(uniq_ls)}
+                                    g_cents = self.text_model.leaf_centroids[bid, uniq_ls]
+                                    h_sp, kt_i, vt_i, sal_i, cm_i, _ = tok_item
+                                    q_leaves = self.text_model.token_cross_attn.refine_leaf_queries(
+                                        qb.expand(len(uniq_ls), -1), g_cents, h_sp, kt_i, vt_i, sal_i, cm_i
+                                    )
+                                    doc_slots = torch.tensor(
+                                        [l_to_pos[ll_i] for ll_i in doc_leaf_ids], dtype=torch.long, device=self.device
+                                    )
+                                    pos_dn_raw = (q_leaves[doc_slots] * pos_k).sum(dim=-1)
+                                    neg_s_mat = torch.mm(q_leaves, neg_k.T) * temp
+                                    neg_s = torch.logsumexp(neg_s_mat, dim=0) - math.log(len(uniq_ls))
+                                    pos_s = pos_dn_raw * temp
+                                    neg_dn_raw = neg_s / temp
                             else:
                                 pos_dn_raw = torch.mm(qb, pos_k.T).squeeze(0)
                                 neg_dn_raw = torch.mm(qb, neg_k.T).squeeze(0)
@@ -945,8 +986,25 @@ class HTMemEngine:
                 else:
                     sc = dn_sc.masked_fill(~lm, -1e9)
 
-                flat_sc = sc.reshape(-1)
-                flat_id = ld.reshape(-1)
+                staged_ids = self.index.get_staged_doc_ids()
+                if len(staged_ids) > 0:
+                    st_keys = torch.from_numpy(self.index.doc_keys_np[staged_ids]).to(tdev)
+                    st_dn = torch.mv(st_keys, q0_all[bi])
+                    vis_sum += float(len(staged_ids))
+                    if use_dual and len(q_cols) > 0:
+                        st_sp_np = self.index.score_sparse_doc_ids_from_buf(staged_ids.tolist(), q_buf)
+                        st_sp = torch.from_numpy(st_sp_np).to(tdev)
+                        all_dn = torch.cat([dn_sc[lm], st_dn], dim=0)
+                        all_sp = torch.cat([sp_sc_t[lm], st_sp], dim=0)
+                        all_fused = (1.0 - a_s_val) * zscore_t(all_dn, dim=0) + a_s_val * zscore_t(all_sp, dim=0)
+                        flat_sc = all_fused
+                        flat_id = torch.cat([ld[lm], torch.from_numpy(staged_ids).to(tdev)], dim=0)
+                    else:
+                        flat_sc = torch.cat([sc.reshape(-1), st_dn], dim=0)
+                        flat_id = torch.cat([ld.reshape(-1), torch.from_numpy(staged_ids).to(tdev)], dim=0)
+                else:
+                    flat_sc = sc.reshape(-1)
+                    flat_id = ld.reshape(-1)
                 k_fetch = min(len(flat_sc), max(top_k * 3, 128))
                 tv, tp = torch.topk(flat_sc, k=k_fetch)
                 cand_ids = flat_id[tp].cpu().numpy()

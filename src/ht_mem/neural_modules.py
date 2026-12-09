@@ -104,6 +104,8 @@ class PrototypeTokenCrossAttention(nn.Module):
         max_norm: float = 0.55,
         dropout: float = 0.08,
         use_dynamic_proto: bool = True,
+        zero_gate_init: bool = False,
+        out_max_norm: float = 0.85,
     ):
         super().__init__()
         self.dim = dim
@@ -111,6 +113,7 @@ class PrototypeTokenCrossAttention(nn.Module):
         self.n_heads = n_heads
         self.head_dim = attn_dim // n_heads
         self.max_norm = max_norm
+        self.out_max_norm = float(out_max_norm)
         self.use_dynamic_proto = use_dynamic_proto
 
         self.tok_norm = nn.LayerNorm(dim)
@@ -137,12 +140,18 @@ class PrototypeTokenCrossAttention(nn.Module):
         nn.init.zeros_(self.tok_proj_up.weight)
 
         self.geo_beta = nn.Parameter(torch.tensor(8.0, dtype=torch.float32))
-        self.geo_val_gate = nn.Parameter(torch.tensor(0.20, dtype=torch.float32))
-        self.proj_val_gate = nn.Parameter(torch.tensor(0.50, dtype=torch.float32))
-        self.tok_route_scale = nn.Parameter(torch.tensor(0.15, dtype=torch.float32))
-        self.tok_maxsim_weight = nn.Parameter(torch.tensor(0.18, dtype=torch.float32))
-        self.leaf_tok_route_w = nn.Parameter(torch.tensor(0.22, dtype=torch.float32))
-        self.leaf_ctx_gate = nn.Parameter(torch.tensor(0.30, dtype=torch.float32))
+        init_geo_val = 0.0 if zero_gate_init else 0.20
+        init_proj_val = 0.0 if zero_gate_init else 0.50
+        init_route_s = 0.0 if zero_gate_init else 0.15
+        init_maxsim_w = 0.0 if zero_gate_init else 0.18
+        init_leaf_rw = 0.0 if zero_gate_init else 0.22
+        init_leaf_cg = 0.0 if zero_gate_init else 0.30
+        self.geo_val_gate = nn.Parameter(torch.tensor(init_geo_val, dtype=torch.float32))
+        self.proj_val_gate = nn.Parameter(torch.tensor(init_proj_val, dtype=torch.float32))
+        self.tok_route_scale = nn.Parameter(torch.tensor(init_route_s, dtype=torch.float32))
+        self.tok_maxsim_weight = nn.Parameter(torch.tensor(init_maxsim_w, dtype=torch.float32))
+        self.leaf_tok_route_w = nn.Parameter(torch.tensor(init_leaf_rw, dtype=torch.float32))
+        self.leaf_ctx_gate = nn.Parameter(torch.tensor(init_leaf_cg, dtype=torch.float32))
 
     def encode_tokens(
         self,
@@ -185,10 +194,12 @@ class PrototypeTokenCrossAttention(nn.Module):
         ctx = torch.matmul(attn, v).permute(0, 2, 1, 3).contiguous().view(bsz, n_nodes, self.attn_dim)
         delta = self.w_o(ctx)
         d_scale = torch.clamp(self.max_norm / delta.norm(dim=-1, keepdim=True).clamp(min=1e-8), max=1.0)
-        return (
+        raw_out = (
             torch.clamp(self.geo_val_gate, 0.0, 0.85) * geo_ctx
             + torch.clamp(self.proj_val_gate, 0.0, 1.5) * (delta * d_scale)
         )
+        out_scale = torch.clamp(self.out_max_norm / raw_out.norm(dim=-1, keepdim=True).clamp(min=1e-8), max=1.0)
+        return raw_out * out_scale
 
     def forward_branches(
         self,
@@ -303,6 +314,7 @@ class ContentAddressedTextTreeModule(nn.Module):
         use_leaf_token_routing: bool = True,
         use_leaf_token_attn: bool = True,
         use_dynamic_proto: bool = True,
+        zero_gate_init: bool = False,
         dropout: float = 0.08,
         use_modality_gate: bool = False,
         use_adaptive_gate: bool = True,
@@ -333,6 +345,7 @@ class ContentAddressedTextTreeModule(nn.Module):
                 tok_proj_rank=tok_proj_rank,
                 dropout=dropout,
                 use_dynamic_proto=use_dynamic_proto,
+                zero_gate_init=zero_gate_init,
             )
             if use_token_attn
             else None

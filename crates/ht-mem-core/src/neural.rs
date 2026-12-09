@@ -308,6 +308,13 @@ impl TokenCrossAttnWeights {
             for d in 0..dim {
                 dst[d] = geo_g * geo_ctx[d] + proj_g * (delta[d] * d_scale);
             }
+            let out_nrm = l2_norm_f32(dst).max(1e-8);
+            let out_scale = (0.85f32 / out_nrm).min(1.0);
+            if out_scale < 1.0 {
+                for v in dst.iter_mut() {
+                    *v *= out_scale;
+                }
+            }
         }
         out
     }

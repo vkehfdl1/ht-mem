@@ -9,6 +9,7 @@ class HTMemConfig:
     balanced: bool = True
     partitioner: str = "auto"
     emeans_min_n: int = 4096
+    emeans_strict_min_n: int = 100000
     emeans_nepochs: float = 5.0
     emeans_batch_law: str = "throughput"
     emeans_u: float = 0.005
@@ -27,6 +28,7 @@ class HTMemConfig:
     cold_branch_center_alpha: float = 0.0
     n_prototypes: int = 6
     enable_dynamic_branches: bool = True
+    stage_novel_docs: bool = True
     dynamic_novel_quantile: float = 0.20
     dynamic_min_branch_docs: int = 0
     dynamic_target_branch_size: int = 1100
@@ -50,6 +52,8 @@ class HTMemConfig:
     use_leaf_token_routing: bool = True
     use_leaf_token_attn: bool = True
     use_dynamic_proto: bool = True
+    zero_gate_init: bool = False
+    own_leaf_neg_scoring: bool = True
     attn_dim: int = 96
     attn_heads: int = 4
     tok_proj_rank: int = 48
