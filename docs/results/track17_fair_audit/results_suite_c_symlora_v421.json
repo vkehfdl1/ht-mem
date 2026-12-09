@@ -1,0 +1,874 @@
+{
+  "meta": {
+    "experiment": "track17_suite_c_symlora_vs_v421",
+    "backbone": "BAAI/bge-small-en-v1.5",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "leakage": 0,
+    "max_leaf_docs": 32,
+    "htmem_version": "v4.2.1",
+    "total_elapsed_s": 2936.56
+  },
+  "suites": {
+    "multihop_rag": {
+      "title": "MultiHop-RAG (609d, bge-small 384d)",
+      "n_docs": 609,
+      "split_sizes": {
+        "fit": 750,
+        "val": 132,
+        "test": 265
+      },
+      "frozen_dense_verified_ndcg10": 0.6292,
+      "track12_b0_ndcg10": 0.6292,
+      "frozen_dense_abs_diff": 0.0,
+      "cpu_4t_query_encoder_ms": {
+        "dense_bge_small": 23.5118,
+        "sparse_kure_nano": 800.7393
+      },
+      "track12_references_seed42": {
+        "Frozen_Dense_FullScan": {
+          "nDCG@10": 0.6292,
+          "MRR@10": 0.7253,
+          "Recall@10": 0.7487,
+          "Recall@20": 0.8531,
+          "AllGold@10": 0.4604,
+          "active_pct": 100.0,
+          "idx_1q_ms": 0.0266,
+          "e2e_1q_ms": 23.5384,
+          "params": 0,
+          "stale_frozen_docs_ndcg10": null,
+          "doc_drift_mean_cos": null,
+          "track12_reembed_s": 0.0
+        },
+        "QueryOnly_LoRA_111K": {
+          "nDCG@10": 0.8046,
+          "MRR@10": 0.8968,
+          "Recall@10": 0.8899,
+          "Recall@20": 0.9503,
+          "AllGold@10": 0.7472,
+          "active_pct": 100.0,
+          "idx_1q_ms": 0.0266,
+          "e2e_1q_ms": 23.5384,
+          "params": 110593,
+          "stale_frozen_docs_ndcg10": null,
+          "doc_drift_mean_cos": null,
+          "track12_reembed_s": 0.0
+        },
+        "SymLoRA_Top3_111K": {
+          "nDCG@10": 0.8395,
+          "MRR@10": 0.9076,
+          "Recall@10": 0.9151,
+          "Recall@20": 0.9635,
+          "AllGold@10": 0.8151,
+          "active_pct": 100.0,
+          "idx_1q_ms": 0.0266,
+          "e2e_1q_ms": 23.5384,
+          "params": 110593,
+          "stale_frozen_docs_ndcg10": 0.7444,
+          "doc_drift_mean_cos": 0.6788,
+          "track12_reembed_s": 2.25
+        },
+        "SymLoRA_All12_664K": {
+          "nDCG@10": 0.8436,
+          "MRR@10": 0.9131,
+          "Recall@10": 0.916,
+          "Recall@20": 0.9786,
+          "AllGold@10": 0.8038,
+          "active_pct": 100.0,
+          "idx_1q_ms": 0.0266,
+          "e2e_1q_ms": 23.5384,
+          "params": 663553,
+          "stale_frozen_docs_ndcg10": 0.6995,
+          "doc_drift_mean_cos": 0.5764,
+          "track12_reembed_s": 2.97
+        },
+        "Legacy_Track2_HTMEM_ref_ndcg10": 0.845
+      },
+      "HTMEM_v421_PureDense": {
+        "nDCG@10": {
+          "mean": 0.8515,
+          "std": 0.0102,
+          "seed42": 0.8581,
+          "per_seed": [
+            0.8581,
+            0.8565,
+            0.8398
+          ]
+        },
+        "MRR@10": {
+          "mean": 0.9183,
+          "std": 0.0061,
+          "seed42": 0.9249,
+          "per_seed": [
+            0.9249,
+            0.9173,
+            0.9127
+          ]
+        },
+        "Recall@10": {
+          "mean": 0.9166,
+          "std": 0.0103,
+          "seed42": 0.9179,
+          "per_seed": [
+            0.9179,
+            0.9261,
+            0.9057
+          ]
+        },
+        "Recall@20": {
+          "mean": 0.9529,
+          "std": 0.005,
+          "seed42": 0.9478,
+          "per_seed": [
+            0.9478,
+            0.9579,
+            0.9531
+          ]
+        },
+        "AllGold@10": {
+          "mean": 0.8176,
+          "std": 0.0208,
+          "seed42": 0.8189,
+          "per_seed": [
+            0.8189,
+            0.8377,
+            0.7962
+          ]
+        },
+        "active_pct": 29.7477,
+        "idx_1q_ms": 2.2824,
+        "e2e_1q_ms": 25.7942,
+        "train_s": 97.2917,
+        "build_s": 0.0496,
+        "best_val_ndcg10": 0.8548,
+        "params": 388715,
+        "partitioner_used": "balanced_kmeans",
+        "extra_metric_name": "AllGold@10"
+      },
+      "HTMEM_v421_Dual_LocalIDFLift050": {
+        "nDCG@10": {
+          "mean": 0.8707,
+          "std": 0.0044,
+          "seed42": 0.8725,
+          "per_seed": [
+            0.8725,
+            0.8739,
+            0.8657
+          ]
+        },
+        "MRR@10": {
+          "mean": 0.9398,
+          "std": 0.0065,
+          "seed42": 0.9437,
+          "per_seed": [
+            0.9437,
+            0.9323,
+            0.9435
+          ]
+        },
+        "Recall@10": {
+          "mean": 0.9292,
+          "std": 0.0072,
+          "seed42": 0.9308,
+          "per_seed": [
+            0.9308,
+            0.9355,
+            0.9214
+          ]
+        },
+        "Recall@20": {
+          "mean": 0.968,
+          "std": 0.0052,
+          "seed42": 0.9623,
+          "per_seed": [
+            0.9623,
+            0.9723,
+            0.9695
+          ]
+        },
+        "AllGold@10": {
+          "mean": 0.8377,
+          "std": 0.0173,
+          "seed42": 0.834,
+          "per_seed": [
+            0.834,
+            0.8566,
+            0.8226
+          ]
+        },
+        "active_pct": 29.7863,
+        "idx_1q_ms": 2.8289,
+        "e2e_1q_ms": 827.0799,
+        "e2e_parallel_1q_ms": 803.5681,
+        "train_s": 127.0516,
+        "build_s": 0.084,
+        "best_val_ndcg10": 0.8867,
+        "params": 398247,
+        "partitioner_used": "balanced_kmeans",
+        "extra_metric_name": "AllGold@10"
+      },
+      "synergy_multihop": {
+        "sym_top3_verified_ndcg10": 0.8395,
+        "synergy_v421_pure_dense": {
+          "nDCG@10": {
+            "mean": 0.8801,
+            "std": 0.0051,
+            "seed42": 0.883,
+            "per_seed": [
+              0.883,
+              0.8831,
+              0.8743
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.9321,
+            "std": 0.0079,
+            "seed42": 0.93,
+            "per_seed": [
+              0.93,
+              0.9409,
+              0.9254
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.936,
+            "std": 0.0048,
+            "seed42": 0.9381,
+            "per_seed": [
+              0.9381,
+              0.9305,
+              0.9393
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.9615,
+            "std": 0.0054,
+            "seed42": 0.9645,
+            "per_seed": [
+              0.9645,
+              0.9553,
+              0.9648
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.8629,
+            "std": 0.0133,
+            "seed42": 0.8755,
+            "per_seed": [
+              0.8755,
+              0.8491,
+              0.8642
+            ]
+          },
+          "active_pct": 27.4059,
+          "idx_1q_ms": 2.1272,
+          "e2e_1q_ms": 25.639,
+          "train_s": 95.0604,
+          "build_s": 0.0432,
+          "best_val_ndcg10": 0.8886,
+          "params": 388715,
+          "partitioner_used": "balanced_kmeans",
+          "extra_metric_name": "AllGold@10"
+        },
+        "track12_legacy_synergy_ndcg10": 0.8765
+      }
+    },
+    "hippocamp": {
+      "title": "HippoCamp (1,532d, bge-small 384d)",
+      "n_docs": 1532,
+      "split_sizes": {
+        "fit": 346,
+        "val": 60,
+        "test": 174
+      },
+      "frozen_dense_verified_ndcg10": 0.5598,
+      "track12_b0_ndcg10": 0.5598,
+      "frozen_dense_abs_diff": 0.0,
+      "cpu_4t_query_encoder_ms": {
+        "dense_bge_small": 16.2616,
+        "sparse_kure_nano": 366.3587
+      },
+      "track12_references_seed42": {
+        "Frozen_Dense_FullScan": {
+          "nDCG@10": 0.5598,
+          "MRR@10": 0.5626,
+          "Recall@10": 0.6503,
+          "Recall@20": 0.7195,
+          "AllGold@10": 0.5805,
+          "active_pct": 100.0,
+          "idx_1q_ms": 0.0445,
+          "e2e_1q_ms": 16.3061,
+          "params": 0,
+          "stale_frozen_docs_ndcg10": null,
+          "doc_drift_mean_cos": null,
+          "track12_reembed_s": 0.0
+        },
+        "QueryOnly_LoRA_111K": {
+          "nDCG@10": 0.6152,
+          "MRR@10": 0.6272,
+          "Recall@10": 0.7243,
+          "Recall@20": 0.7596,
+          "AllGold@10": 0.6494,
+          "active_pct": 100.0,
+          "idx_1q_ms": 0.0445,
+          "e2e_1q_ms": 16.3061,
+          "params": 110593,
+          "stale_frozen_docs_ndcg10": null,
+          "doc_drift_mean_cos": null,
+          "track12_reembed_s": 0.0
+        },
+        "SymLoRA_Top3_111K": {
+          "nDCG@10": 0.6321,
+          "MRR@10": 0.6362,
+          "Recall@10": 0.7311,
+          "Recall@20": 0.7719,
+          "AllGold@10": 0.6552,
+          "active_pct": 100.0,
+          "idx_1q_ms": 0.0445,
+          "e2e_1q_ms": 16.3061,
+          "params": 110593,
+          "stale_frozen_docs_ndcg10": 0.5764,
+          "doc_drift_mean_cos": 0.6733,
+          "track12_reembed_s": 5.85
+        },
+        "SymLoRA_All12_664K": {
+          "nDCG@10": 0.6584,
+          "MRR@10": 0.6753,
+          "Recall@10": 0.7377,
+          "Recall@20": 0.7765,
+          "AllGold@10": 0.6552,
+          "active_pct": 100.0,
+          "idx_1q_ms": 0.0445,
+          "e2e_1q_ms": 16.3061,
+          "params": 663553,
+          "stale_frozen_docs_ndcg10": 0.5814,
+          "doc_drift_mean_cos": 0.6536,
+          "track12_reembed_s": 7.47
+        },
+        "Legacy_Track2_HTMEM_ref_ndcg10": 0.6084
+      },
+      "HTMEM_v421_PureDense": {
+        "nDCG@10": {
+          "mean": 0.6212,
+          "std": 0.0154,
+          "seed42": 0.6331,
+          "per_seed": [
+            0.6331,
+            0.6267,
+            0.6038
+          ]
+        },
+        "MRR@10": {
+          "mean": 0.6364,
+          "std": 0.0237,
+          "seed42": 0.6545,
+          "per_seed": [
+            0.6545,
+            0.6452,
+            0.6096
+          ]
+        },
+        "Recall@10": {
+          "mean": 0.7167,
+          "std": 0.0098,
+          "seed42": 0.717,
+          "per_seed": [
+            0.717,
+            0.7264,
+            0.7068
+          ]
+        },
+        "Recall@20": {
+          "mean": 0.7689,
+          "std": 0.0069,
+          "seed42": 0.7766,
+          "per_seed": [
+            0.7766,
+            0.7669,
+            0.7633
+          ]
+        },
+        "AllGold@10": {
+          "mean": 0.6475,
+          "std": 0.012,
+          "seed42": 0.6437,
+          "per_seed": [
+            0.6437,
+            0.6609,
+            0.6379
+          ]
+        },
+        "active_pct": 20.035,
+        "idx_1q_ms": 2.3668,
+        "e2e_1q_ms": 18.6284,
+        "train_s": 39.4988,
+        "build_s": 0.1333,
+        "best_val_ndcg10": 0.66,
+        "params": 388715,
+        "partitioner_used": "balanced_kmeans",
+        "extra_metric_name": "AllGold@10"
+      },
+      "HTMEM_v421_Dual_LocalIDFLift050": {
+        "nDCG@10": {
+          "mean": 0.6814,
+          "std": 0.0201,
+          "seed42": 0.674,
+          "per_seed": [
+            0.674,
+            0.666,
+            0.7041
+          ]
+        },
+        "MRR@10": {
+          "mean": 0.7123,
+          "std": 0.0249,
+          "seed42": 0.7125,
+          "per_seed": [
+            0.7125,
+            0.6873,
+            0.7371
+          ]
+        },
+        "Recall@10": {
+          "mean": 0.7291,
+          "std": 0.0189,
+          "seed42": 0.7253,
+          "per_seed": [
+            0.7253,
+            0.7124,
+            0.7495
+          ]
+        },
+        "Recall@20": {
+          "mean": 0.7813,
+          "std": 0.0183,
+          "seed42": 0.7729,
+          "per_seed": [
+            0.7729,
+            0.7687,
+            0.8023
+          ]
+        },
+        "AllGold@10": {
+          "mean": 0.659,
+          "std": 0.0166,
+          "seed42": 0.6494,
+          "per_seed": [
+            0.6494,
+            0.6494,
+            0.6782
+          ]
+        },
+        "active_pct": 20.0842,
+        "idx_1q_ms": 3.0324,
+        "e2e_1q_ms": 385.6528,
+        "e2e_parallel_1q_ms": 369.3912,
+        "train_s": 51.8109,
+        "build_s": 0.2216,
+        "best_val_ndcg10": 0.7296,
+        "params": 398247,
+        "partitioner_used": "balanced_kmeans",
+        "extra_metric_name": "AllGold@10"
+      }
+    },
+    "herb_3a": {
+      "title": "HERB 3A Cross-Product (38,540d, 0% overlap, bge-small 384d)",
+      "n_docs": 38540,
+      "split_sizes": {
+        "fit": 514,
+        "val": 90,
+        "test": 211
+      },
+      "frozen_dense_verified_ndcg10": 0.1314,
+      "track12_b0_ndcg10": 0.1314,
+      "frozen_dense_abs_diff": 0.0,
+      "cpu_4t_query_encoder_ms": {
+        "dense_bge_small": 14.1845,
+        "sparse_kure_nano": 289.1834
+      },
+      "track12_references_seed42": {
+        "Frozen_Dense_FullScan": {
+          "nDCG@10": 0.1314,
+          "MRR@10": 0.2376,
+          "Recall@10": 0.0238,
+          "Recall@20": 0.0337,
+          "AllGold@10": 0.0,
+          "active_pct": 100.0,
+          "idx_1q_ms": 1.947,
+          "e2e_1q_ms": 16.1315,
+          "params": 0,
+          "stale_frozen_docs_ndcg10": null,
+          "doc_drift_mean_cos": null,
+          "track12_reembed_s": 0.0
+        },
+        "QueryOnly_LoRA_111K": {
+          "nDCG@10": 0.1572,
+          "MRR@10": 0.2602,
+          "Recall@10": 0.0242,
+          "Recall@20": 0.0508,
+          "AllGold@10": 0.0,
+          "active_pct": 100.0,
+          "idx_1q_ms": 1.947,
+          "e2e_1q_ms": 16.1315,
+          "params": 110593,
+          "stale_frozen_docs_ndcg10": null,
+          "doc_drift_mean_cos": null,
+          "track12_reembed_s": 0.0
+        },
+        "SymLoRA_Top3_111K": {
+          "nDCG@10": 0.2298,
+          "MRR@10": 0.3734,
+          "Recall@10": 0.0373,
+          "Recall@20": 0.0662,
+          "AllGold@10": 0.0,
+          "active_pct": 100.0,
+          "idx_1q_ms": 1.947,
+          "e2e_1q_ms": 16.1315,
+          "params": 110593,
+          "stale_frozen_docs_ndcg10": 0.1375,
+          "doc_drift_mean_cos": 0.5319,
+          "track12_reembed_s": 19.31
+        },
+        "SymLoRA_All12_664K": {
+          "nDCG@10": 0.2537,
+          "MRR@10": 0.3949,
+          "Recall@10": 0.0485,
+          "Recall@20": 0.0842,
+          "AllGold@10": 0.0,
+          "active_pct": 100.0,
+          "idx_1q_ms": 1.947,
+          "e2e_1q_ms": 16.1315,
+          "params": 663553,
+          "stale_frozen_docs_ndcg10": 0.1472,
+          "doc_drift_mean_cos": 0.4027,
+          "track12_reembed_s": 27.71
+        },
+        "Legacy_Track2_HTMEM_ref_ndcg10": 0.2579
+      },
+      "HTMEM_v421_PureDense": {
+        "nDCG@10": {
+          "mean": 0.2236,
+          "std": 0.0076,
+          "seed42": 0.2199,
+          "per_seed": [
+            0.2199,
+            0.2323,
+            0.2184
+          ]
+        },
+        "MRR@10": {
+          "mean": 0.3453,
+          "std": 0.0093,
+          "seed42": 0.3409,
+          "per_seed": [
+            0.3409,
+            0.356,
+            0.339
+          ]
+        },
+        "Recall@10": {
+          "mean": 0.0533,
+          "std": 0.0008,
+          "seed42": 0.0539,
+          "per_seed": [
+            0.0539,
+            0.0537,
+            0.0524
+          ]
+        },
+        "Recall@20": {
+          "mean": 0.0835,
+          "std": 0.001,
+          "seed42": 0.0847,
+          "per_seed": [
+            0.0847,
+            0.0829,
+            0.083
+          ]
+        },
+        "AllGold@10": {
+          "mean": 0.0,
+          "std": 0.0,
+          "seed42": 0.0,
+          "per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "active_pct": 2.2943,
+        "idx_1q_ms": 2.9238,
+        "e2e_1q_ms": 17.1084,
+        "train_s": 112.657,
+        "build_s": 3.3159,
+        "best_val_ndcg10": 0.3862,
+        "params": 388715,
+        "partitioner_used": "emeans_softband:torch_cpu",
+        "extra_metric_name": "Recall@20"
+      },
+      "HTMEM_v421_Dual_LocalIDFLift050": {
+        "nDCG@10": {
+          "mean": 0.2639,
+          "std": 0.0063,
+          "seed42": 0.2645,
+          "per_seed": [
+            0.2645,
+            0.2573,
+            0.2698
+          ]
+        },
+        "MRR@10": {
+          "mean": 0.4281,
+          "std": 0.0059,
+          "seed42": 0.4228,
+          "per_seed": [
+            0.4228,
+            0.4344,
+            0.427
+          ]
+        },
+        "Recall@10": {
+          "mean": 0.0553,
+          "std": 0.0055,
+          "seed42": 0.0573,
+          "per_seed": [
+            0.0573,
+            0.0491,
+            0.0596
+          ]
+        },
+        "Recall@20": {
+          "mean": 0.0877,
+          "std": 0.0055,
+          "seed42": 0.0901,
+          "per_seed": [
+            0.0901,
+            0.0814,
+            0.0916
+          ]
+        },
+        "AllGold@10": {
+          "mean": 0.0,
+          "std": 0.0,
+          "seed42": 0.0,
+          "per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "active_pct": 2.2992,
+        "idx_1q_ms": 4.2297,
+        "e2e_1q_ms": 307.5976,
+        "e2e_parallel_1q_ms": 293.413,
+        "train_s": 149.854,
+        "build_s": 4.5491,
+        "best_val_ndcg10": 0.3409,
+        "params": 398247,
+        "partitioner_used": "emeans_softband:torch_cpu",
+        "extra_metric_name": "Recall@20"
+      }
+    },
+    "herb_3b": {
+      "title": "HERB 3B Intra-Corpus (38,540d, 30 products, bge-small 384d)",
+      "n_docs": 38540,
+      "split_sizes": {
+        "fit": 485,
+        "val": 85,
+        "test": 245
+      },
+      "frozen_dense_verified_ndcg10": 0.1541,
+      "track12_b0_ndcg10": 0.1541,
+      "frozen_dense_abs_diff": 0.0,
+      "cpu_4t_query_encoder_ms": {
+        "dense_bge_small": 14.5674,
+        "sparse_kure_nano": 303.8036
+      },
+      "track12_references_seed42": {
+        "Frozen_Dense_FullScan": {
+          "nDCG@10": 0.1541,
+          "MRR@10": 0.2804,
+          "Recall@10": 0.0214,
+          "Recall@20": 0.0336,
+          "AllGold@10": 0.0,
+          "active_pct": 100.0,
+          "idx_1q_ms": 1.9425,
+          "e2e_1q_ms": 16.5099,
+          "params": 0,
+          "stale_frozen_docs_ndcg10": null,
+          "doc_drift_mean_cos": null,
+          "track12_reembed_s": 0.0
+        },
+        "QueryOnly_LoRA_111K": {
+          "nDCG@10": 0.2676,
+          "MRR@10": 0.417,
+          "Recall@10": 0.0373,
+          "Recall@20": 0.0742,
+          "AllGold@10": 0.0,
+          "active_pct": 100.0,
+          "idx_1q_ms": 1.9425,
+          "e2e_1q_ms": 16.5099,
+          "params": 110593,
+          "stale_frozen_docs_ndcg10": null,
+          "doc_drift_mean_cos": null,
+          "track12_reembed_s": 0.0
+        },
+        "SymLoRA_Top3_111K": {
+          "nDCG@10": 0.2658,
+          "MRR@10": 0.4177,
+          "Recall@10": 0.0366,
+          "Recall@20": 0.0708,
+          "AllGold@10": 0.0,
+          "active_pct": 100.0,
+          "idx_1q_ms": 1.9425,
+          "e2e_1q_ms": 16.5099,
+          "params": 110593,
+          "stale_frozen_docs_ndcg10": 0.2013,
+          "doc_drift_mean_cos": 0.4832,
+          "track12_reembed_s": 21.39
+        },
+        "SymLoRA_All12_664K": {
+          "nDCG@10": 0.3032,
+          "MRR@10": 0.4595,
+          "Recall@10": 0.0579,
+          "Recall@20": 0.0965,
+          "AllGold@10": 0.0,
+          "active_pct": 100.0,
+          "idx_1q_ms": 1.9425,
+          "e2e_1q_ms": 16.5099,
+          "params": 663553,
+          "stale_frozen_docs_ndcg10": 0.1807,
+          "doc_drift_mean_cos": 0.4755,
+          "track12_reembed_s": 23.69
+        },
+        "Legacy_Track2_HTMEM_ref_ndcg10": 0.371
+      },
+      "HTMEM_v421_PureDense": {
+        "nDCG@10": {
+          "mean": 0.3436,
+          "std": 0.0066,
+          "seed42": 0.3492,
+          "per_seed": [
+            0.3492,
+            0.3454,
+            0.3364
+          ]
+        },
+        "MRR@10": {
+          "mean": 0.5217,
+          "std": 0.0176,
+          "seed42": 0.5349,
+          "per_seed": [
+            0.5349,
+            0.5285,
+            0.5018
+          ]
+        },
+        "Recall@10": {
+          "mean": 0.0659,
+          "std": 0.0023,
+          "seed42": 0.0683,
+          "per_seed": [
+            0.0683,
+            0.0655,
+            0.0637
+          ]
+        },
+        "Recall@20": {
+          "mean": 0.1088,
+          "std": 0.0028,
+          "seed42": 0.1119,
+          "per_seed": [
+            0.1119,
+            0.1078,
+            0.1066
+          ]
+        },
+        "AllGold@10": {
+          "mean": 0.0,
+          "std": 0.0,
+          "seed42": 0.0,
+          "per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "active_pct": 2.3012,
+        "idx_1q_ms": 2.9406,
+        "e2e_1q_ms": 17.5081,
+        "train_s": 106.2254,
+        "build_s": 3.0628,
+        "best_val_ndcg10": 0.3021,
+        "params": 388715,
+        "partitioner_used": "emeans_softband:torch_cpu",
+        "extra_metric_name": "Recall@20"
+      },
+      "HTMEM_v421_Dual_LocalIDFLift050": {
+        "nDCG@10": {
+          "mean": 0.3454,
+          "std": 0.0029,
+          "seed42": 0.3467,
+          "per_seed": [
+            0.3467,
+            0.3474,
+            0.342
+          ]
+        },
+        "MRR@10": {
+          "mean": 0.5498,
+          "std": 0.0155,
+          "seed42": 0.5675,
+          "per_seed": [
+            0.5675,
+            0.5388,
+            0.5431
+          ]
+        },
+        "Recall@10": {
+          "mean": 0.0664,
+          "std": 0.0015,
+          "seed42": 0.0658,
+          "per_seed": [
+            0.0658,
+            0.0681,
+            0.0653
+          ]
+        },
+        "Recall@20": {
+          "mean": 0.1029,
+          "std": 0.0033,
+          "seed42": 0.1024,
+          "per_seed": [
+            0.1024,
+            0.1063,
+            0.0998
+          ]
+        },
+        "AllGold@10": {
+          "mean": 0.0,
+          "std": 0.0,
+          "seed42": 0.0,
+          "per_seed": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "active_pct": 2.2988,
+        "idx_1q_ms": 4.1827,
+        "e2e_1q_ms": 322.5538,
+        "e2e_parallel_1q_ms": 307.9864,
+        "train_s": 140.9294,
+        "build_s": 4.6133,
+        "best_val_ndcg10": 0.3041,
+        "params": 398247,
+        "partitioner_used": "emeans_softband:torch_cpu",
+        "extra_metric_name": "Recall@20"
+      }
+    }
+  }
+}

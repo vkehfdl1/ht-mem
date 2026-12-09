@@ -989,7 +989,7 @@ class HTMemEngine:
                 staged_ids = self.index.get_staged_doc_ids()
                 if len(staged_ids) > 0:
                     st_keys = torch.from_numpy(self.index.doc_keys_np[staged_ids]).to(tdev)
-                    st_dn = torch.mv(st_keys, q0_all[bi])
+                    st_dn = torch.mv(st_keys, q0[bi])
                     vis_sum += float(len(staged_ids))
                     if use_dual and len(q_cols) > 0:
                         st_sp_np = self.index.score_sparse_doc_ids_from_buf(staged_ids.tolist(), q_buf)

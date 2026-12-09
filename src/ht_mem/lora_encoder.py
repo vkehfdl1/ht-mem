@@ -231,14 +231,22 @@ class TopKLoRAEncoder(nn.Module):
 
     def _build_ext_mask(self, attention_mask: torch.Tensor, hidden: torch.Tensor) -> torch.Tensor:
         if hasattr(self.backbone, "_create_attention_masks"):
-            ext_mask, _ = self.backbone._create_attention_masks(
-                attention_mask=attention_mask,
-                encoder_attention_mask=None,
-                embedding_output=hidden,
-                encoder_hidden_states=None,
-                cache=None,
-                position_ids=None,
-            )
+            import inspect
+
+            sig = inspect.signature(self.backbone._create_attention_masks)
+            kwargs: dict = {
+                "attention_mask": attention_mask,
+                "encoder_attention_mask": None,
+                "embedding_output": hidden,
+                "encoder_hidden_states": None,
+            }
+            if "past_key_values" in sig.parameters:
+                kwargs["past_key_values"] = None
+            if "cache" in sig.parameters:
+                kwargs["cache"] = None
+            if "position_ids" in sig.parameters:
+                kwargs["position_ids"] = None
+            ext_mask, _ = self.backbone._create_attention_masks(**kwargs)
             return ext_mask
         return self.backbone.get_extended_attention_mask(attention_mask, attention_mask.shape)
 

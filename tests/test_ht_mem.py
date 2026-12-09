@@ -751,6 +751,60 @@ class TestHTMemEngine(unittest.TestCase):
         ids_post, _, _ = eng.search(t2_part2[0], beam_branches=5, beam_leaves=10, top_k=5)
         self.assertEqual(int(ids_post[0]), 180)
 
+    def test_staged_novel_docs_text_encoded_search_and_default_config(self):
+        self.assertFalse(HTMemConfig().own_leaf_neg_scoring)
+        rng = np.random.default_rng(2027)
+        t1_centers = np.zeros((4, 32), dtype=np.float32)
+        for c in range(4):
+            t1_centers[c, c * 4 : (c + 1) * 4] = 1.0
+        t1_centers = l2_normalize_np(t1_centers)
+        t1_embs = np.vstack(
+            [l2_normalize_np(t1_centers[i % 4] + 0.05 * rng.normal(size=(1, 32)).astype(np.float32)) for i in range(160)]
+        )
+        cfg = HTMemConfig(
+            depth=2,
+            n_branches=4,
+            max_leaf_docs=24,
+            enable_dynamic_branches=True,
+            stage_novel_docs=True,
+            dynamic_min_branch_docs=40,
+            device="cpu",
+        )
+        eng = HTMemEngine(cfg).fit_index(t1_embs)
+        from types import SimpleNamespace
+
+        eng.lora_encoder = SimpleNamespace(prefix_tokens=0)
+        eng.text_model = ContentAddressedTextTreeModule(
+            dim=32,
+            root_protos=eng.index.root_protos_np,
+            root_proto_mask=eng.index.root_proto_mask_np,
+            branch_summary=eng.index.branch_summary_np,
+            leaf_centroids=eng.index.branch_leaf_centroids_np,
+            leaf_valid_mask=eng.index.branch_leaf_valid_np,
+            root_hidden=32,
+            attn_dim=32,
+            attn_heads=4,
+            tok_proj_rank=16,
+            zero_gate_init=True,
+        )
+        t2_center = np.zeros((1, 32), dtype=np.float32)
+        t2_center[0, 24:32] = 1.0
+        t2_center = l2_normalize_np(t2_center)[0]
+        t2_part1 = np.vstack(
+            [l2_normalize_np(t2_center + 0.04 * rng.normal(size=(1, 32)).astype(np.float32)) for _ in range(20)]
+        )
+        eng.add_documents(t2_part1, flush_remaining=False)
+        self.assertEqual(len(eng.index.get_staged_doc_ids()), 20)
+        q_cls = torch.from_numpy(t2_part1[:2].copy())
+        h_tok = torch.nn.functional.normalize(torch.randn(2, 6, 32), p=2, dim=-1)
+        cmask = torch.ones(2, 6, dtype=torch.bool)
+        ids_list, scs_list, act_pct = eng._score_text_encoded(
+            h_tok, q_cls, cmask, beam_branches=4, beam_leaves=8, top_k=5
+        )
+        self.assertEqual(int(ids_list[0][0]), 160)
+        self.assertGreater(act_pct, 0.0)
+        self.assertGreaterEqual(float(scs_list[0][0]), float(scs_list[0][-1]))
+
     def test_sparse_hard_negative_mining_csr_inverted_index_exactness(self):
         from ht_mem.engine import _mine_sparse_hard_negatives
 

@@ -53,7 +53,7 @@ class HTMemConfig:
     use_leaf_token_attn: bool = True
     use_dynamic_proto: bool = True
     zero_gate_init: bool = False
-    own_leaf_neg_scoring: bool = True
+    own_leaf_neg_scoring: bool = False
     attn_dim: int = 96
     attn_heads: int = 4
     tok_proj_rank: int = 48
