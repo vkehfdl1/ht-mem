@@ -62,21 +62,22 @@
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-Dense retrieval faces a structural trilemma: flat single-vector bi-encoders hit the sign-rank barrier $\rank(S) \le d + 1$, multi-vector indices escape only via $10\times$--$50\times$ per-token storage and full re-indexing, and learned ID-indexed trees suffer $O(Bd)$--$O(Nd)$ node parameters and catastrophic forgetting under domain shift.
-We resolve this trilemma \emph{purely on the query side} over a 100\% frozen single-vector index via \textsc{HT-MEM}, replacing ID-bound tree weights with a single shared $O(1)$-parameter Prototype-Token Cross-Attention operator over frozen capacity-balanced tree prototypes (\texttt{BalEmeans-SoftBand} with disjoint online branch growth).
-We prove (i) $B$-partition query conditioning lifts score-matrix rank from $d{+}1$ to $\min(B(d{+}1), m, N)$ over an identical frozen index (delimited from beam pruning), and (ii) content-addressed routing guarantees exact bit-for-bit zero forgetting on inserted domains with a scale-independent Wasserstein-1 risk bound.
-Pure-dense \textsc{HT-MEM} (zero sparse signals) breaks the single-vector ceiling on \textsc{LIMIT-small} ($+44.25\%\text{p}$ \textsc{R@2} at $d{=}8$) and \textsc{LIMIT-full} ($50\text{k}$ docs: overtaking 100\% \textsc{Query-LoRA} and \textsc{Poly-32} at $5\%$ leaves and reaching $p \le 0.029$ at $25\%$ leaves; $2.08\times$ \textsc{nDCG@10} at $d{=}128$), achieves exact $0.000000$ drift and \#1 Macro \textsc{nDCG@10} ($0.2823$, $p{=}0.0001$) across a 5-seed 3-stage continual enterprise stream ($T_1 \to T_2 \to T_3$, zero retraining), scales to 1M \textsc{MS MARCO} ($36.37\text{s}$ build), and extends cleanly with an optional zero-parameter intra-leaf \textsc{SPLADE} scalpel ($0.2682$ on \textsc{HERB 3A}, \#1 on $5/5$ seeds, $20.4\times$ faster than 100\% Frozen Hybrid).
+Adapting dense retrieval to distinct personal and enterprise corpora is prohibitively expensive: fine-tuning document encoders breaks index compatibility and forces full-corpus re-embedding, yet even after paying that cost, every single-vector retriever remains capped by the sign-rank barrier $\rank(S) \le d{+}1$.
+Multi-vector indices escape only via $10\times$--$50\times$ storage, while frozen-index query adapters stay rank-capped and learned ID-indexed trees suffer catastrophic forgetting.
+We resolve this impasse \emph{purely on the query side} over a 100\% frozen single-vector index via \textsc{HT-MEM}, replacing ID-bound weights with one shared $O(1)$-parameter Prototype-Token Cross-Attention operator over balanced tree prototypes (\texttt{BalEmeans-SoftBand} with disjoint branch growth).
+We prove (i) $B$-partition query conditioning lifts rank from $d{+}1$ to $\min(B(d{+}1), m, N)$ over frozen vectors (delimited from beam pruning), and (ii) content-addressed routing yields exact zero forgetting with a scale-independent Wasserstein-1 risk bound.
+Pure-dense \textsc{HT-MEM} (zero sparse signals) breaks the ceiling on \textsc{LIMIT-small} ($+44.25\%\text{p}$ \textsc{R@2} at $d{=}8$) and \textsc{LIMIT-full} ($50\text{k}$: beats 100\% \textsc{Query-LoRA}/\textsc{Poly-32}, $p \le 0.029$; $2.08\times$ at $d{=}128$), beats full-reindex \textsc{Sym-LoRA} on 3/4 suites ($0\text{s}$ re-embed), hits $0.000000$ drift and \#1 Macro \textsc{nDCG@10} ($0.2823, p{=}0.0001$) across 5-seed $T_1{\to}T_2{\to}T_3$, scales to 1M \textsc{MS MARCO} ($36.37\text{s}$), and extends with an optional intra-leaf \textsc{SPLADE} scalpel ($0.2682$ on \textsc{HERB 3A}, \#1 $5/5$ seeds, $20.4\times$ faster than 100\% Hybrid).
 \end{abstract}
 
 \section{Introduction}
 
-Single-vector dense retrieval \citep{karpukhin2020dpr,xiao2024bge} anchors modern RAG pipelines because each document occupies one compact $d$-dimensional vector supporting sublinear ANN search \citep{malkov2020hnsw,douze2024faiss}.
-Yet flat single-vector inner products face an algebraic expressivity ceiling: assigning one vector per query and document induces a score matrix $S = U V^\top + \tau \mathbf{1}^\top$ of rank at most $d + 1$, preventing realization of combinatorial top-$k$ relevance matrices with sign-rank above $d + 1$ \citep{forster2002linear,alon2016sign,weller2026limit}.
-This bottleneck manifests whenever multi-clause queries, multi-entity enterprise repositories, or specialized taxonomies require matching distinct facets across a corpus.
+Every personal workspace and enterprise repository---spanning internal engineering threads, legal contracts, financial Q\&A, and private codebases---exhibits a distinct domain distribution where off-the-shelf single-vector retrievers \citep{karpukhin2020dpr,xiao2024bge} degrade sharply \citep{thakur2021beir,choubey2025herb,pipitone2024legalbenchrag}.
+Yet adapting embeddings per corpus via symmetric fine-tuning is prohibitively expensive: updating the document encoder breaks index compatibility and forces costly full-corpus re-embedding and index rebuilds whenever models or tenants update \citep{cai2023l2r,yoon2024searchadaptor}.
+More fundamentally, even after paying that cost, \emph{any} single-vector bi-encoder remains algebraically capped: mapping each query and document to one $d$-dimensional vector induces $S = U V^\top + \tau \mathbf{1}^\top$ with $\rank(S) \le d{+}1$, preventing realization of combinatorial relevance matrices with sign-rank above $d{+}1$ \citep{forster2002linear,alon2016sign,weller2026limit}.
 
-Existing escapes pay steep systems or generalization penalties.
-\textbf{Multi-vector indices}---\textsc{ColBERTv2/PLAID} \citep{khattab2020colbert,santhanam2022colbertv2,santhanam2022plaid} and \textsc{CITADEL} \citep{li2023citadel}---store per-token document vectors, inflating RAM $10\times$--$50\times$ and forcing full-corpus re-embedding upon adaptation.
-\textbf{Learned ID-indexed trees and flat adapters}---\textsc{ReTreever} \citep{gupta2026retreever}, \textsc{EHI} \citep{kumar2024ehi}, \textsc{XR-Transformer} \citep{zhang2021xrtransformer}, and \textsc{Search-Adaptor} \citep{yoon2024searchadaptor}---bind trainable weights or score residuals to fixed cluster IDs or training distributions; across 5 seeds on unseen enterprise products (\textsc{HERB 3A} and $T_1 \to T_2 \to T_3$), \textsc{ReTreever-CA} ($-93\%$ to $-98\%$) and \textsc{Search-Adaptor} ($-74\%$ to $-86\%$) collapse catastrophically.
+Existing workarounds trade one barrier for another.
+\textbf{Multi-vector indices}---\textsc{ColBERTv2/PLAID} \citep{khattab2020colbert,santhanam2022colbertv2,santhanam2022plaid} and \textsc{CITADEL} \citep{li2023citadel}---escape the ceiling only via $10\times$--$50\times$ per-token storage and full re-indexing upon adaptation.
+Freezing documents eliminates re-embedding, but \textbf{flat query adapters} (\textsc{ADORE}, \citealt{zhan2021adore}; \textsc{Query-LoRA}, \citealt{hu2022lora}) stay trapped at $\rank(S) \le d{+}1$, while \textbf{learned ID-indexed trees and score adapters}---\textsc{ReTreever} \citep{gupta2026retreever}, \textsc{EHI} \citep{kumar2024ehi}, \textsc{XR-Transformer} \citep{zhang2021xrtransformer}, and \textsc{Search-Adaptor} \citep{yoon2024searchadaptor}---bind weights to fixed IDs or seen distributions; across 5 seeds on unseen enterprise products (\textsc{HERB 3A}, $T_1{\to}T_2{\to}T_3$), \textsc{ReTreever-CA} ($-93\%$ to $-98\%$) and \textsc{Search-Adaptor} ($-74\%$ to $-86\%$) collapse catastrophically.
 
 \begin{figure*}[t]
   \centering
@@ -87,9 +88,9 @@ Existing escapes pay steep systems or generalization penalties.
   \vspace{-0.1in}
 \end{figure*}
 
-We break this trilemma \emph{purely on the query side} over a \textbf{100\% frozen single-vector document index}.
-Pure-dense \textsc{HT-MEM} (\cref{fig:arch}) organizes frozen document vectors into a capacity-balanced tree and applies a \textbf{single shared $O(1)$-parameter content-addressed Prototype-Token Cross-Attention operator} $f_\theta(H_q, c_v)$ to frozen geometric prototypes $c_v \in \mathbb{S}^{d-1}$.
-Because each partition synthesizes its own conditioned query $q_v = f_\theta(H_q, c_v)$ solely from query tokens $H_q$ and frozen geometry $c_v$, the score matrix lifts rank up to $\min(B(d+1), m, N)$ with \emph{zero} document re-indexing, \emph{zero} cluster-ID weights ($388.7\text{K}$ params on \texttt{bge-small}, invariant to $N, B$), and \emph{exact zero forgetting} under continual domain insertion.
+We show that per-corpus retrieval adaptation neither requires document re-embedding nor remains bounded by the single-vector rank ceiling.
+Pure-dense \textsc{HT-MEM} (\cref{fig:arch}) leaves single-vector document embeddings \textbf{100\% frozen} inside a capacity-balanced tree and applies a \textbf{single shared $O(1)$-parameter content-addressed Prototype-Token Cross-Attention operator} $f_\theta(H_q, c_v)$ to frozen geometric prototypes $c_v \in \mathbb{S}^{d-1}$.
+Because each partition synthesizes its own conditioned query $q_v = f_\theta(H_q, c_v)$ solely from query tokens $H_q$ and frozen geometry $c_v$, the score matrix lifts rank up to $\min(B(d+1), m, N)$ with \emph{zero} document re-embedding, \emph{zero} cluster-ID weights ($388.7\text{K}$ params on \texttt{bge-small}, invariant to $N, B$), and \emph{exact zero forgetting} under continual domain insertion.
 
 Our contributions center on one pure-dense core thesis plus an isolated dual-modal extension:
 \begin{enumerate}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
@@ -478,7 +479,7 @@ Our empirical evidence delineates a clear deployment guide:
 (iii) whenever periodic offline full-corpus re-embedding is affordable, stacking \textsc{HT-MEM} atop \texttt{Sym-LoRA} captures orthogonal gains ($+3.89\%\text{p}$) from both query-side rank expansion and document-space tuning.
 
 \paragraph{Conclusion.}
-\textsc{HT-MEM v4.2} demonstrates that the single-vector retrieval bottleneck can be broken purely on the query side over a 100\% frozen single-vector index with $O(1)$ content-addressed parameters, sublinear active compute, and provable bit-for-bit zero forgetting across multi-stage continual domain streams, while cleanly supporting optional intra-leaf lexical refinement and zero-Python deployment.
+\textsc{HT-MEM v4.2} shows that per-corpus retrieval adaptation need not pay full document re-embedding nor accept the single-vector expressivity ceiling: purely on the query side over a 100\% frozen index, $O(1)$ content-addressed conditioning breaks the $\rank(S)\le d{+}1$ barrier with sublinear active compute and bit-for-bit zero forgetting across multi-stage continual domain streams, while cleanly supporting optional intra-leaf lexical refinement and zero-Python deployment.
 
 \clearpage
 \section*{Impact Statement}
