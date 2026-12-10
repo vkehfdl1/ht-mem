@@ -119,6 +119,7 @@ flowchart TD
 ---
 
 ## Documentation & Research Archive
+- [docs/HT_MEM_ARCHITECTURE_AND_RELATED_WORK_KO.md](docs/HT_MEM_ARCHITECTURE_AND_RELATED_WORK_KO.md) — **한국어 통합 설계도 & Related Work (`v4.2.1`)**: 전체 4블록 추상화·코드 매핑, 3-Tier `e-means`/경계 보험/`L=32`/0-RAM Fill 근거, 문서 DB 동결 vs 수정(`Sym-LoRA`) 직교 시너지, 선행연구 6갈래·4종 수식 구조 비교 및 Track 17 Fair Audit 반영 노블티 경계
 - [docs/DESIGN_DECISIONS_AND_ABANDONED.md](docs/DESIGN_DECISIONS_AND_ABANDONED.md) — Core `v4.2` architectural decisions, platform guards, and 14 approaches tested & explicitly removed/bounded
 - [docs/ICML_NOVELTY_SURVEY_192_PAPERS.md](docs/ICML_NOVELTY_SURVEY_192_PAPERS.md) — 192-paper web-verified literature survey & ICML novelty audit
 - [docs/TRACK5_TREE_GEOMETRY_AND_KMEANS.md](docs/TRACK5_TREE_GEOMETRY_AND_KMEANS.md) — Balanced K-Means (`L=32`), Free-Slot Leaf Fill, Coherence-Gated Dynamic Branch Creation
