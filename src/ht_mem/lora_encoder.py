@@ -231,17 +231,26 @@ class TopKLoRAEncoder(nn.Module):
 
     def _build_ext_mask(self, attention_mask: torch.Tensor, hidden: torch.Tensor) -> torch.Tensor:
         if hasattr(self.backbone, "_create_attention_masks"):
-            ext_mask, _ = self.backbone._create_attention_masks(
-                attention_mask=attention_mask,
-                encoder_attention_mask=None,
-                embedding_output=hidden,
-                encoder_hidden_states=None,
-                cache=None,
-                position_ids=None,
-            )
-            return ext_mask
+            try:
+                ext_mask, _ = self.backbone._create_attention_masks(
+                    attention_mask=attention_mask,
+                    encoder_attention_mask=None,
+                    embedding_output=hidden,
+                    encoder_hidden_states=None,
+                    past_key_values=None,
+                )
+                return ext_mask
+            except TypeError:
+                ext_mask, _ = self.backbone._create_attention_masks(
+                    attention_mask=attention_mask,
+                    encoder_attention_mask=None,
+                    embedding_output=hidden,
+                    encoder_hidden_states=None,
+                    cache=None,
+                    position_ids=None,
+                )
+                return ext_mask
         return self.backbone.get_extended_attention_mask(attention_mask, attention_mask.shape)
-
     def _run_bert_layer(self, layer: nn.Module, h: torch.Tensor, ext_mask: torch.Tensor) -> torch.Tensor:
         out = layer(h, ext_mask)
         return out[0] if isinstance(out, tuple) else out
