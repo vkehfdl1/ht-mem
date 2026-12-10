@@ -10,11 +10,11 @@ plt.rcParams.update({
     "font.serif": ["Times New Roman", "Times", "DejaVu Serif"],
     "mathtext.fontset": "stix",
     "font.size": 8.0,
-    "axes.titlesize": 7.9,
-    "axes.labelsize": 7.4,
-    "xtick.labelsize": 6.6,
-    "ytick.labelsize": 6.6,
-    "legend.fontsize": 5.8,
+    "axes.titlesize": 7.8,
+    "axes.labelsize": 7.3,
+    "xtick.labelsize": 6.5,
+    "ytick.labelsize": 6.5,
+    "legend.fontsize": 5.7,
     "axes.linewidth": 0.7,
     "grid.linewidth": 0.45,
     "pdf.fonttype": 42,
@@ -71,7 +71,7 @@ def _arrow(ax, x1, y1, x2, y2, color="#374151", lw=0.95, rad=0.0, ls="-"):
 
 
 def make_fig1_architecture(out_dir: str):
-    fig, ax = plt.subplots(figsize=(6.75, 2.02))
+    fig, ax = plt.subplots(figsize=(6.75, 1.66))
     ax.set_xlim(0.0, 1.0)
     ax.set_ylim(0.0, 1.0)
     ax.axis("off")
@@ -89,7 +89,7 @@ def make_fig1_architecture(out_dir: str):
     ax.text(
         0.02,
         0.955,
-        "Frozen Document Plane (100% Frozen Single Vectors, 0s Re-Embedding, Subtree-Invariant Dynamic Growth)",
+        "Immutable Single-Vector Document Plane (1× Storage, 0s Re-Embedding, Subtree-Invariant Dynamic Growth)",
         fontsize=6.8,
         fontweight="bold",
         color=C_NAVY,
@@ -100,32 +100,32 @@ def make_fig1_architecture(out_dir: str):
         ax,
         0.02,
         0.61,
-        0.175,
+        0.20,
         0.292,
-        "Frozen Doc Store\n$V \\in \\mathbb{S}^{N \\times d}$\n(Immutable Keys)",
+        "Frozen Single-Vector Store\n$V \\in \\mathbb{S}^{N \\times d}$\n(100% Immutable Keys)",
         "#EFF6FF",
         C_BLUE,
         bold=True,
     )
     _box(
         ax,
-        0.223,
+        0.255,
         0.61,
-        0.242,
+        0.225,
         0.292,
-        "3-Tier Auto Partitioner\n$N{<}4\\text{k}$: Bal. Sph. K-Means\n$4\\text{k}$–$100\\text{k}$: SoftBand $\\cdot$ ${\\geq}100\\text{k}$: Strict",
+        "Balanced Geometric Tree\n$B$ Branches, $L{=}32$ Leaves\nFrozen Prototypes $\\{c_b, c_{b,\\ell}\\}$",
         "#ECFDF5",
         C_TEAL,
-        fs=6.0,
+        fs=6.1,
         bold=True,
     )
     _box(
         ax,
-        0.493,
+        0.515,
         0.61,
-        0.228,
+        0.22,
         0.292,
-        "Capacity-Balanced Tree\n$L{=}32$ (93–99% Free-Slot Fill)\nFrozen Prototypes $\\{c_b, c_{b,\\ell}\\}$",
+        "Packed Leaf Keys $K_\\ell$\n$n_\\ell \\leq 32 \\ll d$ (93–99% Fill)\nLocal Full-Rank Subspaces",
         "#EEF2FF",
         C_NAVY,
         fs=6.1,
@@ -133,24 +133,24 @@ def make_fig1_architecture(out_dir: str):
     )
     _box(
         ax,
-        0.749,
+        0.77,
         0.61,
-        0.233,
+        0.212,
         0.292,
-        "Dynamic Growth (0 Retrain)\nDisjoint: $0.0000$ Subtree Drift\nOnline Staged: 0-Label Buffer",
+        "Continual Growth (0 Retrain)\nDisjoint: $0.0000$ Subtree Drift\nStaged: Unlabeled Buffer",
         "#FFF7ED",
         C_RED,
         fs=6.0,
         bold=True,
     )
 
-    _arrow(ax, 0.195, 0.756, 0.223, 0.756, C_BLUE)
-    _arrow(ax, 0.465, 0.756, 0.493, 0.756, C_TEAL)
-    _arrow(ax, 0.721, 0.756, 0.749, 0.756, C_NAVY)
+    _arrow(ax, 0.220, 0.756, 0.255, 0.756, C_BLUE)
+    _arrow(ax, 0.480, 0.756, 0.515, 0.756, C_TEAL)
+    _arrow(ax, 0.735, 0.756, 0.770, 0.756, C_NAVY)
 
     bg_bot = FancyBboxPatch(
         (0.008, 0.015),
-        0.745,
+        0.984,
         0.45,
         boxstyle="round,pad=0.008,rounding_size=0.015",
         facecolor="#FFFDF9",
@@ -161,7 +161,7 @@ def make_fig1_architecture(out_dir: str):
     ax.text(
         0.02,
         0.052,
-        "Core Pure-Dense Query Plane ($O(1)$ Content-Addressed Params, Zero Cluster-ID Weights, $\\|\\Delta\\|_2 \\leq 0.85$)",
+        "Query-Side Conditioning Plane (Dual of MUVERA: $O(1)$ Shared Params, Zero Node-ID Weights, $\\|\\Delta_v\\|_2 \\leq 0.85$)",
         fontsize=6.6,
         fontweight="bold",
         color=C_NAVY,
@@ -172,93 +172,67 @@ def make_fig1_architecture(out_dir: str):
         ax,
         0.02,
         0.118,
-        0.16,
+        0.185,
         0.295,
-        "Raw Query $q$\nTop-$K$ Query LoRA\n$H_q \\in \\mathbb{R}^{L_q \\times d},\\; q_0$",
+        "Raw Query $q$\nPrefix-Cached Top-$K$ LoRA\n$H_q \\in \\mathbb{R}^{L_q \\times d},\\; q_0$",
         "#FEF2F2",
         C_RED,
         bold=True,
     )
     _box(
         ax,
-        0.21,
+        0.24,
         0.118,
-        0.25,
+        0.275,
         0.295,
-        "Shared $O(1)$ Prototype-Token\nCross-Attention $f_\\theta(H_q, c_v)$\n$q_b = f_\\theta(H_q, c_b)$ (Zero IDs)",
+        "Shared $O(1)$ Prototype-Token\nCross-Attention $f_\\theta(H_q, c_v)$\n$q_b = f_\\theta(H_q, c_b)$ (Zero Node IDs)",
         "#F5F3FF",
         C_PURPLE,
         bold=True,
     )
     _box(
         ax,
-        0.49,
+        0.55,
         0.118,
-        0.245,
+        0.215,
         0.295,
-        "Beam Route & Leaf Re-Rank\nTop-$k_b \\rightarrow$ Top-$k_\\ell$ ($2$–$30\\%$ Docs)\n$q_{b,\\ell} = f_\\theta(H_q, c_{b,\\ell}),\\; K_\\ell q_{b,\\ell}$",
+        "Sublinear Beam Routing\nTop-$k_b \\rightarrow$ Top-$k_\\ell$ ($O(\\log N)$)\n$q_{b,\\ell} = f_\\theta(H_q, c_{b,\\ell})$",
         "#ECFDF5",
         C_TEAL,
         bold=True,
     )
-
-    _arrow(ax, 0.180, 0.265, 0.210, 0.265, C_RED)
-    _arrow(ax, 0.460, 0.265, 0.490, 0.265, C_PURPLE)
-
-    bg_ext = FancyBboxPatch(
-        (0.768, 0.015),
-        0.224,
-        0.45,
-        boxstyle="round,pad=0.008,rounding_size=0.015",
-        facecolor="#FFFBEB",
-        edgecolor=C_ORANGE,
-        linewidth=0.95,
-        linestyle="--",
-    )
-    ax.add_patch(bg_ext)
-    ax.text(
-        0.880,
-        0.432,
-        "Optional Extension (Sec. 5.4)",
-        fontsize=6.2,
-        fontweight="bold",
-        color="#B45309",
-        ha="center",
-        va="center",
-    )
     _box(
         ax,
-        0.782,
-        0.092,
-        0.196,
-        0.292,
-        "Dual-Modal SPLADE\nLeaf Scalpel (0-Param)\nResidual / Local-IDF-Lift\n+ $O(1)$ Modality Gate",
-        "#FEF3C7",
-        C_ORANGE,
-        tc="#78350F",
-        fs=6.1,
+        0.80,
+        0.118,
+        0.182,
+        0.295,
+        "Piecewise-Linear Field\n$S^{\\text{tree}}_{i,j} = \\langle q_{b,\\ell}, v_j \\rangle + \\beta_{i,b}$\n$\\mathrm{rank}(S) \\leq B(d{+}1)$",
+        "#EEF2FF",
+        C_NAVY,
+        fs=6.0,
         bold=True,
-        lw=0.85,
-        ls="--",
     )
 
-    _arrow(ax, 0.735, 0.242, 0.782, 0.242, C_ORANGE, lw=0.9, ls="--")
+    _arrow(ax, 0.205, 0.265, 0.240, 0.265, C_RED)
+    _arrow(ax, 0.515, 0.265, 0.550, 0.265, C_PURPLE)
+    _arrow(ax, 0.765, 0.265, 0.800, 0.265, C_TEAL)
 
-    _arrow(ax, 0.540, 0.610, 0.340, 0.415, C_NAVY, lw=0.95)
+    _arrow(ax, 0.368, 0.610, 0.368, 0.415, C_NAVY, lw=0.95)
     ax.text(
-        0.378,
+        0.368,
         0.516,
-        "Frozen $c_b, c_{b,\\ell}$ (Content-Addressed)",
+        "Frozen Prototypes $c_b, c_{b,\\ell}$ (Content-Addressed)",
         fontsize=6.0,
         color=C_NAVY,
         ha="center",
         bbox=dict(boxstyle="round,pad=0.11", fc="white", ec="none", alpha=0.96),
     )
-    _arrow(ax, 0.640, 0.610, 0.640, 0.415, C_TEAL, lw=0.95)
+    _arrow(ax, 0.625, 0.610, 0.865, 0.415, C_TEAL, lw=0.95)
     ax.text(
-        0.640,
+        0.748,
         0.516,
-        "Packed Leaf Keys $K_\\ell$",
+        "Frozen Leaf Keys $K_\\ell$",
         fontsize=6.0,
         color=C_TEAL,
         ha="center",
@@ -271,7 +245,7 @@ def make_fig1_architecture(out_dir: str):
 
 
 def make_fig2_theorems(out_dir: str):
-    fig, axes = plt.subplots(1, 3, figsize=(6.75, 2.06), gridspec_kw={"width_ratios": [0.96, 1.08, 1.26]})
+    fig, axes = plt.subplots(1, 3, figsize=(6.75, 1.70), gridspec_kw={"width_ratios": [0.96, 1.08, 1.26]})
 
     ax = axes[0]
     dims = [8, 16, 32, 46]
@@ -289,7 +263,7 @@ def make_fig2_theorems(out_dir: str):
     ax.set_ylim(0.0, 1.38)
     ax.set_yticks([0.0, 0.25, 0.5, 0.75, 1.0])
     ax.set_ylabel("Recall@2")
-    ax.set_title("(a) Thm. 3.1 Bound: Free-Query Oracle")
+    ax.set_title("(a) Thm. 3.1: Free-Query Oracle")
     ax.grid(axis="y", alpha=0.32)
     ax.text(
         -0.32,
@@ -337,7 +311,7 @@ def make_fig2_theorems(out_dir: str):
         markersize=4.0,
         capsize=2.2,
         elinewidth=0.8,
-        label="HT-MEM v4.2.1 (R@10)",
+        label="HT-MEM (R@10)",
     )
     ax.axhline(0.0656, color=C_PURPLE, ls=":", lw=1.1, label="Poly-32 100% (.0656)")
     ax.axhline(0.0611, color=C_BLUE, ls="--", lw=0.95, label="QLoRA 111K (.0611)")
@@ -407,19 +381,19 @@ def make_fig2_theorems(out_dir: str):
     ax.set_xticks(xc)
     ax.set_xticklabels(stages, fontsize=5.9)
     ax.set_ylabel("Stage 3 nDCG@10 (5-Seed)")
-    ax.set_ylim(0.0, 0.625)
+    ax.set_ylim(0.0, 0.70)
     ax.set_yticks([0.0, 0.1, 0.2, 0.3, 0.4])
-    ax.set_title("(c) HERB T1→T2→T3 (Fair Baselines)")
+    ax.set_title("(c) HERB T1→T2→T3 (0 Retrain)")
     ax.grid(axis="y", alpha=0.32)
     ax.text(
-        1.95,
-        0.382,
+        1.88,
+        0.358,
         "HT-MEM: 4.5× faster idx vs Poly-32\n0.000 T1 subtree drift",
-        fontsize=4.85,
+        fontsize=4.65,
         fontweight="bold",
         color=C_NAVY,
         ha="center",
-        bbox=dict(boxstyle="round,pad=0.13", fc="#EEF2FF", ec=C_NAVY, lw=0.5),
+        bbox=dict(boxstyle="round,pad=0.12", fc="#EEF2FF", ec=C_NAVY, lw=0.5),
     )
     ax.legend(
         loc="upper center",
@@ -437,45 +411,45 @@ def make_fig2_theorems(out_dir: str):
     plt.close(fig)
 
 
-def make_fig3_domains_and_symlora(out_dir: str):
-    fig, axes = plt.subplots(1, 2, figsize=(6.75, 1.94), gridspec_kw={"width_ratios": [1.26, 1.0]})
+def make_fig4_domains_and_symlora(out_dir: str):
+    fig, axes = plt.subplots(1, 2, figsize=(6.75, 1.62), gridspec_kw={"width_ratios": [1.22, 1.0]})
 
     ax = axes[0]
     domains = [
         "HERB 3A*\n(38.5k)",
-        "MultiHop*\n(609d)",
         "LegalBench\n(18.3k)",
-        "CoSQA-Uniq\n(6.7k)",
+        "MultiHop*\n(609d)",
+        "CoSQA-U\n(6.7k)",
         "FiQA\n(57.6k)",
         "NFCorpus\n(3.6k)",
     ]
     xd = np.arange(len(domains))
-    wd = 0.25
-    m_sup = [0.1842, 0.8374, 0.6463, 0.8122, 0.4159, 0.3820]
-    m_pure = [0.2247, 0.8504, 0.7000, 0.8001, 0.3114, 0.3334]
-    m_dual = [0.2599, 0.8698, 0.6991, 0.7866, 0.3722, 0.3121]
+    wd = 0.26
+    m_fd = [0.1314, 0.4328, 0.6292, 0.7841, 0.3131, 0.3692]
+    m_ql = [0.1791, 0.6463, 0.8350, 0.8122, 0.3601, 0.3764]
+    m_ht = [0.2247, 0.7000, 0.8504, 0.8001, 0.3114, 0.3334]
 
-    ax.bar(xd - wd, m_sup, width=wd, color=C_ORANGE, alpha=0.90, label="100% Sup-Hybrid (CSR)")
-    ax.bar(xd, m_pure, width=wd, color=C_BLUE, alpha=0.92, label="HT-MEM v4.2.1 Pure-Dense")
-    ax.bar(xd + wd, m_dual, width=wd, color=C_TEAL, alpha=0.94, label="HT-MEM v4.2.1 Dual")
+    ax.bar(xd - wd, m_fd, width=wd, color=C_LIGHT_GRAY, edgecolor=C_GRAY, lw=0.5, label="Frozen Dense (100%)")
+    ax.bar(xd, m_ql, width=wd, color=C_ORANGE, alpha=0.90, label="Query-LoRA (100%)")
+    ax.bar(xd + wd, m_ht, width=wd, color=C_TEAL, alpha=0.94, label="HT-MEM Pure-Dense")
 
     tags = [
-        (0 + wd, 0.260, "+7.6%p\n1.55×", C_TEAL),
-        (1 + wd, 0.870, "+3.2%p", C_TEAL),
-        (2, 0.700, "+5.4%p\nPure", C_BLUE),
+        (0 + wd, 0.225, "+4.6%p\n2.3% act", C_TEAL),
+        (1 + wd, 0.700, "+5.4%p\n4.7% act", C_TEAL),
+        (2 + wd, 0.850, "+1.5%p", C_TEAL),
         (3, 0.812, "tie\n(p=.22)", C_NAVY),
-        (4 + wd, 0.416, "-4.4%p\n2.16×", C_RED),
-        (5, 0.382, "-4.9%p", C_RED),
+        (4, 0.360, "-4.9%p\nunclust.", C_RED),
+        (5, 0.376, "-4.3%p\ntiny", C_RED),
     ]
     for tx, ty, txt, col in tags:
-        ax.text(tx, ty + 0.018, txt, ha="center", va="bottom", fontsize=4.95, fontweight="bold", color=col)
+        ax.text(tx, ty + 0.018, txt, ha="center", va="bottom", fontsize=4.85, fontweight="bold", color=col)
 
     ax.set_xticks(xd)
     ax.set_xticklabels(domains, fontsize=5.7)
     ax.set_ylim(0.0, 1.12)
     ax.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    ax.set_ylabel("nDCG@10 (All 6 Corpora)")
-    ax.set_title("(a) Fair Showdown: Sup-Hybrid vs. HT-MEM v4.2.1")
+    ax.set_ylabel("Pure-Dense nDCG@10")
+    ax.set_title("(a) Pure-Dense Envelope Across 6 Corpora")
     ax.grid(axis="y", alpha=0.32)
     ax.legend(
         loc="upper right",
@@ -489,36 +463,26 @@ def make_fig3_domains_and_symlora(out_dir: str):
     ax = axes[1]
     suites = ["MultiHop\n(609d)", "HERB 3A\n(Unseen)", "HERB 3B\n(30-Prod)", "HippoCamp\n(Personal)", "4-Suite\nMean"]
     xs = np.arange(len(suites))
-    ws = 0.195
+    ws = 0.20
+    sym_top3 = [0.8395, 0.2298, 0.2658, 0.6321, 0.4918]
     sym_all12 = [0.8436, 0.2537, 0.3032, 0.6584, 0.5147]
     sym_stale = [0.6995, 0.1472, 0.1807, 0.5814, 0.4022]
     ht_pure = [0.8515, 0.2236, 0.3436, 0.6212, 0.5100]
-    ht_dual = [0.8707, 0.2639, 0.3454, 0.6814, 0.5403]
 
-    ax.bar(xs - 1.5 * ws, sym_all12, width=ws, color=C_PURPLE, label="Sym-All12 (Re-Emb)")
-    ax.bar(xs - 0.5 * ws, sym_stale, width=ws, color=C_RED, alpha=0.84, label="Sym-All12 (Stale)")
-    ax.bar(xs + 0.5 * ws, ht_pure, width=ws, color=C_BLUE, label="v4.2.1 Pure (0s)")
-    ax.bar(xs + 1.5 * ws, ht_dual, width=ws, color=C_TEAL, label="v4.2.1 Dual (0s)")
+    ax.bar(xs - 1.5 * ws, sym_top3, width=ws, color=C_BLUE, alpha=0.75, label="Sym-Top3 (Re-Emb)")
+    ax.bar(xs - 0.5 * ws, sym_all12, width=ws, color=C_PURPLE, label="Sym-All12 (Re-Emb)")
+    ax.bar(xs + 0.5 * ws, sym_stale, width=ws, color=C_RED, alpha=0.82, label="Sym-All12 (Stale)")
+    ax.bar(xs + 1.5 * ws, ht_pure, width=ws, color=C_TEAL, label="HT-MEM Pure (0s)")
 
-    ax.scatter([0 + 0.5 * ws], [0.8801], marker="*", s=50, color=C_NAVY, zorder=6, label="Synergy (.8801)")
+    ax.scatter([0 + 1.5 * ws], [0.8801], marker="*", s=54, color=C_NAVY, zorder=6, label="Sym-Top3 + HT-MEM")
     ax.annotate(
         "+4.1%p\nSynergy",
-        xy=(0.14, 0.884),
-        xytext=(0.76, 0.89),
+        xy=(0.30, 0.885),
+        xytext=(0.95, 0.90),
         fontsize=5.1,
         fontweight="bold",
         color=C_NAVY,
         arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=0.7),
-    )
-    ax.annotate(
-        "4/4 Dual Wins\n(0s Re-Emb)",
-        xy=(4 + 1.5 * ws, 0.555),
-        xytext=(1.95, 0.67),
-        fontsize=5.2,
-        fontweight="bold",
-        color=C_TEAL,
-        ha="center",
-        arrowprops=dict(arrowstyle="->", color=C_TEAL, lw=0.75, connectionstyle="arc3,rad=-0.24"),
     )
 
     ax.set_xticks(xs)
@@ -526,7 +490,7 @@ def make_fig3_domains_and_symlora(out_dir: str):
     ax.set_ylim(0.0, 1.12)
     ax.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax.set_ylabel("nDCG@10 (bge-small, 3-Seed)")
-    ax.set_title("(b) Unified v4.2.1 vs. Full-Reindex Sym-LoRA")
+    ax.set_title("(b) Frozen Pure-Dense vs. Full-Reindex Sym-LoRA")
     ax.grid(axis="y", alpha=0.32)
     ax.legend(
         loc="upper right",
@@ -535,180 +499,133 @@ def make_fig3_domains_and_symlora(out_dir: str):
         framealpha=0.96,
         borderpad=0.14,
         handlelength=1.0,
+        fontsize=4.85,
+    )
+
+    plt.tight_layout(pad=0.20, w_pad=0.48)
+    fig.savefig(os.path.join(out_dir, "fig4_domains_symlora.pdf"), bbox_inches="tight")
+    plt.close(fig)
+
+
+def make_fig3_mechanistic_pareto(out_dir: str):
+    fig, axes = plt.subplots(1, 2, figsize=(6.75, 1.72), gridspec_kw={"width_ratios": [1.18, 1.0]})
+
+    ax = axes[0]
+    variants = [
+        "CA-Token\n(Ours, 389K)",
+        "Global-Q\n(No Synth)",
+        "CA-Pooled\n(No Tokens)",
+        "ID-Bound\n(Proto-Init)",
+        "ID-Bound\n(Rand-Init)",
+    ]
+    xv = np.arange(len(variants))
+    w = 0.34
+    herb_m = [0.2154, 0.1553, 0.1117, 0.1547, 0.1128]
+    herb_e = [0.0166, 0.0080, 0.0145, 0.0159, 0.0330]
+    mh_m = [0.8505, 0.8164, 0.8247, 0.8549, 0.8439]
+    mh_e = [0.0084, 0.0070, 0.0126, 0.0056, 0.0104]
+
+    b1 = ax.bar(xv - w / 2, herb_m, yerr=herb_e, width=w, color=C_TEAL, alpha=0.92, capsize=2.0, error_kw={"lw": 0.75}, label="HERB 3A (0% Unseen)")
+    ax.set_xticks(xv)
+    ax.set_xticklabels(variants, fontsize=5.65)
+    ax.set_ylim(0.0, 0.340)
+    ax.set_yticks([0.0, 0.08, 0.16, 0.24])
+    ax.set_ylabel("HERB 3A nDCG@10 (Unseen)", color=C_TEAL)
+    ax.tick_params(axis="y", colors=C_TEAL)
+    ax.set_title("(a) Same-Tree 5-Way Ablation (5 Seeds, Identical Tree)")
+    ax.grid(axis="y", alpha=0.30)
+
+    ax2 = ax.twinx()
+    b2 = ax2.bar(xv + w / 2, mh_m, yerr=mh_e, width=w, color=C_BLUE, alpha=0.72, capsize=2.0, error_kw={"lw": 0.75}, label="MultiHop-RAG (Seen)")
+    ax2.set_ylim(0.74, 0.905)
+    ax2.set_yticks([0.76, 0.80, 0.84, 0.88])
+    ax2.set_ylabel("MultiHop nDCG@10 (Seen)", color=C_BLUE)
+    ax2.tick_params(axis="y", colors=C_BLUE)
+
+    deltas = ["ref", "-6.0%p*", "-10.4%p*", "-6.1%p*", "-10.3%p*"]
+    for i, dtxt in enumerate(deltas):
+        if i == 0:
+            ax.text(i - w / 2, herb_m[i] + herb_e[i] + 0.007, ".215", ha="center", va="bottom", fontsize=5.1, fontweight="bold", color=C_TEAL)
+        else:
+            ax.text(i - w / 2, herb_m[i] + herb_e[i] + 0.007, dtxt, ha="center", va="bottom", fontsize=4.85, fontweight="bold", color=C_RED)
+
+    ax.annotate(
+        "Val .449 → Test .155\n(-65.5% ID collapse)",
+        xy=(3 - w / 2, 0.205),
+        xytext=(1.72, 0.278),
+        fontsize=4.75,
+        fontweight="bold",
+        color=C_RED,
+        ha="center",
+        bbox=dict(boxstyle="round,pad=0.12", fc="#FEF2F2", ec=C_RED, lw=0.45),
+        arrowprops=dict(arrowstyle="->", color=C_RED, lw=0.65, connectionstyle="arc3,rad=-0.10"),
+    )
+
+    h1, l1 = ax.get_legend_handles_labels()
+    h2, l2 = ax2.get_legend_handles_labels()
+    ax.legend(
+        h1 + h2,
+        l1 + l2,
+        loc="upper right",
+        frameon=True,
+        framealpha=0.95,
+        borderpad=0.14,
+        handlelength=1.0,
         fontsize=4.9,
     )
 
-    plt.tight_layout(pad=0.20, w_pad=0.48)
-    fig.savefig(os.path.join(out_dir, "fig3_domains_symlora.pdf"), bbox_inches="tight")
-    plt.close(fig)
-
-
-def make_fig4_scale_and_geometry(out_dir: str):
-    fig, axes = plt.subplots(1, 2, figsize=(6.75, 1.88), gridspec_kw={"width_ratios": [1.10, 1.0]})
-
-    ax = axes[0]
-    labels = [
-        "All-Level\ne-means (GPU)",
-        "FaissLloyd\n25ep (CPU)",
-        "Lloyd 25ep\n(GPU)",
-        "Tiered-SoftBand\n(1M, Gini .111)",
-        "v4.1 Bal.\nK-Means (CPU)",
-        "v4.2 Auto/Strict\n(≥100k, .052)",
-    ]
-    times = [245.35, 155.27, 139.41, 46.04, 40.17, 36.37]
-    colors = [C_RED, C_GRAY, C_ORANGE, "#D97706", C_BLUE, C_TEAL]
-    y = np.arange(len(labels))
-    ax.barh(y, times, color=colors, height=0.58)
-    ax.set_yticks(y)
-    ax.set_yticklabels(labels, fontsize=5.8)
-    ax.invert_yaxis()
-    ax.set_xlabel("1M Real MS MARCO depth=3 Build Time (s)")
-    ax.set_title("(a) 1M Scaling: Why Auto Uses Strict ≥100k")
-    ax.set_xlim(0, 395)
-    ax.grid(axis="x", alpha=0.32)
-    for yi, t in enumerate(times):
-        tag = f" {t + 1e-6:.1f}s"
-        if yi == 0:
-            tag += " (85% in tiny leaves)"
-        elif yi == 3:
-            tag += " (slower than v4.1)"
-        elif yi == 5:
-            tag += " (6.75×, R@10 .801)"
-        ax.text(
-            t + 4.0,
-            yi,
-            tag,
-            va="center",
-            fontsize=5.55,
-            fontweight="bold" if yi == 5 else "normal",
-            color=C_TEAL if yi == 5 else ("#B45309" if yi == 3 else "#111827"),
-        )
-
     ax = axes[1]
-    modes = [
-        "Naive\nAddDoc",
-        "Old Online\n(No Stage)",
-        "Staged Online\n(0-Label)",
-        "Disjoint\nDynamic",
-    ]
-    xm = np.arange(len(modes))
-    wm = 0.34
+    ns = np.array([10_000, 38_540, 100_000, 300_000, 1_000_000], dtype=float)
+    poly_ms = [4.34, 6.68, 14.04, 28.17, 70.97]
+    ts_pct_ms = [2.77, 5.47, 8.32, 15.14, 32.00]
+    ts_k_ms = [4.07, 4.70, 4.01, 7.64, 17.69]
+    flat_ms = [0.17, 1.01, 2.21, 5.36, 12.95]
+    ht_ms = [4.00, 6.80, 5.51, 8.16, 8.71]
 
-    t1_ndcg_diff = [0.01851, 0.01238, 0.00195, 0.00000]
-    leaf_k = [1.988, 2.967, 1.459, 1.395]
+    ax.loglog(ns, poly_ms, "D:", color=C_PURPLE, lw=1.45, markersize=3.8, label="Poly-32 100% O(mN)")
+    ax.loglog(ns, ts_pct_ms, "P--", color=C_MAGENTA, lw=1.3, markersize=4.0, label="2-Stage (2.3% K) O(N)")
+    ax.loglog(ns, ts_k_ms, "o-.", color=C_ORANGE, lw=1.15, markersize=3.4, label="2-Stage (K=870) O(N)")
+    ax.loglog(ns, flat_ms, "x--", color=C_GRAY, lw=1.05, markersize=3.8, label="Flat 100% Exact O(N)")
+    ax.loglog(ns, ht_ms, "s-", color=C_TEAL, lw=1.75, markersize=4.2, label="HT-MEM O(log N)")
 
-    bars = ax.bar(xm - wm / 2, t1_ndcg_diff, width=wm, color=[C_RED, C_ORANGE, C_BLUE, C_TEAL], alpha=0.88, label="T1-Scoped nDCG Δ")
-    ax.set_xticks(xm)
-    ax.set_xticklabels(modes, fontsize=5.8)
-    ax.set_ylim(0.0, 0.0265)
-    ax.set_yticks([0.0, 0.005, 0.010, 0.015, 0.020])
-    ax.set_ylabel("T1-Scoped nDCG Max Δ")
-    ax.set_title("(b) HERB T1→T2→T3 Staging Buffer Audit")
-    ax.grid(axis="y", alpha=0.32)
+    ax.set_xticks(ns)
+    ax.set_xticklabels(["10k", "38.5k", "100k", "300k", "1M"], fontsize=5.8)
+    ax.set_xlabel("Corpus Size N (d=384, CPU 4T bs=1)")
+    ax.set_ylabel("Index Latency (ms / query, log)")
+    ax.set_ylim(0.12, 125.0)
+    ax.set_title("(b) Sublinear Scaling vs. Linear Multi-View Scans")
+    ax.grid(True, which="major", alpha=0.32)
 
-    ax2 = ax.twinx()
-    ax2.plot(xm + wm / 2, leaf_k, "s-", color=C_NAVY, lw=1.45, markersize=4.0, label="Stage 3 Leaves (×10³)")
-    ax2.set_ylim(0.0, 4.15)
-    ax2.set_yticks([0, 1, 2, 3])
-    ax2.set_ylabel("Stage 3 Leaves (×10³)", color=C_NAVY)
-    ax2.tick_params(axis="y", colors=C_NAVY)
-
-    ax.text(2 - wm / 2, 0.0027, ".0020\n(-6.4×)", ha="center", va="bottom", fontsize=5.0, fontweight="bold", color=C_BLUE)
-    ax.text(3 - wm / 2, 0.0008, ".0000", ha="center", va="bottom", fontsize=5.3, fontweight="bold", color=C_TEAL)
-    ax2.text(0 + wm / 2, 2.13, "1.99k", ha="center", va="bottom", fontsize=5.1, color=C_NAVY)
-    ax2.text(1 + wm / 2, 3.10, "2.97k", ha="center", va="bottom", fontsize=5.1, color=C_NAVY)
-    ax2.text(2 + wm / 2, 1.60, "1.46k\n(-51%)", ha="center", va="bottom", fontsize=5.0, fontweight="bold", color=C_NAVY)
-    ax2.text(3 + wm / 2, 1.54, "1.40k", ha="center", va="bottom", fontsize=5.1, fontweight="bold", color=C_NAVY)
-
-    h1, lb1 = ax.get_legend_handles_labels()
-    h2, lb2 = ax2.get_legend_handles_labels()
+    ax.annotate(
+        "1M: 8.1× vs Poly-32\n3.7× vs 2-Stg | 1.5× vs Flat",
+        xy=(1_000_000, 8.71),
+        xytext=(155_000, 0.35),
+        fontsize=4.95,
+        fontweight="bold",
+        color=C_TEAL,
+        ha="center",
+        bbox=dict(boxstyle="round,pad=0.14", fc="#ECFDF5", ec=C_TEAL, lw=0.5),
+        arrowprops=dict(arrowstyle="->", color=C_TEAL, lw=0.75, connectionstyle="arc3,rad=0.18"),
+    )
     ax.legend(
-        [bars[0], h2[0]],
-        [lb1[0], lb2[0]],
-        loc="upper right",
+        loc="upper left",
         frameon=True,
-        framealpha=0.96,
+        framealpha=0.95,
         borderpad=0.14,
-        handlelength=1.05,
-        fontsize=5.0,
+        handlelength=1.15,
+        fontsize=4.8,
     )
 
-    plt.tight_layout(pad=0.20, w_pad=0.48)
-    fig.savefig(os.path.join(out_dir, "fig4_scale_geometry.pdf"), bbox_inches="tight")
+    plt.tight_layout(pad=0.20, w_pad=0.52)
+    fig.savefig(os.path.join(out_dir, "fig3_mechanistic_pareto.pdf"), bbox_inches="tight")
     plt.close(fig)
 
 
-def make_figE1_rust_serving(out_dir: str):
-    fig, axes = plt.subplots(1, 2, figsize=(6.5, 2.05), gridspec_kw={"width_ratios": [1.15, 1.0]})
-
-    ax = axes[0]
-    benches = [
-        "MultiHop\nDn 1t",
-        "HERB\nDn 1t",
-        "FiQA\nDn 1t",
-        "100k d3\nDn 1t",
-        "HERB\nDual 1t",
-        "HERB\nE2E 1t",
-    ]
-    speedups = [5.39, 3.67, 2.38, 2.35, 2.29, 1.48]
-    xb = np.arange(len(benches))
-
-    ax.bar(xb, speedups, width=0.52, color=[C_BLUE, C_BLUE, C_BLUE, C_BLUE, C_TEAL, C_PURPLE])
-    ax.axhline(1.0, color=C_GRAY, ls="--", lw=0.7)
-    ax.set_xticks(xb)
-    ax.set_xticklabels(benches, fontsize=6.2)
-    ax.set_ylim(0.0, 6.4)
-    ax.set_ylabel("Single-Thread Speedup vs. Python (×)")
-    ax.set_title("(a) Pure-Rust Core Speedup (100.0% Top-10 Parity)")
-    ax.grid(axis="y", alpha=0.32)
-    for xi, sp in enumerate(speedups):
-        ax.text(xi, sp + 0.14, f"{sp:.2f}×", ha="center", va="bottom", fontsize=6.2, fontweight="bold", color="#111827")
-
-    ax = axes[1]
-    runtimes = ["PyTorch MPS\n(bs=1)", "Rust CPU\n(bs=1)", "PyTorch CPU\n(bs=1)", "Rust Metal\n(bs=1)", "Rust Metal\n(bs=32)"]
-    lats = [16.25, 12.08, 8.60, 4.997, 3.232]
-    rcols = [C_GRAY, C_ORANGE, C_BLUE, C_TEAL, C_NAVY]
-    xr = np.arange(len(runtimes))
-
-    ax.bar(xr, lats, width=0.52, color=rcols)
-    ax.set_xticks(xr)
-    ax.set_xticklabels(runtimes, fontsize=6.0)
-    ax.set_ylim(0.0, 19.2)
-    ax.set_ylabel("Raw-Text Latency (ms/query)")
-    ax.set_title("(b) E2E Raw-Text Bundle (.htmem/, |ΔnDCG|=0)")
-    ax.grid(axis="y", alpha=0.32)
-    for xi, lv in enumerate(lats):
-        tag = f"{lv:.2f}ms"
-        if xi == 3:
-            tag = "5.00ms\n(3.25× MPS)"
-        elif xi == 4:
-            tag = "3.23ms\n(309 QPS)"
-        ax.text(
-            xi,
-            lv + 0.35,
-            tag,
-            ha="center",
-            va="bottom",
-            fontsize=5.6,
-            fontweight="bold" if xi >= 3 else "normal",
-            color="#111827",
-        )
-
-    plt.tight_layout(pad=0.25, w_pad=0.55)
-    fig.savefig(os.path.join(out_dir, "figE1_rust_serving.pdf"), bbox_inches="tight")
-    plt.close(fig)
-
-
-def main():
+if __name__ == "__main__":
     out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "figures")
     os.makedirs(out_dir, exist_ok=True)
     make_fig1_architecture(out_dir)
     make_fig2_theorems(out_dir)
-    make_fig3_domains_and_symlora(out_dir)
-    make_fig4_scale_and_geometry(out_dir)
-    make_figE1_rust_serving(out_dir)
-    print("REGENERATED_5_ICML_FIGURES")
-
-
-if __name__ == "__main__":
-    main()
+    make_fig3_mechanistic_pareto(out_dir)
+    make_fig4_domains_and_symlora(out_dir)
+    print("GENERATED_ALL_4_ICML_FIGURES")
