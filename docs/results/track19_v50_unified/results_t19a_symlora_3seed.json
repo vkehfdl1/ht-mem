@@ -1,0 +1,3722 @@
+{
+  "meta": {
+    "experiment": "track19a_suite_4_symlora_3seed_v50",
+    "htmem_version": "v5.0",
+    "hardware": "Apple M4 Max (CPU, torch_cpu emeans_backend, clean 4T bs=1 median timing)",
+    "backbone": "BAAI/bge-small-en-v1.5",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "leakage": 0,
+    "n_boot": 10000,
+    "total_elapsed_s": 603.6
+  },
+  "suites": {
+    "multihop_rag": {
+      "title": "MultiHop-RAG (609d, bge-small 384d)",
+      "n_docs": 609,
+      "split_sizes": {
+        "fit": 750,
+        "val": 132,
+        "test": 265
+      },
+      "frozen_dense_verified_ndcg10": 0.6292,
+      "track12_b0_ndcg10": 0.6292,
+      "frozen_dense_abs_diff": 0.0,
+      "cpu_4t_query_encoder_ms": {
+        "dense_bge_small": {
+          "median_ms": 6.977583980187774,
+          "mean_ms": 8.002980846366933,
+          "p95_ms": 9.744350193068383,
+          "n": 265
+        },
+        "sparse_kure_nano": {
+          "median_ms": 221.78404149599373,
+          "mean_ms": 226.5659950429108,
+          "p95_ms": 329.263121515396,
+          "n": 50
+        }
+      },
+      "track12_references_seed42": {
+        "Frozen_Dense_FullScan": {
+          "nDCG@10": 0.6292,
+          "MRR@10": 0.7253,
+          "Recall@10": 0.7487,
+          "Recall@20": 0.8531,
+          "AllGold@10": 0.4604,
+          "active_pct": 100.0,
+          "idx_1q_ms": 0.0128,
+          "e2e_1q_ms": 6.9903,
+          "params": 0,
+          "stale_frozen_docs_ndcg10": null,
+          "doc_drift_mean_cos": null,
+          "track12_reembed_s": 0.0
+        },
+        "QueryOnly_LoRA_111K": {
+          "nDCG@10": 0.8046,
+          "MRR@10": 0.8968,
+          "Recall@10": 0.8899,
+          "Recall@20": 0.9503,
+          "AllGold@10": 0.7472,
+          "active_pct": 100.0,
+          "idx_1q_ms": 0.0128,
+          "e2e_1q_ms": 6.9903,
+          "params": 110593,
+          "stale_frozen_docs_ndcg10": null,
+          "doc_drift_mean_cos": null,
+          "track12_reembed_s": 0.0
+        },
+        "SymLoRA_Top3_111K": {
+          "nDCG@10": 0.8395,
+          "MRR@10": 0.9076,
+          "Recall@10": 0.9151,
+          "Recall@20": 0.9635,
+          "AllGold@10": 0.8151,
+          "active_pct": 100.0,
+          "idx_1q_ms": 0.0128,
+          "e2e_1q_ms": 6.9903,
+          "params": 110593,
+          "stale_frozen_docs_ndcg10": 0.7444,
+          "doc_drift_mean_cos": 0.6788,
+          "track12_reembed_s": 2.25
+        },
+        "SymLoRA_All12_664K": {
+          "nDCG@10": 0.8436,
+          "MRR@10": 0.9131,
+          "Recall@10": 0.916,
+          "Recall@20": 0.9786,
+          "AllGold@10": 0.8038,
+          "active_pct": 100.0,
+          "idx_1q_ms": 0.0128,
+          "e2e_1q_ms": 6.9903,
+          "params": 663553,
+          "stale_frozen_docs_ndcg10": 0.6995,
+          "doc_drift_mean_cos": 0.5764,
+          "track12_reembed_s": 2.97
+        }
+      },
+      "track17_v421_references": {
+        "HTMEM_v421_PureDense": {
+          "nDCG@10": {
+            "mean": 0.8515,
+            "std": 0.0102,
+            "seed42": 0.8581,
+            "per_seed": [
+              0.8581,
+              0.8565,
+              0.8398
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.9183,
+            "std": 0.0061,
+            "seed42": 0.9249,
+            "per_seed": [
+              0.9249,
+              0.9173,
+              0.9127
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.9166,
+            "std": 0.0103,
+            "seed42": 0.9179,
+            "per_seed": [
+              0.9179,
+              0.9261,
+              0.9057
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.9529,
+            "std": 0.005,
+            "seed42": 0.9478,
+            "per_seed": [
+              0.9478,
+              0.9579,
+              0.9531
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.8176,
+            "std": 0.0208,
+            "seed42": 0.8189,
+            "per_seed": [
+              0.8189,
+              0.8377,
+              0.7962
+            ]
+          },
+          "active_pct": 29.7477,
+          "idx_1q_ms": 2.2824,
+          "e2e_1q_ms": 25.7942,
+          "train_s": 97.2917,
+          "build_s": 0.0496,
+          "best_val_ndcg10": 0.8548,
+          "params": 388715,
+          "partitioner_used": "balanced_kmeans",
+          "extra_metric_name": "AllGold@10"
+        },
+        "HTMEM_v421_Dual_LocalIDFLift050": {
+          "nDCG@10": {
+            "mean": 0.8707,
+            "std": 0.0044,
+            "seed42": 0.8725,
+            "per_seed": [
+              0.8725,
+              0.8739,
+              0.8657
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.9398,
+            "std": 0.0065,
+            "seed42": 0.9437,
+            "per_seed": [
+              0.9437,
+              0.9323,
+              0.9435
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.9292,
+            "std": 0.0072,
+            "seed42": 0.9308,
+            "per_seed": [
+              0.9308,
+              0.9355,
+              0.9214
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.968,
+            "std": 0.0052,
+            "seed42": 0.9623,
+            "per_seed": [
+              0.9623,
+              0.9723,
+              0.9695
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.8377,
+            "std": 0.0173,
+            "seed42": 0.834,
+            "per_seed": [
+              0.834,
+              0.8566,
+              0.8226
+            ]
+          },
+          "active_pct": 29.7863,
+          "idx_1q_ms": 2.8289,
+          "e2e_1q_ms": 827.0799,
+          "e2e_parallel_1q_ms": 803.5681,
+          "train_s": 127.0516,
+          "build_s": 0.084,
+          "best_val_ndcg10": 0.8867,
+          "params": 398247,
+          "partitioner_used": "balanced_kmeans",
+          "extra_metric_name": "AllGold@10"
+        }
+      },
+      "v50_methods": {
+        "HTMEM_v50_PolyTree32_PureDense": {
+          "nDCG@10": {
+            "mean": 0.872,
+            "std": 0.0053,
+            "seed42": 0.8661,
+            "per_seed": [
+              0.8661,
+              0.8735,
+              0.8764
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.9407,
+            "std": 0.0069,
+            "seed42": 0.9371,
+            "per_seed": [
+              0.9371,
+              0.9363,
+              0.9486
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.9194,
+            "std": 0.009,
+            "seed42": 0.9097,
+            "per_seed": [
+              0.9097,
+              0.9208,
+              0.9277
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.954,
+            "std": 0.0065,
+            "seed42": 0.9465,
+            "per_seed": [
+              0.9465,
+              0.9588,
+              0.9566
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.8327,
+            "std": 0.0133,
+            "seed42": 0.8189,
+            "per_seed": [
+              0.8189,
+              0.834,
+              0.8453
+            ]
+          },
+          "active_pct": 29.9425,
+          "params": 321027,
+          "train_s": 79.2551,
+          "build_s": 0.0487,
+          "best_val_ndcg10": 0.8918,
+          "partitioner_used": "balanced_kmeans",
+          "lemma33_max_delta_norm": 0.560565,
+          "lemma33_all_le_085": true,
+          "idx_1q_ms": 0.41,
+          "idx_1q_mean_ms": 0.4214,
+          "idx_1q_p95_ms": 0.504,
+          "e2e_1q_ms": 7.3876,
+          "extra_metric_name": "AllGold@10"
+        },
+        "HTMEM_v50_HNSW_Poly32_PureDense_Top180": {
+          "nDCG@10": {
+            "mean": 0.8803,
+            "std": 0.0017,
+            "seed42": 0.8817,
+            "per_seed": [
+              0.8817,
+              0.8784,
+              0.8808
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.9411,
+            "std": 0.0064,
+            "seed42": 0.9371,
+            "per_seed": [
+              0.9371,
+              0.9378,
+              0.9485
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.9304,
+            "std": 0.0046,
+            "seed42": 0.9305,
+            "per_seed": [
+              0.9305,
+              0.9258,
+              0.9349
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.9669,
+            "std": 0.0065,
+            "seed42": 0.973,
+            "per_seed": [
+              0.973,
+              0.9676,
+              0.9601
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.8541,
+            "std": 0.0058,
+            "seed42": 0.8528,
+            "per_seed": [
+              0.8528,
+              0.8491,
+              0.8604
+            ]
+          },
+          "active_pct": 29.5567,
+          "params": 321027,
+          "hnsw_build_s": 0.0228,
+          "stage1_k": 180,
+          "uses_faiss": true,
+          "idx_1q_ms": 0.3613,
+          "idx_1q_mean_ms": 0.37,
+          "idx_1q_p95_ms": 0.4258,
+          "e2e_1q_ms": 7.3389,
+          "extra_metric_name": "AllGold@10"
+        },
+        "HTMEM_v50_HNSW_Poly32_PureDense_Top200": {
+          "nDCG@10": {
+            "mean": 0.8803,
+            "std": 0.0017,
+            "seed42": 0.8817,
+            "per_seed": [
+              0.8817,
+              0.8784,
+              0.8808
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.9411,
+            "std": 0.0064,
+            "seed42": 0.9371,
+            "per_seed": [
+              0.9371,
+              0.9378,
+              0.9485
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.9304,
+            "std": 0.0046,
+            "seed42": 0.9305,
+            "per_seed": [
+              0.9305,
+              0.9258,
+              0.9349
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.9669,
+            "std": 0.0065,
+            "seed42": 0.973,
+            "per_seed": [
+              0.973,
+              0.9676,
+              0.9601
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.8541,
+            "std": 0.0058,
+            "seed42": 0.8528,
+            "per_seed": [
+              0.8528,
+              0.8491,
+              0.8604
+            ]
+          },
+          "active_pct": 32.8407,
+          "params": 321027,
+          "hnsw_build_s": 0.0228,
+          "stage1_k": 200,
+          "uses_faiss": true,
+          "idx_1q_ms": 0.3803,
+          "idx_1q_mean_ms": 0.3932,
+          "idx_1q_p95_ms": 0.4908,
+          "e2e_1q_ms": 7.3579,
+          "extra_metric_name": "AllGold@10"
+        },
+        "HTMEM_v50_PolyTree32_Dual_LocalIDFLift050": {
+          "nDCG@10": {
+            "mean": 0.8878,
+            "std": 0.007,
+            "seed42": 0.8886,
+            "per_seed": [
+              0.8886,
+              0.8945,
+              0.8805
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.9497,
+            "std": 0.0063,
+            "seed42": 0.9517,
+            "per_seed": [
+              0.9517,
+              0.9548,
+              0.9426
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.9321,
+            "std": 0.0053,
+            "seed42": 0.9321,
+            "per_seed": [
+              0.9321,
+              0.9374,
+              0.9267
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.9599,
+            "std": 0.0074,
+            "seed42": 0.9604,
+            "per_seed": [
+              0.9604,
+              0.967,
+              0.9522
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.8453,
+            "std": 0.01,
+            "seed42": 0.8491,
+            "per_seed": [
+              0.8491,
+              0.8528,
+              0.834
+            ]
+          },
+          "active_pct": 29.878,
+          "params": 330559,
+          "train_s": 83.5289,
+          "build_s": 0.0735,
+          "best_val_ndcg10": 0.9103,
+          "partitioner_used": "balanced_kmeans",
+          "lemma33_max_delta_norm": 0.560649,
+          "lemma33_all_le_085": true,
+          "idx_1q_ms": 0.6646,
+          "idx_1q_mean_ms": 0.677,
+          "idx_1q_p95_ms": 0.774,
+          "e2e_1q_ms": 229.4263,
+          "e2e_parallel_1q_ms": 222.4487,
+          "extra_metric_name": "AllGold@10"
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_LeafLocal_Top180": {
+          "nDCG@10": {
+            "mean": 0.8991,
+            "std": 0.003,
+            "seed42": 0.8957,
+            "per_seed": [
+              0.8957,
+              0.9008,
+              0.9008
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.9542,
+            "std": 0.0024,
+            "seed42": 0.9518,
+            "per_seed": [
+              0.9518,
+              0.9565,
+              0.9543
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.9461,
+            "std": 0.0064,
+            "seed42": 0.9415,
+            "per_seed": [
+              0.9415,
+              0.9434,
+              0.9535
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.9748,
+            "std": 0.0006,
+            "seed42": 0.9755,
+            "per_seed": [
+              0.9755,
+              0.9748,
+              0.9742
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.8792,
+            "std": 0.0136,
+            "seed42": 0.8679,
+            "per_seed": [
+              0.8679,
+              0.8755,
+              0.8943
+            ]
+          },
+          "active_pct": 29.5567,
+          "params": 330559,
+          "hnsw_build_s": 0.0207,
+          "stage1_k": 180,
+          "sparse_mode": "leaf_local",
+          "uses_faiss": true,
+          "idx_1q_ms": 0.8608,
+          "idx_1q_mean_ms": 0.8706,
+          "idx_1q_p95_ms": 1.0128,
+          "e2e_1q_ms": 229.6224,
+          "e2e_parallel_1q_ms": 222.6448,
+          "extra_metric_name": "AllGold@10"
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_CandLIDF_Top180": {
+          "nDCG@10": {
+            "mean": 0.8986,
+            "std": 0.0036,
+            "seed42": 0.8945,
+            "per_seed": [
+              0.8945,
+              0.9006,
+              0.9008
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.9527,
+            "std": 0.0029,
+            "seed42": 0.9493,
+            "per_seed": [
+              0.9493,
+              0.9542,
+              0.9544
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.9463,
+            "std": 0.0046,
+            "seed42": 0.9428,
+            "per_seed": [
+              0.9428,
+              0.9447,
+              0.9516
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.9738,
+            "std": 0.0016,
+            "seed42": 0.9755,
+            "per_seed": [
+              0.9755,
+              0.9736,
+              0.9723
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.8805,
+            "std": 0.0095,
+            "seed42": 0.8717,
+            "per_seed": [
+              0.8717,
+              0.8792,
+              0.8906
+            ]
+          },
+          "active_pct": 29.5567,
+          "params": 330559,
+          "hnsw_build_s": 0.0207,
+          "stage1_k": 180,
+          "sparse_mode": "candidate_local_idf_lift",
+          "uses_faiss": true,
+          "idx_1q_ms": 4.153,
+          "idx_1q_mean_ms": 4.1724,
+          "idx_1q_p95_ms": 4.3995,
+          "e2e_1q_ms": 232.9146,
+          "e2e_parallel_1q_ms": 225.937,
+          "extra_metric_name": "AllGold@10"
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_LeafLocal_Top200": {
+          "nDCG@10": {
+            "mean": 0.8987,
+            "std": 0.0023,
+            "seed42": 0.8962,
+            "per_seed": [
+              0.8962,
+              0.9007,
+              0.8991
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.9541,
+            "std": 0.0024,
+            "seed42": 0.9518,
+            "per_seed": [
+              0.9518,
+              0.9566,
+              0.954
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.9452,
+            "std": 0.0036,
+            "seed42": 0.9428,
+            "per_seed": [
+              0.9428,
+              0.9434,
+              0.9494
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.9748,
+            "std": 0.0006,
+            "seed42": 0.9755,
+            "per_seed": [
+              0.9755,
+              0.9748,
+              0.9742
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.878,
+            "std": 0.0079,
+            "seed42": 0.8717,
+            "per_seed": [
+              0.8717,
+              0.8755,
+              0.8868
+            ]
+          },
+          "active_pct": 32.8407,
+          "params": 330559,
+          "hnsw_build_s": 0.0207,
+          "stage1_k": 200,
+          "sparse_mode": "leaf_local",
+          "uses_faiss": true,
+          "idx_1q_ms": 1.0086,
+          "idx_1q_mean_ms": 2.1919,
+          "idx_1q_p95_ms": 9.3058,
+          "e2e_1q_ms": 229.7702,
+          "e2e_parallel_1q_ms": 222.7926,
+          "extra_metric_name": "AllGold@10"
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_CandLIDF_Top200": {
+          "nDCG@10": {
+            "mean": 0.8984,
+            "std": 0.0033,
+            "seed42": 0.8946,
+            "per_seed": [
+              0.8946,
+              0.9004,
+              0.9001
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.9526,
+            "std": 0.0028,
+            "seed42": 0.9493,
+            "per_seed": [
+              0.9493,
+              0.9543,
+              0.954
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.9453,
+            "std": 0.0029,
+            "seed42": 0.9428,
+            "per_seed": [
+              0.9428,
+              0.9447,
+              0.9484
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.9742,
+            "std": 0.0017,
+            "seed42": 0.9755,
+            "per_seed": [
+              0.9755,
+              0.9748,
+              0.9723
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.8792,
+            "std": 0.0075,
+            "seed42": 0.8717,
+            "per_seed": [
+              0.8717,
+              0.8792,
+              0.8868
+            ]
+          },
+          "active_pct": 32.8407,
+          "params": 330559,
+          "hnsw_build_s": 0.0207,
+          "stage1_k": 200,
+          "sparse_mode": "candidate_local_idf_lift",
+          "uses_faiss": true,
+          "idx_1q_ms": 4.6325,
+          "idx_1q_mean_ms": 4.6378,
+          "idx_1q_p95_ms": 4.8808,
+          "e2e_1q_ms": 233.3941,
+          "e2e_parallel_1q_ms": 226.4165,
+          "extra_metric_name": "AllGold@10"
+        }
+      },
+      "significance_vs_refs": {
+        "HTMEM_v50_PolyTree32_PureDense": {
+          "Frozen_Dense_FullScan": {
+            "n": 265,
+            "mean_a": 0.8720274149979156,
+            "mean_b": 0.6292136090751788,
+            "diff": 0.24281380592273677,
+            "ci_lo": 0.2142434584610004,
+            "ci_hi": 0.2727218003327734,
+            "p_value": 9.999000099990002e-05
+          },
+          "SymLoRA_Top3_111K": {
+            "n": 265,
+            "mean_a": 0.8720274149979156,
+            "mean_b": 0.8394603143673165,
+            "diff": 0.03256710063059904,
+            "ci_lo": 0.016810457230323598,
+            "ci_hi": 0.04824276105969397,
+            "p_value": 9.999000099990002e-05
+          },
+          "SymLoRA_All12_664K": {
+            "n": 265,
+            "mean_a": 0.8720274149979156,
+            "mean_b": 0.8435774842429795,
+            "diff": 0.028449930754936133,
+            "ci_lo": 0.011794360093147884,
+            "ci_hi": 0.045883327309115866,
+            "p_value": 0.0008
+          }
+        },
+        "HTMEM_v50_HNSW_Poly32_PureDense_Top180": {
+          "Frozen_Dense_FullScan": {
+            "n": 265,
+            "mean_a": 0.8803059614660186,
+            "mean_b": 0.6292136090751788,
+            "diff": 0.2510923523908397,
+            "ci_lo": 0.22200589373689134,
+            "ci_hi": 0.28096591990447367,
+            "p_value": 9.999000099990002e-05
+          },
+          "SymLoRA_Top3_111K": {
+            "n": 265,
+            "mean_a": 0.8803059614660186,
+            "mean_b": 0.8394603143673165,
+            "diff": 0.040845647098702025,
+            "ci_lo": 0.02567213103941508,
+            "ci_hi": 0.05612961193700802,
+            "p_value": 9.999000099990002e-05
+          },
+          "SymLoRA_All12_664K": {
+            "n": 265,
+            "mean_a": 0.8803059614660186,
+            "mean_b": 0.8435774842429795,
+            "diff": 0.036728477223039124,
+            "ci_lo": 0.02038359742861458,
+            "ci_hi": 0.053614505355945405,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_HNSW_Poly32_PureDense_Top200": {
+          "Frozen_Dense_FullScan": {
+            "n": 265,
+            "mean_a": 0.8803059614660186,
+            "mean_b": 0.6292136090751788,
+            "diff": 0.2510923523908397,
+            "ci_lo": 0.22200589373689134,
+            "ci_hi": 0.28096591990447367,
+            "p_value": 9.999000099990002e-05
+          },
+          "SymLoRA_Top3_111K": {
+            "n": 265,
+            "mean_a": 0.8803059614660186,
+            "mean_b": 0.8394603143673165,
+            "diff": 0.040845647098702025,
+            "ci_lo": 0.02567213103941508,
+            "ci_hi": 0.05612961193700802,
+            "p_value": 9.999000099990002e-05
+          },
+          "SymLoRA_All12_664K": {
+            "n": 265,
+            "mean_a": 0.8803059614660186,
+            "mean_b": 0.8435774842429795,
+            "diff": 0.036728477223039124,
+            "ci_lo": 0.02038359742861458,
+            "ci_hi": 0.053614505355945405,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_PolyTree32_Dual_LocalIDFLift050": {
+          "Frozen_Dense_FullScan": {
+            "n": 265,
+            "mean_a": 0.8878374140757733,
+            "mean_b": 0.6292136090751788,
+            "diff": 0.2586238050005945,
+            "ci_lo": 0.23099207966159357,
+            "ci_hi": 0.28716841844577773,
+            "p_value": 9.999000099990002e-05
+          },
+          "SymLoRA_Top3_111K": {
+            "n": 265,
+            "mean_a": 0.8878374140757733,
+            "mean_b": 0.8394603143673165,
+            "diff": 0.048377099708456814,
+            "ci_lo": 0.0333676244782698,
+            "ci_hi": 0.06333497294789128,
+            "p_value": 9.999000099990002e-05
+          },
+          "SymLoRA_All12_664K": {
+            "n": 265,
+            "mean_a": 0.8878374140757733,
+            "mean_b": 0.8435774842429795,
+            "diff": 0.04425992983279391,
+            "ci_lo": 0.028838658945872685,
+            "ci_hi": 0.06046449884911939,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_LeafLocal_Top180": {
+          "Frozen_Dense_FullScan": {
+            "n": 265,
+            "mean_a": 0.8990879096847645,
+            "mean_b": 0.6292136090751788,
+            "diff": 0.2698743006095856,
+            "ci_lo": 0.2423155482608753,
+            "ci_hi": 0.2979322116300086,
+            "p_value": 9.999000099990002e-05
+          },
+          "SymLoRA_Top3_111K": {
+            "n": 265,
+            "mean_a": 0.8990879096847645,
+            "mean_b": 0.8394603143673165,
+            "diff": 0.059627595317447935,
+            "ci_lo": 0.0448629424278327,
+            "ci_hi": 0.07442732246351533,
+            "p_value": 9.999000099990002e-05
+          },
+          "SymLoRA_All12_664K": {
+            "n": 265,
+            "mean_a": 0.8990879096847645,
+            "mean_b": 0.8435774842429795,
+            "diff": 0.055510425441785013,
+            "ci_lo": 0.039596991069002156,
+            "ci_hi": 0.07240335014446063,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_CandLIDF_Top180": {
+          "Frozen_Dense_FullScan": {
+            "n": 265,
+            "mean_a": 0.8986210738351171,
+            "mean_b": 0.6292136090751788,
+            "diff": 0.2694074647599383,
+            "ci_lo": 0.24176788032361582,
+            "ci_hi": 0.2974964999452089,
+            "p_value": 9.999000099990002e-05
+          },
+          "SymLoRA_Top3_111K": {
+            "n": 265,
+            "mean_a": 0.8986210738351171,
+            "mean_b": 0.8394603143673165,
+            "diff": 0.05916075946780061,
+            "ci_lo": 0.04439462604996081,
+            "ci_hi": 0.0738298330666978,
+            "p_value": 9.999000099990002e-05
+          },
+          "SymLoRA_All12_664K": {
+            "n": 265,
+            "mean_a": 0.8986210738351171,
+            "mean_b": 0.8435774842429795,
+            "diff": 0.055043589592137704,
+            "ci_lo": 0.039188571214847805,
+            "ci_hi": 0.07200207077610883,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_LeafLocal_Top200": {
+          "Frozen_Dense_FullScan": {
+            "n": 265,
+            "mean_a": 0.898655396828476,
+            "mean_b": 0.6292136090751788,
+            "diff": 0.26944178775329714,
+            "ci_lo": 0.24175736082147073,
+            "ci_hi": 0.2976626908203561,
+            "p_value": 9.999000099990002e-05
+          },
+          "SymLoRA_Top3_111K": {
+            "n": 265,
+            "mean_a": 0.898655396828476,
+            "mean_b": 0.8394603143673165,
+            "diff": 0.05919508246115944,
+            "ci_lo": 0.04436371991598537,
+            "ci_hi": 0.07400697896533281,
+            "p_value": 9.999000099990002e-05
+          },
+          "SymLoRA_All12_664K": {
+            "n": 265,
+            "mean_a": 0.898655396828476,
+            "mean_b": 0.8435774842429795,
+            "diff": 0.05507791258549654,
+            "ci_lo": 0.0391272487161863,
+            "ci_hi": 0.07195112751742874,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_CandLIDF_Top200": {
+          "Frozen_Dense_FullScan": {
+            "n": 265,
+            "mean_a": 0.8983824622557076,
+            "mean_b": 0.6292136090751788,
+            "diff": 0.2691688531805288,
+            "ci_lo": 0.24133874606628966,
+            "ci_hi": 0.297365712255671,
+            "p_value": 9.999000099990002e-05
+          },
+          "SymLoRA_Top3_111K": {
+            "n": 265,
+            "mean_a": 0.8983824622557076,
+            "mean_b": 0.8394603143673165,
+            "diff": 0.058922147888391084,
+            "ci_lo": 0.0441669001719054,
+            "ci_hi": 0.07365086425520691,
+            "p_value": 9.999000099990002e-05
+          },
+          "SymLoRA_All12_664K": {
+            "n": 265,
+            "mean_a": 0.8983824622557076,
+            "mean_b": 0.8435774842429795,
+            "diff": 0.05480497801272817,
+            "ci_lo": 0.03889104836650283,
+            "ci_hi": 0.07189079716097754,
+            "p_value": 9.999000099990002e-05
+          }
+        }
+      },
+      "synergy_multihop": {
+        "sym_top3_verified_ndcg10": 0.8395,
+        "track17_v421_synergy_ndcg10": 0.8801,
+        "track12_legacy_synergy_ndcg10": 0.8765,
+        "v50_synergy_methods": {
+          "HTMEM_v50_PolyTree32_PureDense": {
+            "nDCG@10": {
+              "mean": 0.8978,
+              "std": 0.0013,
+              "seed42": 0.8965,
+              "per_seed": [
+                0.8965,
+                0.8992,
+                0.8977
+              ]
+            },
+            "MRR@10": {
+              "mean": 0.9399,
+              "std": 0.0032,
+              "seed42": 0.9362,
+              "per_seed": [
+                0.9362,
+                0.9417,
+                0.9419
+              ]
+            },
+            "Recall@10": {
+              "mean": 0.9426,
+              "std": 0.0039,
+              "seed42": 0.9443,
+              "per_seed": [
+                0.9443,
+                0.9453,
+                0.9381
+              ]
+            },
+            "Recall@20": {
+              "mean": 0.9648,
+              "std": 0.0036,
+              "seed42": 0.9635,
+              "per_seed": [
+                0.9635,
+                0.9689,
+                0.9619
+              ]
+            },
+            "AllGold@10": {
+              "mean": 0.873,
+              "std": 0.0079,
+              "seed42": 0.8755,
+              "per_seed": [
+                0.8755,
+                0.8792,
+                0.8642
+              ]
+            },
+            "active_pct": 27.1527,
+            "params": 321027,
+            "train_s": 75.7529,
+            "build_s": 0.0465,
+            "best_val_ndcg10": 0.9143,
+            "partitioner_used": "balanced_kmeans",
+            "lemma33_max_delta_norm": 0.488632,
+            "lemma33_all_le_085": true,
+            "idx_1q_ms": 0.41,
+            "idx_1q_mean_ms": 0.4214,
+            "idx_1q_p95_ms": 0.504,
+            "e2e_1q_ms": 7.3876,
+            "extra_metric_name": "AllGold@10"
+          },
+          "HTMEM_v50_HNSW_Poly32_PureDense_Top180": {
+            "nDCG@10": {
+              "mean": 0.901,
+              "std": 0.0016,
+              "seed42": 0.8998,
+              "per_seed": [
+                0.8998,
+                0.9004,
+                0.9028
+              ]
+            },
+            "MRR@10": {
+              "mean": 0.9413,
+              "std": 0.0027,
+              "seed42": 0.9384,
+              "per_seed": [
+                0.9384,
+                0.9416,
+                0.9438
+              ]
+            },
+            "Recall@10": {
+              "mean": 0.9471,
+              "std": 0.0018,
+              "seed42": 0.9478,
+              "per_seed": [
+                0.9478,
+                0.9484,
+                0.945
+              ]
+            },
+            "Recall@20": {
+              "mean": 0.9733,
+              "std": 0.0022,
+              "seed42": 0.972,
+              "per_seed": [
+                0.972,
+                0.9758,
+                0.972
+              ]
+            },
+            "AllGold@10": {
+              "mean": 0.8843,
+              "std": 0.0022,
+              "seed42": 0.883,
+              "per_seed": [
+                0.883,
+                0.8868,
+                0.883
+              ]
+            },
+            "active_pct": 29.5567,
+            "params": 321027,
+            "hnsw_build_s": 0.0223,
+            "stage1_k": 180,
+            "uses_faiss": true,
+            "idx_1q_ms": 0.3613,
+            "idx_1q_mean_ms": 0.37,
+            "idx_1q_p95_ms": 0.4258,
+            "e2e_1q_ms": 7.3389,
+            "extra_metric_name": "AllGold@10"
+          },
+          "HTMEM_v50_HNSW_Poly32_PureDense_Top200": {
+            "nDCG@10": {
+              "mean": 0.901,
+              "std": 0.0016,
+              "seed42": 0.8998,
+              "per_seed": [
+                0.8998,
+                0.9004,
+                0.9028
+              ]
+            },
+            "MRR@10": {
+              "mean": 0.9413,
+              "std": 0.0027,
+              "seed42": 0.9384,
+              "per_seed": [
+                0.9384,
+                0.9416,
+                0.9438
+              ]
+            },
+            "Recall@10": {
+              "mean": 0.9471,
+              "std": 0.0018,
+              "seed42": 0.9478,
+              "per_seed": [
+                0.9478,
+                0.9484,
+                0.945
+              ]
+            },
+            "Recall@20": {
+              "mean": 0.9733,
+              "std": 0.0022,
+              "seed42": 0.972,
+              "per_seed": [
+                0.972,
+                0.9758,
+                0.972
+              ]
+            },
+            "AllGold@10": {
+              "mean": 0.8843,
+              "std": 0.0022,
+              "seed42": 0.883,
+              "per_seed": [
+                0.883,
+                0.8868,
+                0.883
+              ]
+            },
+            "active_pct": 32.8407,
+            "params": 321027,
+            "hnsw_build_s": 0.0223,
+            "stage1_k": 200,
+            "uses_faiss": true,
+            "idx_1q_ms": 0.3803,
+            "idx_1q_mean_ms": 0.3932,
+            "idx_1q_p95_ms": 0.4908,
+            "e2e_1q_ms": 7.3579,
+            "extra_metric_name": "AllGold@10"
+          }
+        },
+        "significance": {
+          "HTMEM_v50_PolyTree32_PureDense": {
+            "Frozen_Dense_FullScan": {
+              "n": 265,
+              "mean_a": 0.8978242935978313,
+              "mean_b": 0.6292136090751788,
+              "diff": 0.26861068452265247,
+              "ci_lo": 0.23754022628617677,
+              "ci_hi": 0.2998977554577175,
+              "p_value": 9.999000099990002e-05
+            },
+            "SymLoRA_Top3_111K": {
+              "n": 265,
+              "mean_a": 0.8978242935978313,
+              "mean_b": 0.8394603143673165,
+              "diff": 0.05836397923051476,
+              "ci_lo": 0.04276559321835497,
+              "ci_hi": 0.07418638766544804,
+              "p_value": 9.999000099990002e-05
+            },
+            "SymLoRA_All12_664K": {
+              "n": 265,
+              "mean_a": 0.8978242935978313,
+              "mean_b": 0.8435774842429795,
+              "diff": 0.05424680935485186,
+              "ci_lo": 0.03757038037499991,
+              "ci_hi": 0.0713924149838103,
+              "p_value": 9.999000099990002e-05
+            },
+            "HTMEM_v50_PolyTree32_PureDense": {
+              "n": 265,
+              "mean_a": 0.8978242935978313,
+              "mean_b": 0.8720274149979156,
+              "diff": 0.025796878599915727,
+              "ci_lo": 0.015109894002175609,
+              "ci_hi": 0.03627309818944762,
+              "p_value": 9.999000099990002e-05
+            }
+          },
+          "HTMEM_v50_HNSW_Poly32_PureDense_Top180": {
+            "Frozen_Dense_FullScan": {
+              "n": 265,
+              "mean_a": 0.9010296648542429,
+              "mean_b": 0.6292136090751788,
+              "diff": 0.2718160557790639,
+              "ci_lo": 0.24110294398571808,
+              "ci_hi": 0.302863339704146,
+              "p_value": 9.999000099990002e-05
+            },
+            "SymLoRA_Top3_111K": {
+              "n": 265,
+              "mean_a": 0.9010296648542429,
+              "mean_b": 0.8394603143673165,
+              "diff": 0.06156935048692623,
+              "ci_lo": 0.04624855596980607,
+              "ci_hi": 0.07696332244095594,
+              "p_value": 9.999000099990002e-05
+            },
+            "SymLoRA_All12_664K": {
+              "n": 265,
+              "mean_a": 0.9010296648542429,
+              "mean_b": 0.8435774842429795,
+              "diff": 0.05745218061126333,
+              "ci_lo": 0.04100522893589066,
+              "ci_hi": 0.07407591842791844,
+              "p_value": 9.999000099990002e-05
+            },
+            "HTMEM_v50_PolyTree32_PureDense": {
+              "n": 265,
+              "mean_a": 0.9010296648542429,
+              "mean_b": 0.8720274149979156,
+              "diff": 0.029002249856327197,
+              "ci_lo": 0.018464897900250347,
+              "ci_hi": 0.03947904041898313,
+              "p_value": 9.999000099990002e-05
+            }
+          },
+          "HTMEM_v50_HNSW_Poly32_PureDense_Top200": {
+            "Frozen_Dense_FullScan": {
+              "n": 265,
+              "mean_a": 0.9010296648542429,
+              "mean_b": 0.6292136090751788,
+              "diff": 0.2718160557790639,
+              "ci_lo": 0.24110294398571808,
+              "ci_hi": 0.302863339704146,
+              "p_value": 9.999000099990002e-05
+            },
+            "SymLoRA_Top3_111K": {
+              "n": 265,
+              "mean_a": 0.9010296648542429,
+              "mean_b": 0.8394603143673165,
+              "diff": 0.06156935048692623,
+              "ci_lo": 0.04624855596980607,
+              "ci_hi": 0.07696332244095594,
+              "p_value": 9.999000099990002e-05
+            },
+            "SymLoRA_All12_664K": {
+              "n": 265,
+              "mean_a": 0.9010296648542429,
+              "mean_b": 0.8435774842429795,
+              "diff": 0.05745218061126333,
+              "ci_lo": 0.04100522893589066,
+              "ci_hi": 0.07407591842791844,
+              "p_value": 9.999000099990002e-05
+            },
+            "HTMEM_v50_PolyTree32_PureDense": {
+              "n": 265,
+              "mean_a": 0.9010296648542429,
+              "mean_b": 0.8720274149979156,
+              "diff": 0.029002249856327197,
+              "ci_lo": 0.018464897900250347,
+              "ci_hi": 0.03947904041898313,
+              "p_value": 9.999000099990002e-05
+            }
+          }
+        }
+      }
+    },
+    "hippocamp": {
+      "title": "HippoCamp (1,532d, bge-small 384d)",
+      "n_docs": 1532,
+      "split_sizes": {
+        "fit": 346,
+        "val": 60,
+        "test": 174
+      },
+      "frozen_dense_verified_ndcg10": 0.5598,
+      "track12_b0_ndcg10": 0.5598,
+      "frozen_dense_abs_diff": 0.0,
+      "cpu_4t_query_encoder_ms": {
+        "dense_bge_small": {
+          "median_ms": 5.498937505763024,
+          "mean_ms": 5.346198994786768,
+          "p95_ms": 6.75376248836983,
+          "n": 174
+        },
+        "sparse_kure_nano": {
+          "median_ms": 94.2418335180264,
+          "mean_ms": 103.44845494139008,
+          "p95_ms": 190.71483982552303,
+          "n": 50
+        }
+      },
+      "track12_references_seed42": {
+        "Frozen_Dense_FullScan": {
+          "nDCG@10": 0.5598,
+          "MRR@10": 0.5626,
+          "Recall@10": 0.6503,
+          "Recall@20": 0.7195,
+          "AllGold@10": 0.5805,
+          "active_pct": 100.0,
+          "idx_1q_ms": 0.0223,
+          "e2e_1q_ms": 5.5213,
+          "params": 0,
+          "stale_frozen_docs_ndcg10": null,
+          "doc_drift_mean_cos": null,
+          "track12_reembed_s": 0.0
+        },
+        "QueryOnly_LoRA_111K": {
+          "nDCG@10": 0.6152,
+          "MRR@10": 0.6272,
+          "Recall@10": 0.7243,
+          "Recall@20": 0.7596,
+          "AllGold@10": 0.6494,
+          "active_pct": 100.0,
+          "idx_1q_ms": 0.0223,
+          "e2e_1q_ms": 5.5213,
+          "params": 110593,
+          "stale_frozen_docs_ndcg10": null,
+          "doc_drift_mean_cos": null,
+          "track12_reembed_s": 0.0
+        },
+        "SymLoRA_Top3_111K": {
+          "nDCG@10": 0.6321,
+          "MRR@10": 0.6362,
+          "Recall@10": 0.7311,
+          "Recall@20": 0.7719,
+          "AllGold@10": 0.6552,
+          "active_pct": 100.0,
+          "idx_1q_ms": 0.0223,
+          "e2e_1q_ms": 5.5213,
+          "params": 110593,
+          "stale_frozen_docs_ndcg10": 0.5764,
+          "doc_drift_mean_cos": 0.6733,
+          "track12_reembed_s": 5.85
+        },
+        "SymLoRA_All12_664K": {
+          "nDCG@10": 0.6584,
+          "MRR@10": 0.6753,
+          "Recall@10": 0.7377,
+          "Recall@20": 0.7765,
+          "AllGold@10": 0.6552,
+          "active_pct": 100.0,
+          "idx_1q_ms": 0.0223,
+          "e2e_1q_ms": 5.5213,
+          "params": 663553,
+          "stale_frozen_docs_ndcg10": 0.5814,
+          "doc_drift_mean_cos": 0.6536,
+          "track12_reembed_s": 7.47
+        }
+      },
+      "track17_v421_references": {
+        "HTMEM_v421_PureDense": {
+          "nDCG@10": {
+            "mean": 0.6212,
+            "std": 0.0154,
+            "seed42": 0.6331,
+            "per_seed": [
+              0.6331,
+              0.6267,
+              0.6038
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.6364,
+            "std": 0.0237,
+            "seed42": 0.6545,
+            "per_seed": [
+              0.6545,
+              0.6452,
+              0.6096
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.7167,
+            "std": 0.0098,
+            "seed42": 0.717,
+            "per_seed": [
+              0.717,
+              0.7264,
+              0.7068
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.7689,
+            "std": 0.0069,
+            "seed42": 0.7766,
+            "per_seed": [
+              0.7766,
+              0.7669,
+              0.7633
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.6475,
+            "std": 0.012,
+            "seed42": 0.6437,
+            "per_seed": [
+              0.6437,
+              0.6609,
+              0.6379
+            ]
+          },
+          "active_pct": 20.035,
+          "idx_1q_ms": 2.3668,
+          "e2e_1q_ms": 18.6284,
+          "train_s": 39.4988,
+          "build_s": 0.1333,
+          "best_val_ndcg10": 0.66,
+          "params": 388715,
+          "partitioner_used": "balanced_kmeans",
+          "extra_metric_name": "AllGold@10"
+        },
+        "HTMEM_v421_Dual_LocalIDFLift050": {
+          "nDCG@10": {
+            "mean": 0.6814,
+            "std": 0.0201,
+            "seed42": 0.674,
+            "per_seed": [
+              0.674,
+              0.666,
+              0.7041
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.7123,
+            "std": 0.0249,
+            "seed42": 0.7125,
+            "per_seed": [
+              0.7125,
+              0.6873,
+              0.7371
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.7291,
+            "std": 0.0189,
+            "seed42": 0.7253,
+            "per_seed": [
+              0.7253,
+              0.7124,
+              0.7495
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.7813,
+            "std": 0.0183,
+            "seed42": 0.7729,
+            "per_seed": [
+              0.7729,
+              0.7687,
+              0.8023
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.659,
+            "std": 0.0166,
+            "seed42": 0.6494,
+            "per_seed": [
+              0.6494,
+              0.6494,
+              0.6782
+            ]
+          },
+          "active_pct": 20.0842,
+          "idx_1q_ms": 3.0324,
+          "e2e_1q_ms": 385.6528,
+          "e2e_parallel_1q_ms": 369.3912,
+          "train_s": 51.8109,
+          "build_s": 0.2216,
+          "best_val_ndcg10": 0.7296,
+          "params": 398247,
+          "partitioner_used": "balanced_kmeans",
+          "extra_metric_name": "AllGold@10"
+        }
+      },
+      "v50_methods": {
+        "HTMEM_v50_PolyTree32_PureDense": {
+          "nDCG@10": {
+            "mean": 0.6352,
+            "std": 0.0031,
+            "seed42": 0.6353,
+            "per_seed": [
+              0.6353,
+              0.632,
+              0.6382
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.6486,
+            "std": 0.0063,
+            "seed42": 0.6501,
+            "per_seed": [
+              0.6501,
+              0.654,
+              0.6416
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.7297,
+            "std": 0.0087,
+            "seed42": 0.727,
+            "per_seed": [
+              0.727,
+              0.7227,
+              0.7394
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.7717,
+            "std": 0.003,
+            "seed42": 0.7726,
+            "per_seed": [
+              0.7726,
+              0.7683,
+              0.774
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.6513,
+            "std": 0.0088,
+            "seed42": 0.6437,
+            "per_seed": [
+              0.6437,
+              0.6494,
+              0.6609
+            ]
+          },
+          "active_pct": 20.0213,
+          "params": 321027,
+          "train_s": 29.3823,
+          "build_s": 0.0591,
+          "best_val_ndcg10": 0.6924,
+          "partitioner_used": "balanced_kmeans",
+          "lemma33_max_delta_norm": 0.448988,
+          "lemma33_all_le_085": true,
+          "idx_1q_ms": 0.4153,
+          "idx_1q_mean_ms": 0.4273,
+          "idx_1q_p95_ms": 0.4932,
+          "e2e_1q_ms": 5.9142,
+          "extra_metric_name": "AllGold@10"
+        },
+        "HTMEM_v50_HNSW_Poly32_PureDense_Top200": {
+          "nDCG@10": {
+            "mean": 0.6403,
+            "std": 0.0045,
+            "seed42": 0.6441,
+            "per_seed": [
+              0.6441,
+              0.6414,
+              0.6353
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.6478,
+            "std": 0.0127,
+            "seed42": 0.6534,
+            "per_seed": [
+              0.6534,
+              0.6567,
+              0.6332
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.7416,
+            "std": 0.001,
+            "seed42": 0.741,
+            "per_seed": [
+              0.741,
+              0.741,
+              0.7428
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.7824,
+            "std": 0.003,
+            "seed42": 0.7841,
+            "per_seed": [
+              0.7841,
+              0.7843,
+              0.7789
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.6628,
+            "std": 0.0066,
+            "seed42": 0.6552,
+            "per_seed": [
+              0.6552,
+              0.6667,
+              0.6667
+            ]
+          },
+          "active_pct": 13.0548,
+          "params": 321027,
+          "hnsw_build_s": 0.0647,
+          "stage1_k": 200,
+          "uses_faiss": true,
+          "idx_1q_ms": 0.3624,
+          "idx_1q_mean_ms": 0.3634,
+          "idx_1q_p95_ms": 0.3829,
+          "e2e_1q_ms": 5.8614,
+          "extra_metric_name": "AllGold@10"
+        },
+        "HTMEM_v50_HNSW_Poly32_PureDense_Top320": {
+          "nDCG@10": {
+            "mean": 0.6398,
+            "std": 0.0042,
+            "seed42": 0.6437,
+            "per_seed": [
+              0.6437,
+              0.6405,
+              0.6353
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.6476,
+            "std": 0.0126,
+            "seed42": 0.6534,
+            "per_seed": [
+              0.6534,
+              0.6562,
+              0.6332
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.7413,
+            "std": 0.0013,
+            "seed42": 0.7407,
+            "per_seed": [
+              0.7407,
+              0.7404,
+              0.7428
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.7842,
+            "std": 0.0048,
+            "seed42": 0.7869,
+            "per_seed": [
+              0.7869,
+              0.7871,
+              0.7787
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.6628,
+            "std": 0.0066,
+            "seed42": 0.6552,
+            "per_seed": [
+              0.6552,
+              0.6667,
+              0.6667
+            ]
+          },
+          "active_pct": 20.8877,
+          "params": 321027,
+          "hnsw_build_s": 0.0647,
+          "stage1_k": 320,
+          "uses_faiss": true,
+          "idx_1q_ms": 0.4875,
+          "idx_1q_mean_ms": 0.5024,
+          "idx_1q_p95_ms": 0.6202,
+          "e2e_1q_ms": 5.9865,
+          "extra_metric_name": "AllGold@10"
+        },
+        "HTMEM_v50_PolyTree32_Dual_LocalIDFLift050": {
+          "nDCG@10": {
+            "mean": 0.6883,
+            "std": 0.0241,
+            "seed42": 0.7033,
+            "per_seed": [
+              0.7033,
+              0.6604,
+              0.7011
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.7239,
+            "std": 0.0283,
+            "seed42": 0.7413,
+            "per_seed": [
+              0.7413,
+              0.6913,
+              0.739
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.7213,
+            "std": 0.016,
+            "seed42": 0.729,
+            "per_seed": [
+              0.729,
+              0.703,
+              0.732
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.771,
+            "std": 0.0146,
+            "seed42": 0.7794,
+            "per_seed": [
+              0.7794,
+              0.7541,
+              0.7795
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.6456,
+            "std": 0.0176,
+            "seed42": 0.6494,
+            "per_seed": [
+              0.6494,
+              0.6264,
+              0.6609
+            ]
+          },
+          "active_pct": 20.0383,
+          "params": 330559,
+          "train_s": 30.6239,
+          "build_s": 0.125,
+          "best_val_ndcg10": 0.7379,
+          "partitioner_used": "balanced_kmeans",
+          "lemma33_max_delta_norm": 0.440979,
+          "lemma33_all_le_085": true,
+          "idx_1q_ms": 0.785,
+          "idx_1q_mean_ms": 0.7996,
+          "idx_1q_p95_ms": 0.925,
+          "e2e_1q_ms": 100.5258,
+          "e2e_parallel_1q_ms": 95.0268,
+          "extra_metric_name": "AllGold@10"
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_LeafLocal_Top200": {
+          "nDCG@10": {
+            "mean": 0.7059,
+            "std": 0.0136,
+            "seed42": 0.7134,
+            "per_seed": [
+              0.7134,
+              0.6902,
+              0.714
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.7334,
+            "std": 0.0169,
+            "seed42": 0.7379,
+            "per_seed": [
+              0.7379,
+              0.7147,
+              0.7475
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.7484,
+            "std": 0.0074,
+            "seed42": 0.7522,
+            "per_seed": [
+              0.7522,
+              0.7399,
+              0.7532
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.7873,
+            "std": 0.0045,
+            "seed42": 0.7832,
+            "per_seed": [
+              0.7832,
+              0.7867,
+              0.7921
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.6667,
+            "std": 0.0057,
+            "seed42": 0.6667,
+            "per_seed": [
+              0.6667,
+              0.6609,
+              0.6724
+            ]
+          },
+          "active_pct": 13.0548,
+          "params": 330559,
+          "hnsw_build_s": 0.0674,
+          "stage1_k": 200,
+          "sparse_mode": "leaf_local",
+          "uses_faiss": true,
+          "idx_1q_ms": 0.8633,
+          "idx_1q_mean_ms": 0.8809,
+          "idx_1q_p95_ms": 0.9988,
+          "e2e_1q_ms": 100.604,
+          "e2e_parallel_1q_ms": 95.1051,
+          "extra_metric_name": "AllGold@10"
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_CandLIDF_Top200": {
+          "nDCG@10": {
+            "mean": 0.7029,
+            "std": 0.0139,
+            "seed42": 0.7135,
+            "per_seed": [
+              0.7135,
+              0.6871,
+              0.7081
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.7279,
+            "std": 0.018,
+            "seed42": 0.7383,
+            "per_seed": [
+              0.7383,
+              0.7072,
+              0.7383
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.748,
+            "std": 0.0067,
+            "seed42": 0.7514,
+            "per_seed": [
+              0.7514,
+              0.7403,
+              0.7522
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.7884,
+            "std": 0.0024,
+            "seed42": 0.7874,
+            "per_seed": [
+              0.7874,
+              0.7866,
+              0.7911
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.6667,
+            "std": 0.0057,
+            "seed42": 0.6667,
+            "per_seed": [
+              0.6667,
+              0.6609,
+              0.6724
+            ]
+          },
+          "active_pct": 13.0548,
+          "params": 330559,
+          "hnsw_build_s": 0.0674,
+          "stage1_k": 200,
+          "sparse_mode": "candidate_local_idf_lift",
+          "uses_faiss": true,
+          "idx_1q_ms": 4.6145,
+          "idx_1q_mean_ms": 4.92,
+          "idx_1q_p95_ms": 6.15,
+          "e2e_1q_ms": 104.3553,
+          "e2e_parallel_1q_ms": 98.8564,
+          "extra_metric_name": "AllGold@10"
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_LeafLocal_Top320": {
+          "nDCG@10": {
+            "mean": 0.706,
+            "std": 0.0136,
+            "seed42": 0.714,
+            "per_seed": [
+              0.714,
+              0.6902,
+              0.7137
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.7345,
+            "std": 0.0176,
+            "seed42": 0.7414,
+            "per_seed": [
+              0.7414,
+              0.7145,
+              0.7476
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.7485,
+            "std": 0.0075,
+            "seed42": 0.7524,
+            "per_seed": [
+              0.7524,
+              0.7399,
+              0.7532
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.7906,
+            "std": 0.0043,
+            "seed42": 0.7943,
+            "per_seed": [
+              0.7943,
+              0.7859,
+              0.7914
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.6667,
+            "std": 0.0057,
+            "seed42": 0.6667,
+            "per_seed": [
+              0.6667,
+              0.6609,
+              0.6724
+            ]
+          },
+          "active_pct": 20.8877,
+          "params": 330559,
+          "hnsw_build_s": 0.0674,
+          "stage1_k": 320,
+          "sparse_mode": "leaf_local",
+          "uses_faiss": true,
+          "idx_1q_ms": 1.283,
+          "idx_1q_mean_ms": 1.2727,
+          "idx_1q_p95_ms": 1.4223,
+          "e2e_1q_ms": 101.0238,
+          "e2e_parallel_1q_ms": 95.5248,
+          "extra_metric_name": "AllGold@10"
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_CandLIDF_Top320": {
+          "nDCG@10": {
+            "mean": 0.7014,
+            "std": 0.0162,
+            "seed42": 0.7132,
+            "per_seed": [
+              0.7132,
+              0.6829,
+              0.708
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.728,
+            "std": 0.0207,
+            "seed42": 0.741,
+            "per_seed": [
+              0.741,
+              0.7041,
+              0.7388
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.746,
+            "std": 0.0095,
+            "seed42": 0.7506,
+            "per_seed": [
+              0.7506,
+              0.7351,
+              0.7524
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.79,
+            "std": 0.0039,
+            "seed42": 0.7934,
+            "per_seed": [
+              0.7934,
+              0.7857,
+              0.7908
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.6648,
+            "std": 0.0088,
+            "seed42": 0.6667,
+            "per_seed": [
+              0.6667,
+              0.6552,
+              0.6724
+            ]
+          },
+          "active_pct": 20.8877,
+          "params": 330559,
+          "hnsw_build_s": 0.0674,
+          "stage1_k": 320,
+          "sparse_mode": "candidate_local_idf_lift",
+          "uses_faiss": true,
+          "idx_1q_ms": 7.2997,
+          "idx_1q_mean_ms": 7.9399,
+          "idx_1q_p95_ms": 7.8454,
+          "e2e_1q_ms": 107.0405,
+          "e2e_parallel_1q_ms": 101.5415,
+          "extra_metric_name": "AllGold@10"
+        }
+      },
+      "significance_vs_refs": {
+        "HTMEM_v50_PolyTree32_PureDense": {
+          "Frozen_Dense_FullScan": {
+            "n": 174,
+            "mean_a": 0.6351603506771754,
+            "mean_b": 0.5598360055474977,
+            "diff": 0.07532434512967749,
+            "ci_lo": 0.03633386710566112,
+            "ci_hi": 0.11506689938749372,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_HNSW_Poly32_PureDense_Top200": {
+          "Frozen_Dense_FullScan": {
+            "n": 174,
+            "mean_a": 0.6402561620162834,
+            "mean_b": 0.5598360055474977,
+            "diff": 0.08042015646878574,
+            "ci_lo": 0.042282921090963814,
+            "ci_hi": 0.11920517222663618,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_HNSW_Poly32_PureDense_Top320": {
+          "Frozen_Dense_FullScan": {
+            "n": 174,
+            "mean_a": 0.6398308173021696,
+            "mean_b": 0.5598360055474977,
+            "diff": 0.07999481175467182,
+            "ci_lo": 0.041844377940173656,
+            "ci_hi": 0.11893958407230042,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_PolyTree32_Dual_LocalIDFLift050": {
+          "Frozen_Dense_FullScan": {
+            "n": 174,
+            "mean_a": 0.6882818895032988,
+            "mean_b": 0.5598360055474977,
+            "diff": 0.12844588395580103,
+            "ci_lo": 0.08916003315558274,
+            "ci_hi": 0.1691875681944473,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_LeafLocal_Top200": {
+          "Frozen_Dense_FullScan": {
+            "n": 174,
+            "mean_a": 0.7058530153177947,
+            "mean_b": 0.5598360055474977,
+            "diff": 0.146017009770297,
+            "ci_lo": 0.10947363174352348,
+            "ci_hi": 0.1848483428741319,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_CandLIDF_Top200": {
+          "Frozen_Dense_FullScan": {
+            "n": 174,
+            "mean_a": 0.7028708708538346,
+            "mean_b": 0.5598360055474977,
+            "diff": 0.14303486530633702,
+            "ci_lo": 0.10633636757918741,
+            "ci_hi": 0.18176694284934156,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_LeafLocal_Top320": {
+          "Frozen_Dense_FullScan": {
+            "n": 174,
+            "mean_a": 0.7059720110021271,
+            "mean_b": 0.5598360055474977,
+            "diff": 0.14613600545462946,
+            "ci_lo": 0.10969884351489395,
+            "ci_hi": 0.18487291398513786,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_CandLIDF_Top320": {
+          "Frozen_Dense_FullScan": {
+            "n": 174,
+            "mean_a": 0.7013941847850489,
+            "mean_b": 0.5598360055474977,
+            "diff": 0.14155817923755135,
+            "ci_lo": 0.10506650440234362,
+            "ci_hi": 0.17988936650530704,
+            "p_value": 9.999000099990002e-05
+          }
+        }
+      }
+    },
+    "herb_3a": {
+      "title": "HERB 3A Cross-Product (38,540d, 0% overlap, bge-small 384d)",
+      "n_docs": 38540,
+      "split_sizes": {
+        "fit": 514,
+        "val": 90,
+        "test": 211
+      },
+      "frozen_dense_verified_ndcg10": 0.1314,
+      "track12_b0_ndcg10": 0.1314,
+      "frozen_dense_abs_diff": 0.0,
+      "cpu_4t_query_encoder_ms": {
+        "dense_bge_small": {
+          "median_ms": 4.833584011066705,
+          "mean_ms": 5.006623614394058,
+          "p95_ms": 5.970562488073483,
+          "n": 211
+        },
+        "sparse_kure_nano": {
+          "median_ms": 72.43595851468854,
+          "mean_ms": 76.92468412336893,
+          "p95_ms": 112.24500379757953,
+          "n": 50
+        }
+      },
+      "track12_references_seed42": {
+        "Frozen_Dense_FullScan": {
+          "nDCG@10": 0.1314,
+          "MRR@10": 0.2376,
+          "Recall@10": 0.0238,
+          "Recall@20": 0.0337,
+          "AllGold@10": 0.0,
+          "active_pct": 100.0,
+          "idx_1q_ms": 0.3447,
+          "e2e_1q_ms": 5.1783,
+          "params": 0,
+          "stale_frozen_docs_ndcg10": null,
+          "doc_drift_mean_cos": null,
+          "track12_reembed_s": 0.0
+        },
+        "QueryOnly_LoRA_111K": {
+          "nDCG@10": 0.1572,
+          "MRR@10": 0.2602,
+          "Recall@10": 0.0242,
+          "Recall@20": 0.0508,
+          "AllGold@10": 0.0,
+          "active_pct": 100.0,
+          "idx_1q_ms": 0.3447,
+          "e2e_1q_ms": 5.1783,
+          "params": 110593,
+          "stale_frozen_docs_ndcg10": null,
+          "doc_drift_mean_cos": null,
+          "track12_reembed_s": 0.0
+        },
+        "SymLoRA_Top3_111K": {
+          "nDCG@10": 0.2298,
+          "MRR@10": 0.3734,
+          "Recall@10": 0.0373,
+          "Recall@20": 0.0662,
+          "AllGold@10": 0.0,
+          "active_pct": 100.0,
+          "idx_1q_ms": 0.3447,
+          "e2e_1q_ms": 5.1783,
+          "params": 110593,
+          "stale_frozen_docs_ndcg10": 0.1375,
+          "doc_drift_mean_cos": 0.5319,
+          "track12_reembed_s": 19.31
+        },
+        "SymLoRA_All12_664K": {
+          "nDCG@10": 0.2537,
+          "MRR@10": 0.3949,
+          "Recall@10": 0.0485,
+          "Recall@20": 0.0842,
+          "AllGold@10": 0.0,
+          "active_pct": 100.0,
+          "idx_1q_ms": 0.3447,
+          "e2e_1q_ms": 5.1783,
+          "params": 663553,
+          "stale_frozen_docs_ndcg10": 0.1472,
+          "doc_drift_mean_cos": 0.4027,
+          "track12_reembed_s": 27.71
+        }
+      },
+      "track17_v421_references": {
+        "HTMEM_v421_PureDense": {
+          "nDCG@10": {
+            "mean": 0.2236,
+            "std": 0.0076,
+            "seed42": 0.2199,
+            "per_seed": [
+              0.2199,
+              0.2323,
+              0.2184
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.3453,
+            "std": 0.0093,
+            "seed42": 0.3409,
+            "per_seed": [
+              0.3409,
+              0.356,
+              0.339
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.0533,
+            "std": 0.0008,
+            "seed42": 0.0539,
+            "per_seed": [
+              0.0539,
+              0.0537,
+              0.0524
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.0835,
+            "std": 0.001,
+            "seed42": 0.0847,
+            "per_seed": [
+              0.0847,
+              0.0829,
+              0.083
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.0,
+            "std": 0.0,
+            "seed42": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "active_pct": 2.2943,
+          "idx_1q_ms": 2.9238,
+          "e2e_1q_ms": 17.1084,
+          "train_s": 112.657,
+          "build_s": 3.3159,
+          "best_val_ndcg10": 0.3862,
+          "params": 388715,
+          "partitioner_used": "emeans_softband:torch_cpu",
+          "extra_metric_name": "Recall@20"
+        },
+        "HTMEM_v421_Dual_LocalIDFLift050": {
+          "nDCG@10": {
+            "mean": 0.2639,
+            "std": 0.0063,
+            "seed42": 0.2645,
+            "per_seed": [
+              0.2645,
+              0.2573,
+              0.2698
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.4281,
+            "std": 0.0059,
+            "seed42": 0.4228,
+            "per_seed": [
+              0.4228,
+              0.4344,
+              0.427
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.0553,
+            "std": 0.0055,
+            "seed42": 0.0573,
+            "per_seed": [
+              0.0573,
+              0.0491,
+              0.0596
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.0877,
+            "std": 0.0055,
+            "seed42": 0.0901,
+            "per_seed": [
+              0.0901,
+              0.0814,
+              0.0916
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.0,
+            "std": 0.0,
+            "seed42": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "active_pct": 2.2992,
+          "idx_1q_ms": 4.2297,
+          "e2e_1q_ms": 307.5976,
+          "e2e_parallel_1q_ms": 293.413,
+          "train_s": 149.854,
+          "build_s": 4.5491,
+          "best_val_ndcg10": 0.3409,
+          "params": 398247,
+          "partitioner_used": "emeans_softband:torch_cpu",
+          "extra_metric_name": "Recall@20"
+        }
+      },
+      "v50_methods": {
+        "HTMEM_v50_PolyTree32_PureDense": {
+          "nDCG@10": {
+            "mean": 0.2657,
+            "std": 0.0163,
+            "seed42": 0.2603,
+            "per_seed": [
+              0.2603,
+              0.2528,
+              0.2841
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.4276,
+            "std": 0.0321,
+            "seed42": 0.4215,
+            "per_seed": [
+              0.4215,
+              0.399,
+              0.4623
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.0598,
+            "std": 0.0067,
+            "seed42": 0.0536,
+            "per_seed": [
+              0.0536,
+              0.0589,
+              0.0669
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.0912,
+            "std": 0.0057,
+            "seed42": 0.0873,
+            "per_seed": [
+              0.0873,
+              0.0887,
+              0.0977
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.0,
+            "std": 0.0,
+            "seed42": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "active_pct": 2.2894,
+          "params": 321027,
+          "train_s": 28.4932,
+          "build_s": 1.0234,
+          "best_val_ndcg10": 0.4398,
+          "partitioner_used": "emeans_softband:torch_cpu",
+          "lemma33_max_delta_norm": 0.466234,
+          "lemma33_all_le_085": true,
+          "idx_1q_ms": 0.5987,
+          "idx_1q_mean_ms": 0.6199,
+          "idx_1q_p95_ms": 0.7661,
+          "e2e_1q_ms": 5.4323,
+          "extra_metric_name": "Recall@20"
+        },
+        "HTMEM_v50_HNSW_Poly32_PureDense_Top200": {
+          "nDCG@10": {
+            "mean": 0.249,
+            "std": 0.0089,
+            "seed42": 0.2465,
+            "per_seed": [
+              0.2465,
+              0.2415,
+              0.2589
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.3695,
+            "std": 0.0231,
+            "seed42": 0.359,
+            "per_seed": [
+              0.359,
+              0.3534,
+              0.3959
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.0563,
+            "std": 0.0039,
+            "seed42": 0.0528,
+            "per_seed": [
+              0.0528,
+              0.0556,
+              0.0605
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.0856,
+            "std": 0.0023,
+            "seed42": 0.0844,
+            "per_seed": [
+              0.0844,
+              0.0842,
+              0.0883
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.0,
+            "std": 0.0,
+            "seed42": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "active_pct": 0.5189,
+          "params": 321027,
+          "hnsw_build_s": 2.5804,
+          "stage1_k": 200,
+          "uses_faiss": true,
+          "idx_1q_ms": 0.4066,
+          "idx_1q_mean_ms": 0.4229,
+          "idx_1q_p95_ms": 0.5289,
+          "e2e_1q_ms": 5.2402,
+          "extra_metric_name": "Recall@20"
+        },
+        "HTMEM_v50_HNSW_Poly32_PureDense_Top870": {
+          "nDCG@10": {
+            "mean": 0.2684,
+            "std": 0.0073,
+            "seed42": 0.2649,
+            "per_seed": [
+              0.2649,
+              0.2634,
+              0.2768
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.4347,
+            "std": 0.0189,
+            "seed42": 0.4335,
+            "per_seed": [
+              0.4335,
+              0.4164,
+              0.4541
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.0611,
+            "std": 0.0059,
+            "seed42": 0.0555,
+            "per_seed": [
+              0.0555,
+              0.0604,
+              0.0672
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.0949,
+            "std": 0.0054,
+            "seed42": 0.0913,
+            "per_seed": [
+              0.0913,
+              0.0923,
+              0.1011
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.0,
+            "std": 0.0,
+            "seed42": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "active_pct": 2.2574,
+          "params": 321027,
+          "hnsw_build_s": 2.5804,
+          "stage1_k": 870,
+          "uses_faiss": true,
+          "idx_1q_ms": 1.1911,
+          "idx_1q_mean_ms": 1.2165,
+          "idx_1q_p95_ms": 1.45,
+          "e2e_1q_ms": 6.0247,
+          "extra_metric_name": "Recall@20"
+        },
+        "HTMEM_v50_PolyTree32_Dual_LocalIDFLift050": {
+          "nDCG@10": {
+            "mean": 0.2898,
+            "std": 0.0042,
+            "seed42": 0.2897,
+            "per_seed": [
+              0.2897,
+              0.294,
+              0.2856
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.4923,
+            "std": 0.0107,
+            "seed42": 0.4812,
+            "per_seed": [
+              0.4812,
+              0.5024,
+              0.4933
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.0614,
+            "std": 0.0062,
+            "seed42": 0.0642,
+            "per_seed": [
+              0.0642,
+              0.0656,
+              0.0543
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.0947,
+            "std": 0.0079,
+            "seed42": 0.0981,
+            "per_seed": [
+              0.0981,
+              0.1003,
+              0.0856
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.0,
+            "std": 0.0,
+            "seed42": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "active_pct": 2.294,
+          "params": 330559,
+          "train_s": 32.1581,
+          "build_s": 1.5612,
+          "best_val_ndcg10": 0.4182,
+          "partitioner_used": "emeans_softband:torch_cpu",
+          "lemma33_max_delta_norm": 0.450003,
+          "lemma33_all_le_085": true,
+          "idx_1q_ms": 1.2617,
+          "idx_1q_mean_ms": 1.2831,
+          "idx_1q_p95_ms": 1.492,
+          "e2e_1q_ms": 78.5313,
+          "e2e_parallel_1q_ms": 73.6977,
+          "extra_metric_name": "Recall@20"
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_LeafLocal_Top200": {
+          "nDCG@10": {
+            "mean": 0.2124,
+            "std": 0.0139,
+            "seed42": 0.2284,
+            "per_seed": [
+              0.2284,
+              0.2026,
+              0.2062
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.3312,
+            "std": 0.0176,
+            "seed42": 0.3511,
+            "per_seed": [
+              0.3511,
+              0.3249,
+              0.3177
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.0412,
+            "std": 0.0055,
+            "seed42": 0.0475,
+            "per_seed": [
+              0.0475,
+              0.0383,
+              0.0377
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.0668,
+            "std": 0.0046,
+            "seed42": 0.0711,
+            "per_seed": [
+              0.0711,
+              0.0674,
+              0.0619
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.0,
+            "std": 0.0,
+            "seed42": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "active_pct": 0.5189,
+          "params": 330559,
+          "hnsw_build_s": 2.6496,
+          "stage1_k": 200,
+          "sparse_mode": "leaf_local",
+          "uses_faiss": true,
+          "idx_1q_ms": 0.9286,
+          "idx_1q_mean_ms": 0.9499,
+          "idx_1q_p95_ms": 1.1397,
+          "e2e_1q_ms": 78.1981,
+          "e2e_parallel_1q_ms": 73.3645,
+          "extra_metric_name": "Recall@20"
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_CandLIDF_Top200": {
+          "nDCG@10": {
+            "mean": 0.2276,
+            "std": 0.0128,
+            "seed42": 0.2408,
+            "per_seed": [
+              0.2408,
+              0.2152,
+              0.2269
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.3575,
+            "std": 0.0115,
+            "seed42": 0.3703,
+            "per_seed": [
+              0.3703,
+              0.3482,
+              0.3541
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.0429,
+            "std": 0.0047,
+            "seed42": 0.0482,
+            "per_seed": [
+              0.0482,
+              0.0392,
+              0.0414
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.0719,
+            "std": 0.0029,
+            "seed42": 0.0753,
+            "per_seed": [
+              0.0753,
+              0.0701,
+              0.0703
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.0,
+            "std": 0.0,
+            "seed42": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "active_pct": 0.5189,
+          "params": 330559,
+          "hnsw_build_s": 2.6496,
+          "stage1_k": 200,
+          "sparse_mode": "candidate_local_idf_lift",
+          "uses_faiss": true,
+          "idx_1q_ms": 3.8366,
+          "idx_1q_mean_ms": 3.8456,
+          "idx_1q_p95_ms": 4.1017,
+          "e2e_1q_ms": 81.1062,
+          "e2e_parallel_1q_ms": 76.2726,
+          "extra_metric_name": "Recall@20"
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_LeafLocal_Top870": {
+          "nDCG@10": {
+            "mean": 0.2563,
+            "std": 0.0089,
+            "seed42": 0.2658,
+            "per_seed": [
+              0.2658,
+              0.2551,
+              0.2482
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.4379,
+            "std": 0.0161,
+            "seed42": 0.4501,
+            "per_seed": [
+              0.4501,
+              0.4197,
+              0.444
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.0583,
+            "std": 0.0025,
+            "seed42": 0.0597,
+            "per_seed": [
+              0.0597,
+              0.0597,
+              0.0553
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.0907,
+            "std": 0.0037,
+            "seed42": 0.0908,
+            "per_seed": [
+              0.0908,
+              0.0943,
+              0.087
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.0,
+            "std": 0.0,
+            "seed42": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "active_pct": 2.2574,
+          "params": 330559,
+          "hnsw_build_s": 2.6496,
+          "stage1_k": 870,
+          "sparse_mode": "leaf_local",
+          "uses_faiss": true,
+          "idx_1q_ms": 2.7643,
+          "idx_1q_mean_ms": 2.8003,
+          "idx_1q_p95_ms": 3.0933,
+          "e2e_1q_ms": 80.0338,
+          "e2e_parallel_1q_ms": 75.2002,
+          "extra_metric_name": "Recall@20"
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_CandLIDF_Top870": {
+          "nDCG@10": {
+            "mean": 0.2677,
+            "std": 0.0075,
+            "seed42": 0.2735,
+            "per_seed": [
+              0.2735,
+              0.2592,
+              0.2703
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.4509,
+            "std": 0.0185,
+            "seed42": 0.4667,
+            "per_seed": [
+              0.4667,
+              0.4306,
+              0.4553
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.0612,
+            "std": 0.0007,
+            "seed42": 0.0618,
+            "per_seed": [
+              0.0618,
+              0.0612,
+              0.0605
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.0934,
+            "std": 0.0013,
+            "seed42": 0.0927,
+            "per_seed": [
+              0.0927,
+              0.095,
+              0.0927
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.0,
+            "std": 0.0,
+            "seed42": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "active_pct": 2.2574,
+          "params": 330559,
+          "hnsw_build_s": 2.6496,
+          "stage1_k": 870,
+          "sparse_mode": "candidate_local_idf_lift",
+          "uses_faiss": true,
+          "idx_1q_ms": 16.0214,
+          "idx_1q_mean_ms": 16.683,
+          "idx_1q_p95_ms": 16.9414,
+          "e2e_1q_ms": 93.2909,
+          "e2e_parallel_1q_ms": 88.4573,
+          "extra_metric_name": "Recall@20"
+        }
+      },
+      "significance_vs_refs": {
+        "HTMEM_v50_PolyTree32_PureDense": {
+          "Frozen_Dense_FullScan": {
+            "n": 211,
+            "mean_a": 0.26570942342959897,
+            "mean_b": 0.1313992356752509,
+            "diff": 0.13431018775434805,
+            "ci_lo": 0.09318707179576315,
+            "ci_hi": 0.17559581500132357,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_HNSW_Poly32_PureDense_Top200": {
+          "Frozen_Dense_FullScan": {
+            "n": 211,
+            "mean_a": 0.24895622720556093,
+            "mean_b": 0.1313992356752509,
+            "diff": 0.11755699153031003,
+            "ci_lo": 0.07809486887802387,
+            "ci_hi": 0.15738156899657432,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_HNSW_Poly32_PureDense_Top870": {
+          "Frozen_Dense_FullScan": {
+            "n": 211,
+            "mean_a": 0.2683575259738299,
+            "mean_b": 0.1313992356752509,
+            "diff": 0.13695829029857895,
+            "ci_lo": 0.0961984413377227,
+            "ci_hi": 0.17845535388400535,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_PolyTree32_Dual_LocalIDFLift050": {
+          "Frozen_Dense_FullScan": {
+            "n": 211,
+            "mean_a": 0.2897870974111512,
+            "mean_b": 0.1313992356752509,
+            "diff": 0.15838786173590033,
+            "ci_lo": 0.11775859422649716,
+            "ci_hi": 0.19885080242560887,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_LeafLocal_Top200": {
+          "Frozen_Dense_FullScan": {
+            "n": 211,
+            "mean_a": 0.21239771758873416,
+            "mean_b": 0.1313992356752509,
+            "diff": 0.08099848191348329,
+            "ci_lo": 0.0460285931670873,
+            "ci_hi": 0.1162942226393677,
+            "p_value": 0.0002
+          }
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_CandLIDF_Top200": {
+          "Frozen_Dense_FullScan": {
+            "n": 211,
+            "mean_a": 0.22762165935231865,
+            "mean_b": 0.1313992356752509,
+            "diff": 0.09622242367706772,
+            "ci_lo": 0.05941205278640326,
+            "ci_hi": 0.13393061276050172,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_LeafLocal_Top870": {
+          "Frozen_Dense_FullScan": {
+            "n": 211,
+            "mean_a": 0.2563390816012541,
+            "mean_b": 0.1313992356752509,
+            "diff": 0.12493984592600321,
+            "ci_lo": 0.08931074259729894,
+            "ci_hi": 0.1608434417350465,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_CandLIDF_Top870": {
+          "Frozen_Dense_FullScan": {
+            "n": 211,
+            "mean_a": 0.2676715851483564,
+            "mean_b": 0.1313992356752509,
+            "diff": 0.13627234947310551,
+            "ci_lo": 0.10014533654723937,
+            "ci_hi": 0.17323320486470353,
+            "p_value": 9.999000099990002e-05
+          }
+        }
+      }
+    },
+    "herb_3b": {
+      "title": "HERB 3B Intra-Corpus (38,540d, 30 products, bge-small 384d)",
+      "n_docs": 38540,
+      "split_sizes": {
+        "fit": 485,
+        "val": 85,
+        "test": 245
+      },
+      "frozen_dense_verified_ndcg10": 0.1541,
+      "track12_b0_ndcg10": 0.1541,
+      "frozen_dense_abs_diff": 0.0,
+      "cpu_4t_query_encoder_ms": {
+        "dense_bge_small": {
+          "median_ms": 4.787000012584031,
+          "mean_ms": 4.997360406500497,
+          "p95_ms": 5.948625016026199,
+          "n": 245
+        },
+        "sparse_kure_nano": {
+          "median_ms": 72.08858302328736,
+          "mean_ms": 84.19631655793637,
+          "p95_ms": 128.8606291898759,
+          "n": 50
+        }
+      },
+      "track12_references_seed42": {
+        "Frozen_Dense_FullScan": {
+          "nDCG@10": 0.1541,
+          "MRR@10": 0.2804,
+          "Recall@10": 0.0214,
+          "Recall@20": 0.0336,
+          "AllGold@10": 0.0,
+          "active_pct": 100.0,
+          "idx_1q_ms": 0.3641,
+          "e2e_1q_ms": 5.1511,
+          "params": 0,
+          "stale_frozen_docs_ndcg10": null,
+          "doc_drift_mean_cos": null,
+          "track12_reembed_s": 0.0
+        },
+        "QueryOnly_LoRA_111K": {
+          "nDCG@10": 0.2676,
+          "MRR@10": 0.417,
+          "Recall@10": 0.0373,
+          "Recall@20": 0.0742,
+          "AllGold@10": 0.0,
+          "active_pct": 100.0,
+          "idx_1q_ms": 0.3641,
+          "e2e_1q_ms": 5.1511,
+          "params": 110593,
+          "stale_frozen_docs_ndcg10": null,
+          "doc_drift_mean_cos": null,
+          "track12_reembed_s": 0.0
+        },
+        "SymLoRA_Top3_111K": {
+          "nDCG@10": 0.2658,
+          "MRR@10": 0.4177,
+          "Recall@10": 0.0366,
+          "Recall@20": 0.0708,
+          "AllGold@10": 0.0,
+          "active_pct": 100.0,
+          "idx_1q_ms": 0.3641,
+          "e2e_1q_ms": 5.1511,
+          "params": 110593,
+          "stale_frozen_docs_ndcg10": 0.2013,
+          "doc_drift_mean_cos": 0.4832,
+          "track12_reembed_s": 21.39
+        },
+        "SymLoRA_All12_664K": {
+          "nDCG@10": 0.3032,
+          "MRR@10": 0.4595,
+          "Recall@10": 0.0579,
+          "Recall@20": 0.0965,
+          "AllGold@10": 0.0,
+          "active_pct": 100.0,
+          "idx_1q_ms": 0.3641,
+          "e2e_1q_ms": 5.1511,
+          "params": 663553,
+          "stale_frozen_docs_ndcg10": 0.1807,
+          "doc_drift_mean_cos": 0.4755,
+          "track12_reembed_s": 23.69
+        }
+      },
+      "track17_v421_references": {
+        "HTMEM_v421_PureDense": {
+          "nDCG@10": {
+            "mean": 0.3436,
+            "std": 0.0066,
+            "seed42": 0.3492,
+            "per_seed": [
+              0.3492,
+              0.3454,
+              0.3364
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.5217,
+            "std": 0.0176,
+            "seed42": 0.5349,
+            "per_seed": [
+              0.5349,
+              0.5285,
+              0.5018
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.0659,
+            "std": 0.0023,
+            "seed42": 0.0683,
+            "per_seed": [
+              0.0683,
+              0.0655,
+              0.0637
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.1088,
+            "std": 0.0028,
+            "seed42": 0.1119,
+            "per_seed": [
+              0.1119,
+              0.1078,
+              0.1066
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.0,
+            "std": 0.0,
+            "seed42": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "active_pct": 2.3012,
+          "idx_1q_ms": 2.9406,
+          "e2e_1q_ms": 17.5081,
+          "train_s": 106.2254,
+          "build_s": 3.0628,
+          "best_val_ndcg10": 0.3021,
+          "params": 388715,
+          "partitioner_used": "emeans_softband:torch_cpu",
+          "extra_metric_name": "Recall@20"
+        },
+        "HTMEM_v421_Dual_LocalIDFLift050": {
+          "nDCG@10": {
+            "mean": 0.3454,
+            "std": 0.0029,
+            "seed42": 0.3467,
+            "per_seed": [
+              0.3467,
+              0.3474,
+              0.342
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.5498,
+            "std": 0.0155,
+            "seed42": 0.5675,
+            "per_seed": [
+              0.5675,
+              0.5388,
+              0.5431
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.0664,
+            "std": 0.0015,
+            "seed42": 0.0658,
+            "per_seed": [
+              0.0658,
+              0.0681,
+              0.0653
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.1029,
+            "std": 0.0033,
+            "seed42": 0.1024,
+            "per_seed": [
+              0.1024,
+              0.1063,
+              0.0998
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.0,
+            "std": 0.0,
+            "seed42": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "active_pct": 2.2988,
+          "idx_1q_ms": 4.1827,
+          "e2e_1q_ms": 322.5538,
+          "e2e_parallel_1q_ms": 307.9864,
+          "train_s": 140.9294,
+          "build_s": 4.6133,
+          "best_val_ndcg10": 0.3041,
+          "params": 398247,
+          "partitioner_used": "emeans_softband:torch_cpu",
+          "extra_metric_name": "Recall@20"
+        }
+      },
+      "v50_methods": {
+        "HTMEM_v50_PolyTree32_PureDense": {
+          "nDCG@10": {
+            "mean": 0.3885,
+            "std": 0.0042,
+            "seed42": 0.3909,
+            "per_seed": [
+              0.3909,
+              0.3909,
+              0.3836
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.5846,
+            "std": 0.0047,
+            "seed42": 0.5848,
+            "per_seed": [
+              0.5848,
+              0.5892,
+              0.5798
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.0757,
+            "std": 0.0019,
+            "seed42": 0.0772,
+            "per_seed": [
+              0.0772,
+              0.0736,
+              0.0762
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.1146,
+            "std": 0.0038,
+            "seed42": 0.1152,
+            "per_seed": [
+              0.1152,
+              0.1104,
+              0.118
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.0,
+            "std": 0.0,
+            "seed42": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "active_pct": 2.2929,
+          "params": 321027,
+          "train_s": 27.1938,
+          "build_s": 0.7918,
+          "best_val_ndcg10": 0.333,
+          "partitioner_used": "emeans_softband:torch_cpu",
+          "lemma33_max_delta_norm": 0.46158,
+          "lemma33_all_le_085": true,
+          "idx_1q_ms": 0.5669,
+          "idx_1q_mean_ms": 0.5755,
+          "idx_1q_p95_ms": 0.6608,
+          "e2e_1q_ms": 5.3539,
+          "extra_metric_name": "Recall@20"
+        },
+        "HTMEM_v50_HNSW_Poly32_PureDense_Top200": {
+          "nDCG@10": {
+            "mean": 0.3267,
+            "std": 0.0104,
+            "seed42": 0.3368,
+            "per_seed": [
+              0.3368,
+              0.316,
+              0.3274
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.4775,
+            "std": 0.0143,
+            "seed42": 0.4872,
+            "per_seed": [
+              0.4872,
+              0.4611,
+              0.4842
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.0595,
+            "std": 0.0052,
+            "seed42": 0.0623,
+            "per_seed": [
+              0.0623,
+              0.0535,
+              0.0628
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.0943,
+            "std": 0.006,
+            "seed42": 0.0945,
+            "per_seed": [
+              0.0945,
+              0.0882,
+              0.1003
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.0,
+            "std": 0.0,
+            "seed42": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "active_pct": 0.5189,
+          "params": 321027,
+          "hnsw_build_s": 2.5314,
+          "stage1_k": 200,
+          "uses_faiss": true,
+          "idx_1q_ms": 0.411,
+          "idx_1q_mean_ms": 0.4188,
+          "idx_1q_p95_ms": 0.504,
+          "e2e_1q_ms": 5.198,
+          "extra_metric_name": "Recall@20"
+        },
+        "HTMEM_v50_HNSW_Poly32_PureDense_Top870": {
+          "nDCG@10": {
+            "mean": 0.3899,
+            "std": 0.0066,
+            "seed42": 0.3975,
+            "per_seed": [
+              0.3975,
+              0.3858,
+              0.3863
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.5944,
+            "std": 0.0136,
+            "seed42": 0.6101,
+            "per_seed": [
+              0.6101,
+              0.5859,
+              0.5873
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.0766,
+            "std": 0.0033,
+            "seed42": 0.0792,
+            "per_seed": [
+              0.0792,
+              0.0729,
+              0.0777
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.1157,
+            "std": 0.0034,
+            "seed42": 0.1144,
+            "per_seed": [
+              0.1144,
+              0.1131,
+              0.1195
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.0,
+            "std": 0.0,
+            "seed42": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "active_pct": 2.2574,
+          "params": 321027,
+          "hnsw_build_s": 2.5314,
+          "stage1_k": 870,
+          "uses_faiss": true,
+          "idx_1q_ms": 1.116,
+          "idx_1q_mean_ms": 1.1302,
+          "idx_1q_p95_ms": 1.2823,
+          "e2e_1q_ms": 5.903,
+          "extra_metric_name": "Recall@20"
+        },
+        "HTMEM_v50_PolyTree32_Dual_LocalIDFLift050": {
+          "nDCG@10": {
+            "mean": 0.3906,
+            "std": 0.0026,
+            "seed42": 0.3882,
+            "per_seed": [
+              0.3882,
+              0.3934,
+              0.3902
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.5859,
+            "std": 0.015,
+            "seed42": 0.5925,
+            "per_seed": [
+              0.5925,
+              0.5964,
+              0.5687
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.0779,
+            "std": 0.0012,
+            "seed42": 0.0774,
+            "per_seed": [
+              0.0774,
+              0.0792,
+              0.077
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.1186,
+            "std": 0.003,
+            "seed42": 0.1151,
+            "per_seed": [
+              0.1151,
+              0.1204,
+              0.1203
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.0,
+            "std": 0.0,
+            "seed42": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "active_pct": 2.2917,
+          "params": 330559,
+          "train_s": 30.3814,
+          "build_s": 1.7768,
+          "best_val_ndcg10": 0.3321,
+          "partitioner_used": "emeans_softband:torch_cpu",
+          "lemma33_max_delta_norm": 0.44442,
+          "lemma33_all_le_085": true,
+          "idx_1q_ms": 1.239,
+          "idx_1q_mean_ms": 1.2646,
+          "idx_1q_p95_ms": 1.4695,
+          "e2e_1q_ms": 78.1146,
+          "e2e_parallel_1q_ms": 73.3276,
+          "extra_metric_name": "Recall@20"
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_LeafLocal_Top200": {
+          "nDCG@10": {
+            "mean": 0.2706,
+            "std": 0.0097,
+            "seed42": 0.2817,
+            "per_seed": [
+              0.2817,
+              0.2667,
+              0.2634
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.4267,
+            "std": 0.0122,
+            "seed42": 0.439,
+            "per_seed": [
+              0.439,
+              0.4267,
+              0.4145
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.0445,
+            "std": 0.0008,
+            "seed42": 0.0443,
+            "per_seed": [
+              0.0443,
+              0.0453,
+              0.0437
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.0803,
+            "std": 0.0018,
+            "seed42": 0.0795,
+            "per_seed": [
+              0.0795,
+              0.0824,
+              0.0792
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.0,
+            "std": 0.0,
+            "seed42": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "active_pct": 0.5189,
+          "params": 330559,
+          "hnsw_build_s": 2.6369,
+          "stage1_k": 200,
+          "sparse_mode": "leaf_local",
+          "uses_faiss": true,
+          "idx_1q_ms": 1.0073,
+          "idx_1q_mean_ms": 1.02,
+          "idx_1q_p95_ms": 1.1752,
+          "e2e_1q_ms": 77.8829,
+          "e2e_parallel_1q_ms": 73.0959,
+          "extra_metric_name": "Recall@20"
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_CandLIDF_Top200": {
+          "nDCG@10": {
+            "mean": 0.2775,
+            "std": 0.0134,
+            "seed42": 0.2924,
+            "per_seed": [
+              0.2924,
+              0.2739,
+              0.2664
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.4269,
+            "std": 0.0263,
+            "seed42": 0.4551,
+            "per_seed": [
+              0.4551,
+              0.4226,
+              0.403
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.0468,
+            "std": 0.0017,
+            "seed42": 0.0486,
+            "per_seed": [
+              0.0486,
+              0.0467,
+              0.0452
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.0822,
+            "std": 0.0008,
+            "seed42": 0.0813,
+            "per_seed": [
+              0.0813,
+              0.0826,
+              0.0827
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.0,
+            "std": 0.0,
+            "seed42": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "active_pct": 0.5189,
+          "params": 330559,
+          "hnsw_build_s": 2.6369,
+          "stage1_k": 200,
+          "sparse_mode": "candidate_local_idf_lift",
+          "uses_faiss": true,
+          "idx_1q_ms": 3.9702,
+          "idx_1q_mean_ms": 4.0041,
+          "idx_1q_p95_ms": 4.2899,
+          "e2e_1q_ms": 80.8458,
+          "e2e_parallel_1q_ms": 76.0588,
+          "extra_metric_name": "Recall@20"
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_LeafLocal_Top870": {
+          "nDCG@10": {
+            "mean": 0.3575,
+            "std": 0.0132,
+            "seed42": 0.3704,
+            "per_seed": [
+              0.3704,
+              0.3582,
+              0.3439
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.5566,
+            "std": 0.0247,
+            "seed42": 0.5625,
+            "per_seed": [
+              0.5625,
+              0.5778,
+              0.5294
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.0728,
+            "std": 0.0027,
+            "seed42": 0.0745,
+            "per_seed": [
+              0.0745,
+              0.0741,
+              0.0697
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.1125,
+            "std": 0.0034,
+            "seed42": 0.1124,
+            "per_seed": [
+              0.1124,
+              0.116,
+              0.1091
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.0,
+            "std": 0.0,
+            "seed42": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "active_pct": 2.2574,
+          "params": 330559,
+          "hnsw_build_s": 2.6369,
+          "stage1_k": 870,
+          "sparse_mode": "leaf_local",
+          "uses_faiss": true,
+          "idx_1q_ms": 2.8969,
+          "idx_1q_mean_ms": 2.9068,
+          "idx_1q_p95_ms": 3.1608,
+          "e2e_1q_ms": 79.7725,
+          "e2e_parallel_1q_ms": 74.9855,
+          "extra_metric_name": "Recall@20"
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_CandLIDF_Top870": {
+          "nDCG@10": {
+            "mean": 0.3608,
+            "std": 0.011,
+            "seed42": 0.371,
+            "per_seed": [
+              0.371,
+              0.3621,
+              0.3492
+            ]
+          },
+          "MRR@10": {
+            "mean": 0.5365,
+            "std": 0.0261,
+            "seed42": 0.5481,
+            "per_seed": [
+              0.5481,
+              0.5548,
+              0.5066
+            ]
+          },
+          "Recall@10": {
+            "mean": 0.0748,
+            "std": 0.0034,
+            "seed42": 0.0766,
+            "per_seed": [
+              0.0766,
+              0.0768,
+              0.0709
+            ]
+          },
+          "Recall@20": {
+            "mean": 0.1131,
+            "std": 0.0022,
+            "seed42": 0.1124,
+            "per_seed": [
+              0.1124,
+              0.1156,
+              0.1113
+            ]
+          },
+          "AllGold@10": {
+            "mean": 0.0,
+            "std": 0.0,
+            "seed42": 0.0,
+            "per_seed": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "active_pct": 2.2574,
+          "params": 330559,
+          "hnsw_build_s": 2.6369,
+          "stage1_k": 870,
+          "sparse_mode": "candidate_local_idf_lift",
+          "uses_faiss": true,
+          "idx_1q_ms": 15.7319,
+          "idx_1q_mean_ms": 15.7514,
+          "idx_1q_p95_ms": 16.4028,
+          "e2e_1q_ms": 92.6075,
+          "e2e_parallel_1q_ms": 87.8205,
+          "extra_metric_name": "Recall@20"
+        }
+      },
+      "significance_vs_refs": {
+        "HTMEM_v50_PolyTree32_PureDense": {
+          "Frozen_Dense_FullScan": {
+            "n": 245,
+            "mean_a": 0.388469063339065,
+            "mean_b": 0.15412314201556887,
+            "diff": 0.23434592132349616,
+            "ci_lo": 0.1940570503365371,
+            "ci_hi": 0.27460160895767816,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_HNSW_Poly32_PureDense_Top200": {
+          "Frozen_Dense_FullScan": {
+            "n": 245,
+            "mean_a": 0.32674045658383793,
+            "mean_b": 0.15412314201556887,
+            "diff": 0.1726173145682691,
+            "ci_lo": 0.13234568785893985,
+            "ci_hi": 0.21414758475420193,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_HNSW_Poly32_PureDense_Top870": {
+          "Frozen_Dense_FullScan": {
+            "n": 245,
+            "mean_a": 0.389879650346641,
+            "mean_b": 0.15412314201556887,
+            "diff": 0.23575650833107215,
+            "ci_lo": 0.19617349432212614,
+            "ci_hi": 0.2756704167531165,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_PolyTree32_Dual_LocalIDFLift050": {
+          "Frozen_Dense_FullScan": {
+            "n": 245,
+            "mean_a": 0.39061049236195333,
+            "mean_b": 0.15412314201556887,
+            "diff": 0.23648735034638454,
+            "ci_lo": 0.19709181073991444,
+            "ci_hi": 0.27619761481375277,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_LeafLocal_Top200": {
+          "Frozen_Dense_FullScan": {
+            "n": 245,
+            "mean_a": 0.2705992883085918,
+            "mean_b": 0.15412314201556887,
+            "diff": 0.11647614629302294,
+            "ci_lo": 0.08171030261598325,
+            "ci_hi": 0.15139897292821472,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_CandLIDF_Top200": {
+          "Frozen_Dense_FullScan": {
+            "n": 245,
+            "mean_a": 0.27753545742556185,
+            "mean_b": 0.15412314201556887,
+            "diff": 0.12341231540999302,
+            "ci_lo": 0.08585594197672557,
+            "ci_hi": 0.16135837993191474,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_LeafLocal_Top870": {
+          "Frozen_Dense_FullScan": {
+            "n": 245,
+            "mean_a": 0.3574877929369708,
+            "mean_b": 0.15412314201556887,
+            "diff": 0.20336465092140193,
+            "ci_lo": 0.1706628172846286,
+            "ci_hi": 0.23615659075521137,
+            "p_value": 9.999000099990002e-05
+          }
+        },
+        "HTMEM_v50_HNSW_Poly32_Dual_LID_CandLIDF_Top870": {
+          "Frozen_Dense_FullScan": {
+            "n": 245,
+            "mean_a": 0.36077102359193824,
+            "mean_b": 0.15412314201556887,
+            "diff": 0.20664788157636937,
+            "ci_lo": 0.1704439798035898,
+            "ci_hi": 0.24300835142037713,
+            "p_value": 9.999000099990002e-05
+          }
+        }
+      }
+    }
+  }
+}
