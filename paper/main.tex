@@ -38,13 +38,13 @@
 \DeclareMathOperator{\silu}{SiLU}
 \DeclareMathOperator{\sign}{sign}
 
-\icmltitlerunning{Breaking the Single-Vector Retrieval Bottleneck via Content-Addressed Hierarchical Query Conditioning}
+\icmltitlerunning{HT-MEM: Balanced Leaf Primitives, O(1) Query Heads, and Zero-Retrain Dual Serving}
 
 \begin{document}
 
 \twocolumn[
-  \icmltitle{Breaking the Single-Vector Retrieval Bottleneck via\texorpdfstring{\\}{ }%
-    Content-Addressed Hierarchical Query Conditioning}
+  \icmltitle{HT-MEM: Lifting Frozen Single-Vector Retrieval via\texorpdfstring{\\}{ }%
+    Balanced Leaf Primitives and Zero-Retrain Dual Serving}
 
   \icmlsetsymbol{equal}{*}
 
@@ -54,7 +54,7 @@
 
   \icmlaffiliation{anon}{Anonymous Institution}
   \icmlcorrespondingauthor{Anonymous Author}{anon@example.org}
-  \icmlkeywords{Information Retrieval, Dense Retrieval, Sign-Rank, Hierarchical Indexing, Continual Retrieval}
+  \icmlkeywords{Information Retrieval, Dense Retrieval, Sign-Rank, Hierarchical Indexing, Continual Retrieval, HNSW}
 
   \vskip 0.3in
 ]
@@ -62,203 +62,195 @@
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-Adapting dense retrieval per corpus via document fine-tuning forces costly re-embedding, yet every single-vector bi-encoder stays capped by $\rank(S) \le d{+}1$.
-Multi-vector indices incur $10\times$--$50\times$ storage, flat query adapters stay rank-capped, and ID-bound trees fail on unseen domains.
-We address this \emph{purely on the query side} over a 100\% frozen single-vector index via \textsc{HT-MEM v4.2.1}: one shared $O(1)$-parameter Prototype-Token Cross-Attention operator ($\|\Delta\|_2 \le 0.85$) over a 3-tier balanced tree with disjoint/staged growth.
-We prove (i) $B$-partition conditioning lifts rank to $\min(B(d{+}1), m, N)$ over frozen vectors (delimited from pruning), and (ii) content-addressed routing yields bit-for-bit subtree invariance plus a scale-independent Wasserstein-1 risk guarantee.
-Under \texttt{LEAKAGE=0}, a free-query partitioned oracle verifies Theorem~\ref{thm:blockrank} on \textsc{LIMIT-small} ($d{=}8$: $+44.25\%\text{p}$ \textsc{R@2}), while pure-dense \textsc{HT-MEM} breaks the $d{=}128$ ceiling strictly unmasked on 3-seed \textsc{LIMIT-full} ($50\text{k}$: $\text{HardR}{=}150{>}128$, $\text{EffR}{=}60.9$, $\text{R@10}{=}0.1111, p \le 0.016$ vs.\ \textsc{QLoRA 389K}/\textsc{Poly-32}; trailing at unbottlenecked $d{=}384$).
-On 5-seed unseen-product \textsc{HERB 3A} ($38.5\text{k}$), pure-dense \textsc{HT-MEM} hits $0.2247$ ($2.88\text{ms}$ idx, $17.38\text{ms}$ E2E), tying \textsc{Poly-32} at $4.3\times$ lower index latency; it reaches $0.7000$ ($+5.37\%\text{p}$) on \textsc{LegalBench-RAG}, $0.000000$ $T_1$ subtree drift on $T_1{\to}T_2{\to}T_3$ ($4.45\times$ faster idx than Macro-leading \textsc{Poly-32}), and $36.37\text{s}$ 1M \textsc{MS MARCO} builds.
-An optional intra-leaf \textsc{SPLADE} scalpel hits \#1 on 5-seed \textsc{HERB 3A} ($0.2599$, $5/5$ seeds vs.\ \textsc{Sup-Hybrid} [$+7.57\%\text{p}$] and \textsc{Poly-32} [$p \le 0.013$] at $1.55\times$--$2.17\times$ faster CSR scoring) and beats \textsc{Sym-All12} on $4/4$ corpora ($0\text{s}$ dense re-embed).
+Symmetric fine-tuning forces costly re-embedding on updates, while frozen-corpus single-vector query adapters (\textsc{Query-LoRA}) hit the $d$-dim sign-rank cap and flat negative-mining bottleneck.
+We present \textbf{\textsc{HT-MEM v5.0}}, a query-side architecture over a 100\% frozen single-vector index partitioned once into balanced leaves ($L{=}32$, 3-tier \texttt{auto} \texttt{BalEmeans}, zero-RAM free-slot fill).
+This substrate yields two free primitives---$O(1)$ leaf-sibling negatives (\texttt{IntraNeg8}) and a \texttt{leaf\_local} \textsc{SPLADE} scalpel---with \textbf{two complementary $O(1)$ bounded-residual heads} ($\|\Delta\|_2 \le 0.85 \Rightarrow \Lip(\pi) \le 40/3$) and \textbf{two zero-retrain backends}.
+On unmasked \textsc{LIMIT-full} ($d{=}128$), leaf-conditioned \texttt{CrossAttn} breaks the rank cap ($\text{HardR}{=}150{>}128$, $\text{R@10}{=}0.1111, p \le 0.016$), while query-only \texttt{PolyTree-32} collapses ($\text{cos}{=}1.00$), validating Theorem~\ref{thm:blockrank}.
+On real corpora and continual streams, \texttt{PolyTree-32} ($321\text{K}$--$642\text{K}$ params, InfoNCE + \texttt{IntraNeg8} + detached gate) beats \texttt{CrossAttn} by $+2.6$--$5.0\%\text{p}$ ($p \le 0.0006$) at $1.5\times$--$3.4\times$ faster latency.
+Path~A (\texttt{PolyTree-32} tree) leads \textsc{HERB 3A} ($0.2939$ Dual, $0.2575$ Pure at $0.65\text{ms}$), hits $0.3505$ ($0.000000$ drift) on $T_1{\to}T_2{\to}T_3$, beats \textsc{Sym-All12} on $4/4$ suites ($0\text{s}$ re-embed), and serves in pure Rust Metal ($100\%$ parity, $7.10\text{ms/q}$).
+Zero-retrain Path~B (\texttt{HNSW-Poly32}) reuses identical weights and scalpel to cure specialist domains (\textsc{FiQA} $0.4251$, \textsc{NFCorpus} $0.3807$, \textsc{CoSQA-Unique} $0.8193$, \textsc{LegalBench} $0.7119$) and wins $200\text{k}$ \textsc{HotpotQA} ($0.5474, 4.56\text{ms}$, $34.6\times$ faster than \textsc{Poly-32}, $p{=}0.0016$).
 \end{abstract}
 
 \section{Introduction}
 
-Every personal workspace and enterprise repository---spanning internal engineering threads, legal contracts, financial Q\&A, and private codebases---exhibits a distinct domain distribution where off-the-shelf single-vector retrievers \citep{karpukhin2020dpr,xiao2024bge} degrade sharply \citep{thakur2021beir,choubey2025herb,pipitone2024legalbenchrag}.
-Adapting embeddings per corpus via symmetric fine-tuning is costly: updating the document encoder breaks index compatibility and forces full-corpus re-embedding whenever models or tenants update \citep{cai2023l2r,yoon2024searchadaptor}.
-Even after paying that cost, \emph{any} single-vector bi-encoder remains algebraically capped: mapping each query and document to one $d$-dimensional vector induces $S = U V^\top + \tau \mathbf{1}^\top$ with $\rank(S) \le d{+}1$, preventing realization of combinatorial relevance matrices with sign-rank above $d{+}1$ \citep{forster2002linear,alon2016sign,weller2026limit}.
-
-Existing workarounds trade one barrier for another.
-\textbf{Multi-vector indices}---\textsc{ColBERTv2/PLAID} \citep{khattab2020colbert,santhanam2022colbertv2,santhanam2022plaid} and \textsc{CITADEL} \citep{li2023citadel}---escape the ceiling via $10\times$--$50\times$ per-token storage and full re-indexing upon adaptation.
-Freezing documents eliminates re-embedding, but \textbf{flat query adapters} (\textsc{ADORE}, \citealt{zhan2021adore}; \textsc{Query-LoRA}, \citealt{hu2022lora}; \textsc{Search-Adaptor}, \citealt{yoon2024searchadaptor}) stay trapped at $\rank(S) \le d{+}1$ and scan $100\%$ of the corpus, while \textbf{multi-view cross-encoders} (\textsc{Poly-Encoder}, \citealt{humeau2020poly}) require $O(mN)$ full scans or two-stage reranking.
-Conversely, \textbf{learned ID-indexed trees}---\textsc{ReTreever} \citep{gupta2026retreever}, \textsc{EHI} \citep{kumar2024ehi}, and \textsc{XR-Transformer} \citep{zhang2021xrtransformer}---bind split weights to fixed node IDs; even a symmetric tied-weight \textsc{ReTreever-CA} collapses $-82\%$ on unseen enterprise products (\cref{sec:exp_continual}).
+Adapting neural retrievers per corpus across private enterprise workspaces, legal contracts, financial Q\&A, and personal files remains expensive \citep{karpukhin2020dpr,thakur2021beir,choubey2025herb,pipitone2024legalbenchrag}.
+Symmetric fine-tuning breaks index compatibility and forces full-corpus re-embedding on every update \citep{cai2023l2r,yoon2024searchadaptor}.
+Yet even after re-embedding, every single-vector bi-encoder produces $S = U V^\top + \tau \mathbf{1}^\top$ of rank $\le d{+}1$, preventing exact realization of combinatorial relevance matrices with sign-rank above $d{+}1$ \citep{forster2002linear,alon2016sign,weller2026limit}.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.98\textwidth]{figures/fig1_architecture.pdf}
-  \vspace{-0.16in}
-  \caption{Architecture of \textsc{HT-MEM v4.2.1}. \textbf{Top:} Frozen single-vector documents $V \in \mathbb{S}^{N \times d}$ sit in a capacity-balanced tree ($L{=}32$, 93--99\% fill) built by a 3-tier \texttt{auto} partitioner ($N{<}4\text{k}$ bal.\ $k$-means; $4\text{k}$--$100\text{k}$ \texttt{SoftBand}; ${\ge}100\text{k}$ \texttt{Strict}) with disjoint ($0.0000$ drift) or unlabeled staged growth. \textbf{Bottom Left:} Shared $O(1)$ Prototype-Token Cross-Attention $f_\theta(H_q, c_v)$ ($\|\Delta\|_2 \le 0.85$) synthesizes partition queries with zero cluster-ID weights. \textbf{Bottom Right:} Optional zero-param intra-leaf \textsc{SPLADE} scalpel (\cref{sec:exp_dual}).}
+  \vspace{-0.15in}
+  \caption{Unified \textsc{HT-MEM v5.0} architecture. \textbf{(1) Frozen Balanced Leaf Substrate:} Frozen single vectors $V \in \mathbb{S}^{N \times d}$ are partitioned once ($L{=}32$, 3-tier \texttt{auto} \texttt{BalEmeans}, $1.20\times$ overlap, $93$--$99\%$ free-slot fill) with disjoint ($0.0000$ drift) or unlabeled staged growth, yielding free $O(1)$ leaf-sibling negatives (\texttt{IntraNeg8}) and precomputed \texttt{leaf\_local} \textsc{SPLADE} scalpel matrices. \textbf{(2) Two Complementary $O(1)$ Heads} ($\|\Delta\|_2 \le 0.85$): prototype-conditioned \texttt{CrossAttn} (\texttt{v4.2.1}) breaks the $d$-rank cap on \textsc{LIMIT}, while \texttt{PolyTree-32} (\texttt{v5.0} default) drives $+2.6$--$5.0\%\text{p}$ gains on real retrieval. \textbf{(3) Two Zero-Retrain Backends} sharing identical weights: Path~A (\texttt{PolyTree-32} tree, pure-Rust \texttt{.htmem/}) for $\le 50\text{k}$ dual-modal/continual streams, and Path~B (\texttt{HNSW-Poly32}) for unclustered specialist domains and $N \ge 100\text{k}$ scale.}
   \label{fig:arch}
   \vspace{-0.12in}
 \end{figure*}
 
-Pure-dense \textsc{HT-MEM v4.2.1} (\cref{fig:arch}) leaves single-vector documents \textbf{100\% frozen} in a balanced tree and applies a \textbf{single shared $O(1)$-parameter Prototype-Token Cross-Attention operator} $f_\theta(H_q, c_v)$ to frozen geometric prototypes $c_v \in \mathbb{S}^{d-1}$.
-Synthesizing partition-specific queries $q_v = f_\theta(H_q, c_v)$ solely from query tokens $H_q$ and frozen prototypes lifts rank up to $\min(B(d{+}1), m, N)$ with \emph{zero} document re-embedding, \emph{zero} cluster-ID weights ($388.7\text{K}$ params on \texttt{bge-small}, invariant to $N, B$), and \emph{exact subtree invariance} under disjoint domain insertion.
+Existing alternatives trade one bottleneck for another.
+Multi-vector engines (\textsc{ColBERTv2/PLAID}, \citealt{santhanam2022colbertv2,santhanam2022plaid}; \textsc{CITADEL}, \citealt{li2023citadel}) pay $10\times$--$50\times$ per-token storage and full re-indexing.
+Freezing documents avoids re-embedding, but flat query adapters (\textsc{ADORE}, \citealt{zhan2021adore}; \textsc{Query-LoRA}, \citealt{hu2022lora}; \textsc{Search-Adaptor}, \citealt{yoon2024searchadaptor}) stay rank-capped and rely on flat-corpus negative mining; multi-view \textsc{Poly-Encoders} \citep{humeau2020poly} explode to $O(mN)$ full scans ($157.6\text{ms/q}$ at $200\text{k}$); and ID-bound trees (\textsc{EHI}, \citealt{kumar2024ehi}; \textsc{ReTreever}, \citealt{gupta2026retreever}) tie split weights to fixed node IDs and collapse on unseen domains.
 
-Our contributions pair a pure-dense core with an isolated dual-modal extension and rigorous fair auditing:
-\begin{enumerate}[leftmargin=*,itemsep=0.8pt,topsep=1.5pt]
-  \item \textbf{Theory (\cref{sec:theory}).} Theorem~\ref{thm:blockrank} ($B$-fold sign-rank separation over frozen $V$, delimited from pruning in Remark~\ref{rem:pruning}), Lemma~\ref{lem:lip} (finite $\Lip(f_\theta)$ via $\|\Delta\|_2 \le 0.85$), and Theorem~\ref{thm:zero_forgetting} (exact subtree invariance + scale-independent $W_1$ guarantee).
-  \item \textbf{Method (\cref{sec:method}).} Shared $O(1)$ \texttt{TextE2E-O1} atop 3-tier \texttt{auto} \texttt{BalEmeans} \citep{bessa2026emeans}, zero-RAM free-slot fill ($93$--$99\%$), and disjoint/staged dynamic growth.
-  \item \textbf{Fair Pure-Dense Verification (\cref{sec:exp_limit,sec:exp_continual,sec:exp_scale}).} Under \texttt{LEAKAGE=0} and uniform \texttt{bs=1} CPU timing against \textsc{QLoRA 389K}, fair \textsc{Search-Adaptor}, symmetric \textsc{ReTreever-CA}, \textsc{Poly-32}, and two-stage rerankers: unmasked rank lifting on 3-seed \textsc{LIMIT-full} $d{=}128$ ($\text{HardR}{=}150{>}128$, $\text{R@10}$ $p \le 0.016$), $0.2247$ ($2.88\text{ms}$ idx / $17.38\text{ms}$ E2E) on 5-seed \textsc{HERB 3A}, $0.7000$ ($+5.37\%\text{p}$) on \textsc{LegalBench-RAG}, $0.000000$ $T_1$ subtree drift on $T_1{\to}T_2{\to}T_3$, and $36.37\text{s}$ 1M \textsc{MS MARCO} builds---plus honest reporting of losses on tiny ($N{=}609$/$3.6\text{k}$), unclustered (\textsc{FiQA}), and unbottlenecked ($d{=}384$) regimes.
-  \item \textbf{Isolated Dual Extension (\cref{sec:exp_dual}).} Against fixed-CSR \textsc{Sup-Hybrid}, an intra-leaf \textsc{SPLADE} scalpel hits \#1 on 5-seed \textsc{HERB 3A} ($0.2599$, $+7.57\%\text{p}$ over \textsc{Sup-Hybrid}, $+2.93\%\text{p}$ over \textsc{Poly-32}, $5/5$ seeds, $p \le 0.013$) at $1.55\times$--$2.17\times$ faster index scoring, and beats \textsc{Sym-All12} on $4/4$ corpora ($0\text{s}$ dense re-embed).
+We resolve these trade-offs with \textbf{\textsc{HT-MEM v5.0}} (\cref{fig:arch}), pairing one \emph{100\% frozen balanced leaf substrate} with \emph{two complementary $O(1)$ bounded-residual query heads} and \emph{two zero-retrain serving backends sharing identical trained weights}.
+Partitioning frozen single vectors once into balanced semantic leaves ($L{=}32$) creates two free geometric primitives: \textbf{\texttt{IntraNeg8}} ($O(1)$ leaf-sibling hard negatives with zero offline mining) and a precomputed \textbf{\texttt{leaf\_local} \textsc{SPLADE} scalpel} shared across both backends.
+Our contributions establish a unified operating map:
+\begin{enumerate}[leftmargin=*,itemsep=0.4pt,topsep=1pt]
+  \item \textbf{Theory \& Two Complementary $O(1)$ Heads (\cref{sec:theory,sec:heads}).} Theorem~\ref{thm:blockrank} ($B$-fold sign-rank lifting over frozen $V$), Lemma~\ref{lem:lip} ($\Lip(\pi) \le 40/3$ via $\|\Delta\|_2 \le 0.85$ for \emph{both} heads), and Theorem~\ref{thm:zero_forgetting} ($0.000000$ subtree invariance). Unmasked \textsc{LIMIT-full} ($d{=}128$) shows why both heads exist: \texttt{CrossAttn} breaks $\text{HardR}{=}150{>}128$ ($p \le 0.016$) while query-only \texttt{PolyTree-32} collapses ($\text{cos}{=}1.00$), yet \texttt{PolyTree-32} beats \texttt{CrossAttn} by $+2.6$--$5.0\%\text{p}$ ($p \le 0.0006$) everywhere on real retrieval at $1.5\times$--$3.4\times$ faster index latency.
+  \item \textbf{Path~A --- Self-Contained \texttt{PolyTree-32} Tree (\cref{sec:exp_patha}).} Wins $\le 50\text{k}$ dual-modal retrieval (\textsc{HERB 3A} \#1 at $0.2939, 1.36\text{ms}$, $+10.81\%\text{p}$ vs.\ \textsc{Sup-Hybrid}), continual unseen streams ($0.3189$ Pure / $0.3505$ Dual, $0.000000$ drift; $+5.24\%\text{p}$ vs.\ \textsc{HNSW} Dual at $13.1\times$ faster idx), $4/4$ \textsc{Sym-LoRA} suites ($0\text{s}$ re-embed), and pure-Rust Metal serving ($100\%$ parity, $7.10\text{ms/q}$).
+  \item \textbf{Path~B --- Zero-Retrain \texttt{HNSW-Poly32} Companion (\cref{sec:exp_pathb,sec:exp_scale}).} Reusing identical \texttt{IntraNeg8} weights and \texttt{leaf\_local} scalpel cures every \texttt{v4.2.1} specialist drop (\textsc{FiQA} $0.4251$, \textsc{NFCorpus} $0.3807$, \textsc{CoSQA-Unique} $0.8193$, \textsc{LegalBench} $0.7119$) and wins the $200\text{k}$ \textsc{HotpotQA} crossover ($0.5474$ at $4.56\text{ms}$, $34.6\times$ faster than full-scan \textsc{Poly-32}, $p{=}0.0016$).
+  \item \textbf{Fair Auditing \& Honest Boundaries (\cref{sec:exp,sec:conclusion}).} Fixed \texttt{CSR @ CSR} baselines, \texttt{LEAKAGE=0}, uniform \texttt{bs=1} 4T CPU timing, \texttt{IntraNeg8} donor attribution, \textsc{CoSQA} duplicate-tie auditing, and explicit disclosure of every regime where flat adapters, \textsc{HNSW}, or GPU offload dominate.
 \end{enumerate}
 
 \section{Related Work}
 
-\paragraph{Single-Vector Limits \& Multi-Vector Retrieval.}
-Sign-rank lower bounds \citep{forster2002linear,alon2016sign} underpin \textsc{LIMIT} \citep{weller2026limit}, proving flat bi-encoders hit a dimensional ceiling.
-Multi-vector indices (\textsc{ME-BERT}, \citealt{luan2021mebert}; \textsc{ColBERT/v2/PLAID}, \citealt{khattab2020colbert,santhanam2022colbertv2,santhanam2022plaid}; \textsc{CITADEL}, \citealt{li2023citadel}) escape via per-token document storage.
-\textsc{MUVERA} \citep{jayaram2024muvera} compresses multi-vector documents into partitioned encodings; \textsc{HT-MEM} is its dual, keeping frozen single-vector documents untouched while expanding the \emph{query} per partition.
-\textsc{Poly-Encoders} \citep{humeau2020poly} form $m$ global query views over $O(mN)$ scans; \textsc{HT-MEM} uses frozen prototypes for $O(\log N)$ active compute.
+\paragraph{Single-Vector Limits, Multi-View \& Multi-Vector Retrieval.}
+Sign-rank lower bounds \citep{forster2002linear,alon2016sign} underpin \textsc{LIMIT} \citep{weller2026limit}.
+Multi-vector engines (\textsc{ME-BERT}, \citealt{luan2021mebert}; \textsc{ColBERTv2/PLAID}, \citealt{khattab2020colbert,santhanam2022colbertv2,santhanam2022plaid}; \textsc{CITADEL}, \citealt{li2023citadel}) pay $10\times$--$50\times$ storage, while \textsc{MUVERA} \citep{jayaram2024muvera} compresses multi-vector documents into partitioned encodings; \textsc{HT-MEM} is its query-side dual over frozen single vectors.
+\textsc{Poly-Encoders} \citep{humeau2020poly} form $m$ query views over $O(mN)$ scans; \textsc{HT-MEM v5.0} equips a bounded multi-view head with tree-native \texttt{IntraNeg8} and dual tree/\textsc{HNSW} serving \citep{malkov2020hnsw,douze2024faiss}.
 
 \paragraph{Learned Trees, Continual IR \& Balanced Partitioning.}
-Neural trees (\textsc{TDM}, \citealt{zhu2018tdm}; \textsc{Parabel}, \citealt{prabhu2018parabel}; \textsc{XR-Transformer}, \citealt{zhang2021xrtransformer}; \textsc{CascadeXML}, \citealt{kharbanda2022cascadexml}; \textsc{EHI}, \citealt{kumar2024ehi}; \textsc{ReTreever}, \citealt{gupta2026retreever}) bind split weights to fixed IDs ($O(2^D d)$ params) and fail on unseen domains.
-Generative indices (\textsc{DSI}, \citealt{tay2022dsi}; \textsc{IncDSI}, \citealt{kishore2023incdsi}; \textsc{DSI++}, \citealt{mehta2023dsipp}), continual dense models (\textsc{L2R}, \citealt{cai2023l2r}), and LLM trees (\textsc{RAPTOR}, \citealt{sarthi2024raptor}; \textsc{HippoRAG 2}, \citealt{gutierrez2025hipporag2}) add replay or LLM indexing cost, while query adapters (\textsc{ADORE}, \citealt{zhan2021adore}; \textsc{Search-Adaptor}, \citealt{yoon2024searchadaptor}) stay flat full-scan.
-\textsc{SPANN} \citep{chen2021spann} and \texttt{e-means} \citep{bessa2026emeans} inform our tree substrate; \textsc{SPLADE} \citep{formal2021splade} and block-max engines (\textsc{Seismic}, \citealt{bruch2024seismic}; \textsc{BMP}, \citealt{mallia2024bmp}) motivate \cref{sec:exp_dual}.
+ID-bound trees (\textsc{TDM}, \citealt{zhu2018tdm}; \textsc{Parabel}, \citealt{prabhu2018parabel}; \textsc{XR-Transformer}, \citealt{zhang2021xrtransformer}; \textsc{CascadeXML}, \citealt{kharbanda2022cascadexml}; \textsc{EHI}, \citealt{kumar2024ehi}; \textsc{ReTreever}, \citealt{gupta2026retreever}) bind split weights to fixed IDs ($O(2^D d)$ params) and fail on unseen domains.
+Generative indexes (\textsc{DSI}, \citealt{tay2022dsi}; \textsc{IncDSI}, \citealt{kishore2023incdsi}; \textsc{DSI++}, \citealt{mehta2023dsipp}), continual encoders (\textsc{L2R}, \citealt{cai2023l2r}), and LLM trees (\textsc{RAPTOR}, \citealt{sarthi2024raptor}; \textsc{HippoRAG 2}, \citealt{gutierrez2025hipporag2}) add replay or LLM cost, while query adapters (\textsc{ADORE}, \citealt{zhan2021adore}; \textsc{Search-Adaptor}, \citealt{yoon2024searchadaptor}) stay flat full-scan.
+\textsc{SPANN} \citep{chen2021spann} and \texttt{e-means} \citep{bessa2026emeans} inform our leaf substrate; \textsc{SPLADE} \citep{formal2021splade} and block-max engines (\textsc{Seismic}, \citealt{bruch2024seismic}; \textsc{BMP}, \citealt{mallia2024bmp}) motivate our precomputed \texttt{leaf\_local} scalpel.
 
 \section{Theoretical Analysis}
 \label{sec:theory}
 
-Let $\mathcal{D} = \{v_1, \dots, v_N\} \subset \mathbb{S}^{d-1}$ be a \textbf{100\% frozen} single-vector document index stored as rows of $V \in \mathbb{R}^{N \times d}$, and let $\mathcal{Q} = \{q_1, \dots, q_m\}$ be queries with token states $H_{q_i} \in \mathbb{R}^{L_q \times d}$ and relevance sign matrix $A \in \{-1, +1\}^{m \times N}$.
-A flat single-vector retriever maps each query to $u(q_i) \in \mathbb{R}^d$ via $S^{\text{flat}}_{i,j} = \langle u(q_i), v_j \rangle + \tau_i$.
-In contrast, a $B$-partition query-conditioned tree partitions $\mathcal{D}$ into $B$ disjoint subsets $\mathcal{C}_1, \dots, \mathcal{C}_B$ ($|\mathcal{C}_b| = n_b$, $\sum_b n_b = N$) with frozen prototypes $c_b \in \mathbb{S}^{d-1}$, and applies a shared functional $(H_{q_i}, c_b) \mapsto (u_b(q_i), \beta_{i,b}) \in \mathbb{S}^{d-1} \times \mathbb{R}$:
+Let $\mathcal{D} = \{v_1, \dots, v_N\} \subset \mathbb{S}^{d-1}$ be a \textbf{100\% frozen} single-vector index $V \in \mathbb{R}^{N \times d}$, and let queries $\mathcal{Q} = \{q_1, \dots, q_m\}$ have token states $H_{q_i} \in \mathbb{R}^{L_q \times d}$ and relevance signs $A \in \{-1, +1\}^{m \times N}$.
+Flat retrievers compute $S^{\text{flat}}_{i,j} = \langle u(q_i), v_j \rangle + \tau_i$.
+A $B$-partition tree partitions $\mathcal{D}$ into disjoint subsets $\mathcal{C}_1, \dots, \mathcal{C}_B$ ($|\mathcal{C}_b| = n_b$) with frozen prototypes $c_b \in \mathbb{S}^{d-1}$ and shared functional $(H_{q_i}, c_b) \mapsto (u_b(q_i), \beta_{i,b}) \in \mathbb{S}^{d-1} \times \mathbb{R}$:
 \begin{equation}
   S^{\text{tree}}_{i, j} = \langle u_b(q_i), v_j \rangle + \beta_{i,b}, \qquad \forall\, j \in \mathcal{C}_b.
   \label{eq:block_score}
 \end{equation}
-All full proofs (and a bounded-leaf associative conditioning remark, Proposition~\ref{prop:assoc}) appear in Appendix~\ref{app:proofs}.
+Full proofs and a bounded-leaf associative conditioning remark (Proposition~\ref{prop:assoc}) appear in Appendix~\ref{app:proofs}.
 
-\begin{theorem}[Block-Rank \& Sign-Rank Expressivity Separation Over Frozen Single-Vector Indexes]
+\begin{theorem}[Block-Rank \& Sign-Rank Separation Over Frozen Single Vectors]
 \label{thm:blockrank}
-Let $V \in \mathbb{R}^{N \times d}$ be any frozen single-vector document index and let $A \in \{-1,+1\}^{m \times N}$.
-\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
-  \item \emph{(Single-Vector Ceiling.)} Every flat score matrix $S^{\text{flat}} = U V^\top + \tau \mathbf{1}^\top$ satisfies $\rank(S^{\text{flat}}) \le d + 1$; thus no flat single-vector retriever realizes $A$ whenever $\signrank(A) > d + 1$.
-  \item \emph{(Partitioned Expressivity.)} Under a $B$-partition $\{\mathcal{C}_b\}_{b=1}^B$, the global score matrix $S^{\text{tree}}$ in \eqref{eq:block_score} satisfies
+Let $V \in \mathbb{R}^{N \times d}$ be any frozen single-vector index and $A \in \{-1,+1\}^{m \times N}$.
+\begin{enumerate}[leftmargin=*,itemsep=0.4pt,topsep=1pt]
+  \item \emph{(Single-Vector Ceiling.)} Every flat $S^{\text{flat}} = U V^\top + \tau \mathbf{1}^\top$ satisfies $\rank(S^{\text{flat}}) \le d + 1$; no flat retriever realizes $A$ if $\signrank(A) > d + 1$.
+  \item \emph{(Partitioned Expressivity.)} Under a $B$-partition $\{\mathcal{C}_b\}_{b=1}^B$, $S^{\text{tree}}$ in \eqref{eq:block_score} satisfies
   \begin{equation}
     \begin{aligned}
       \rank(S^{\text{tree}}) &\le \sum_{b=1}^{B} \min(d+1, n_b) \\
                              &\le \min\bigl(B(d+1),\, m,\, N\bigr).
     \end{aligned}
   \end{equation}
-  \item \emph{(Tight $B$-Fold Separation on Identical Frozen $V$.)} For any $d, B \ge 2$, suppose $N = Bd$ frozen documents are partitioned into $B$ leaves of size $n_b = d$ with full-rank local key matrices $V_{\mathcal{C}_b} \in \mathbb{R}^{d \times d}$ (holding a.s.\ for generic vectors on $\mathbb{S}^{d-1}$). Then there exists a family of relevance matrices $A \in \{-1, +1\}^{m \times Bd}$ with $\signrank(A) = \Omega(Bd)$ that \textbf{no} $d$-dim flat retriever can represent, yet $S^{\text{tree}}$ realizes $A$ exactly over the \emph{exact same frozen} $V$.
+  \item \emph{(Tight $B$-Fold Separation.)} For $d, B \ge 2$ and $N = Bd$ generic frozen vectors in $B$ full-rank leaves $V_{\mathcal{C}_b} \in \mathbb{R}^{d \times d}$, there exist matrices $A \in \{-1,+1\}^{m \times Bd}$ with $\signrank(A) = \Omega(Bd)$ impossible for any $d$-dim flat retriever yet realized exactly by $S^{\text{tree}}$ over identical frozen $V$.
 \end{enumerate}
 \end{theorem}
 
-\begin{remark}[Expressivity Upper Bound vs.\ Pruning Precondition]
+\begin{remark}[Partition Conditioning vs.\ Query-Only Views \& Pruning]
 \label{rem:pruning}
-Theorem~\ref{thm:blockrank} lifts rank without modifying $V$ whenever $d < \signrank(A)$.
-Under sublinear pruning ($k_b \ll B$, $O(k_b n_{\max} d)$ compute), realizing this gain also requires \emph{routing separability} between targets and prototypes $c_b$.
-On pure-dense \textup{\textsc{LIMIT-full}} (\cref{sec:exp_limit}), random-bag passages obey unmasked $\rank(S^{\text{tree}}) > d$ at $d{=}128$ (where $1.4\%$ pruning drops targets until widened to $5\%$--$25\%$), whereas at unbottlenecked $d{=}384 > n_{\text{test}}$, flat models outperform tree partitioning.
+Exceeding $\rank(S) > d{+}1$ over frozen $V$ requires \emph{document-side conditioning}: explicit partition-conditioned queries $q(x, c_b)$ (\texttt{CrossAttn}) or nonlinear view selection $\sum_m w_m(q, v_j)\langle y_m(q), v_j\rangle$ (\texttt{PolyTree-32}) with non-collapsed views.
+On combinatorial \textup{\textsc{LIMIT-full}} ($d{=}128$, \cref{sec:exp_limit}), query-only \texttt{PolyTree-32} views collapse ($\text{cos}{=}1.0000$, $\text{HardR}{=}128$), whereas \texttt{CrossAttn} breaks $\text{HardR}{=}150{>}128$ ($3/3$ seeds).
+Under sublinear pruning ($k_b \ll B$), gains further require routing separability; when $d > n_{\text{test}}$ ($d{=}384$) or $N \ge 100\text{k}$ unclustered passages, flat or graph candidate retrieval outperforms 2-level tree pruning.
 \end{remark}
 
-Next, consider a tree $\mathcal{T}(\mathcal{D})$ with deterministic frozen prototypes $c_v = \Psi(\{v_j : j \in \mathcal{C}_v\}) \in \mathbb{S}^{d-1}$ and our shared content-addressed operator $f_\theta(H_q, c_v)$ (\cref{sec:texte2e}) with \emph{zero} cluster-ID parameters.
-
-\begin{lemma}[Finite Lipschitz Continuity of $f_\theta$]
+\begin{lemma}[Unified Finite Lipschitz Continuity of Both $O(1)$ Heads]
 \label{lem:lip}
-For bounded parameters $\theta$ of \texttt{ResidualMLPExpert} ($\rho_{\text{mlp}}{=}0.50$) and \texttt{PrototypeTokenCrossAttention} with LayerNorm $\epsilon{>}0$, $\beta \in [1, 24]$, normalization floor $\epsilon_{\text{norm}}{=}10^{-12}$, and final radial clamp $\|\Delta_v\|_2 \le \rho_{\text{out}}{=}0.85 < 1$ (enforced in Python and Rust), $\|q_{\text{parent}} + \Delta_v\|_2 \ge 0.15 > 0$ ($\Lip(\pi) \le 40/3$) and $(H_q, c_v) \mapsto (u_v(q), r_v(q))$ is globally Lipschitz with finite constant $L_\theta = \Lip(f_\theta) < \infty$ strictly independent of $N$ and $B$.
+For bounded parameters $\theta$ of either \texttt{CrossAttn} ($q_v = \pi(q_{\text{parent}} + \Delta_v)$) or \texttt{PolyTree-32} ($y_m = \pi(q_{\text{cls}} + \Delta_m)$, $\beta \in [1, 32]$), with LayerNorm $\epsilon{>}0$, floor $\epsilon_{\text{norm}}{=}10^{-12}$, and radial clamp $\|\Delta\|_2 \le \rho_{\text{out}}{=}0.85 < 1$ (enforced in Python and Rust), every pre-normalized query obeys $\|q + \Delta\|_2 \ge 0.15 > 0$, yielding $\Lip(\pi) \le 40/3$ and finite $L_\theta = \Lip(f_\theta) < \infty$ strictly independent of $N$ and $B$.
 \end{lemma}
 
 \begin{theorem}[Subtree Invariance \& Scale-Independent Unseen-Domain Guarantee]
 \label{thm:zero_forgetting}
-Suppose an unseen domain $\mathcal{D}_{\text{new}}$ ($\mathcal{D}_{\text{old}} \cap \mathcal{D}_{\text{new}} = \emptyset$) is inserted online into $\mathcal{T}(\mathcal{D}_{\text{old}})$, spawning disjoint branches $\mathcal{B}_{\text{new}}$ without mutating prototypes or leaf centroids in $\mathcal{B}_{\text{old}}$.
-\begin{enumerate}[leftmargin=*,itemsep=0.5pt,topsep=1.5pt]
-  \item \emph{(Exact Subtree Invariance.)} All tensors in $\mathcal{B}_{\text{old}}$ incur $0.000000$ drift; for $q \in \mathcal{Q}_{\text{old}}$, $f_\theta$ yields bit-for-bit identical $\mathcal{B}_{\text{old}}$-scoped scores (union retrieval over $\mathcal{D}_{\text{old}} \cup \mathcal{D}_{\text{new}}$ still incurs standard distractor competition from added documents). Conversely, in any ID-bound router $\{\theta_b\}$, unseen branches $b \in \mathcal{B}_{\text{new}}$ receive zero positive gradients on $\mathcal{D}_{\text{old}}$ and strictly negative softmax suppression.
-  \item \emph{(Scale-Independent Structural Guarantee.)} For any $L_\ell$-Lipschitz surrogate loss $\ell \in [0, 1]$ over top-$k_b$ relative neighborhoods with distributions $P_{\text{old}}^{\text{rel}}, P_{\text{new}}^{\text{rel}}$,
+Suppose an unseen domain $\mathcal{D}_{\text{new}}$ ($\mathcal{D}_{\text{old}} \cap \mathcal{D}_{\text{new}} = \emptyset$) is inserted online into $\mathcal{T}(\mathcal{D}_{\text{old}})$, spawning disjoint branches $\mathcal{B}_{\text{new}}$ without mutating $\mathcal{B}_{\text{old}}$ prototypes, leaf centroids, or leaf sparse matrices.
+\begin{enumerate}[leftmargin=*,itemsep=0.4pt,topsep=1pt]
+  \item \emph{(Exact Subtree Invariance.)} All dense and sparse tensors in $\mathcal{B}_{\text{old}}$ incur $0.000000$ drift; for $q \in \mathcal{Q}_{\text{old}}$, both heads yield bit-for-bit identical $\mathcal{B}_{\text{old}}$-scoped scores (union retrieval incurs only standard distractor competition). Conversely, ID-bound routers $\{\theta_b\}$ monotonically suppress unseen branches $b \in \mathcal{B}_{\text{new}}$.
+  \item \emph{(Scale-Independent Structural Guarantee.)} For any $L_\ell$-Lipschitz loss $\ell \in [0, 1]$ over top-$k_b$ relative neighborhoods $P_{\text{old}}^{\text{rel}}, P_{\text{new}}^{\text{rel}}$,
   \begin{equation}
     \mathcal{R}_{\text{new}}(f_\theta) \;\le\; \mathcal{R}_{\text{old}}(f_\theta) + L_\ell L_\theta \, W_1\!\bigl(P_{\text{old}}^{\text{rel}},\, P_{\text{new}}^{\text{rel}}\bigr),
     \label{eq:w1_bound}
   \end{equation}
-  giving a qualitative structural guarantee independent of $N, B$, or disjoint document spaces (not a tight numerical certificate).
+  independent of $N, B$, or disjoint document coordinates.
 \end{enumerate}
 \end{theorem}
 
-\section{Method: Pure-Dense HT-MEM v4.2.1}
+\section{Unified HT-MEM v5.0 Architecture}
 \label{sec:method}
 
-\subsection{Capacity-Balanced Tree Geometry \& Dynamic Growth}
-\label{sec:tree}
+\subsection{Frozen Balanced Leaf Substrate \& Two Free Primitives}
+\label{sec:substrate}
 
-Naive recursive spherical $k$-means \citep{banerjee2005spherical} fills leaves to $49$--$58\%$ ($>40\%$ padding waste) and skews branch Gini to $0.58$.
-\textsc{HT-MEM v4.2.1} provides an immutable, capacity-balanced substrate:
-\textbf{3-Tier \texttt{auto} Partitioner.}
-Nodes dispatch by local size $n$:
-(i) $n < 4{,}096$ uses margin-adaptive balanced spherical $k$-means ($\text{max\_bias} = \text{clip}(0.45 \cdot \text{median}(\text{margin}),\, 0.004,\, 0.06)$), avoiding mini-batch overhead on tiny leaves;
-(ii) $4{,}096 \le n < 100{,}000$ uses \texttt{BalEmeans-SoftBand} \citep{bessa2026emeans} ($[0.70, 1.35], u{=}0.005, 5$ epochs) to preserve cluster geometry; and
-(iii) $n \ge 100{,}000$ uses \texttt{BalEmeans-Strict} ($[1.0, 1.0]$) so 1M builds keep Gini $0.052$ and outpace CPU $k$-means (\cref{sec:exp_scale}).
-\textbf{Overlap \& Zero-RAM Free-Slot Fill.}
-Bottom-margin root boundary docs replicate at $1.20\times$.
-Unused leaf slots ($32 - n_\ell, L{=}32$) are filled at \emph{zero extra RAM/FLOPs} with highest-cosine sibling docs, raising fill to $93$--$99\%$ and cutting dense RAM $39$--$66\%$; each branch stores $P{=}6$ frozen sub-prototypes $\{c_{b,p}\}_{p=1}^P$ and summary $c_b$.
-\textbf{Dynamic Branch Creation.}
-Without retraining, \emph{Disjoint Dynamic} (\texttt{spawn\_new\_branches\_from\_docs}) places incoming domain batches into fresh branches $\mathcal{B}_{\text{new}}$ with literal \textbf{$0.000000$ drift} on all existing prototypes and leaf centroids.
-When boundaries are unknown, unlabeled \emph{Online Dynamic Staged} (\texttt{stage\_novel\_docs=True}) buffers novel docs below $\tau_{\text{nov}}$ before flushing coherent clusters into new branches, cutting Stage 3 leaves $-51\%$ ($2{,}967{\to}1{,}459$) and $T_1$-scoped drift $6.4\times$ (\cref{sec:exp_continual}).
+Naive spherical $k$-means \citep{banerjee2005spherical} fills leaves to $49$--$58\%$ with Gini up to $0.58$.
+\textsc{HT-MEM v5.0} builds one immutable balanced tree over frozen $V \in \mathbb{S}^{N \times d}$ via a \textbf{3-Tier \texttt{auto} Partitioner}: (i) $n < 4{,}096 \to$ margin-adaptive balanced spherical $k$-means; (ii) $4{,}096 \le n < 100{,}000 \to$ \texttt{BalEmeans-SoftBand} \citep{bessa2026emeans} ($[0.70, 1.35], u{=}0.005, 5$ epochs); and (iii) $n \ge 100{,}000 \to$ \texttt{BalEmeans-Strict} ($[1.0, 1.0]$) for fast 1M builds (Gini $0.052$).
+Quantile cosine-margin root overlap replicates boundary docs at $1.20\times$, and zero-RAM free-slot fill populates unused slots in $L{=}32$ leaves with top-cosine siblings ($93$--$99\%$ fill, $39$--$66\%$ lower dense RAM); each branch stores $P{=}6$ frozen sub-prototypes $\{c_{b,p}\}$ and summary $c_b$.
+Online updates support \emph{Disjoint Dynamic} ($0.000000$ drift) and unlabeled \emph{Online Staged} (\texttt{stage\_novel\_docs=True}, buffering docs below $\tau_{\text{nov}}$ before flushing coherent branches, cutting Stage~3 leaves $-51\%$ and $T_1$-scoped drift $6.4\times$).
 
-\subsection{\texorpdfstring{$O(1)$ Content-Addressed Conditioning (\texttt{TextE2E-O1})}{O(1) Content-Addressed Conditioning (TextE2E-O1)}}
-\label{sec:texte2e}
-
-\paragraph{Prefix-Cached Top-$K$ Query LoRA.}
-We freeze 100\% of document vectors and the lower $L{-}K$ query layers, attaching rank-$r$ LoRA \citep{hu2022lora} ($K{=}3$ on \texttt{bge-small}, $K{=}2$ on \texttt{EG2-271M}; $r{=}12, \alpha{=}24$) only to $(q, k, v, o)$ of the top $K$ layers.
-Caching lower states $H_{\text{pre}}$ skips backprop through $75$--$92\%$ of the Transformer, emitting token states $H_q \in \mathbb{R}^{L_q \times d}$ and pooled unit vector $q_{\text{cls}} \in \mathbb{S}^{d-1}$.
-
-\paragraph{Shared Prototype-Token Cross-Attention.}
-A norm-clamped \texttt{ResidualMLPExpert} produces $q_0 = \text{norm}(q_{\text{cls}} + \text{clamp}_{0.50}(\text{MLP}(q_{\text{cls}})))$.
-For any node $v$ with frozen prototype $c_v$ (query-weighted mixture of $P{=}6$ sub-prototypes at root; leaf centroid $c_{b,\ell}$ at leaves), one shared operator $f_\theta$ forms $H_{\text{space}} = \text{norm}(H_q + 0.3\,W_{\uparrow}\silu(W_{\downarrow}\text{LN}(H_q)))$, token salience $s_{\text{sal}} = \text{MLP}_{\text{sal}}(\text{LN}(H_q))$, geometric affinities $g_{v,t} = \langle h_{\text{space}, t}, c_v \rangle$, and attention weights
-\begin{equation}
-  \begin{aligned}
-    A_{v,t}^{(h)} &= \softmax_t\!\bigl(\tilde{a}_{v,t}^{(h)}\bigr), \\
-    \tilde{a}_{v,t}^{(h)} &= \frac{\langle W_Q^{(h)}\text{LN}(c_v), W_K^{(h)}\text{LN}(h_t) \rangle}{\sqrt{d_h}} + \beta g_{v,t} + s_{\text{sal}, t}.
-  \end{aligned}
-\end{equation}
-The bounded node update sets $\text{geo\_ctx}_v = \text{norm}(\bar{A}_v H_{\text{space}})$, $\Delta_v = \text{clamp}_{0.85}(\gamma_{\text{geo}}\,\text{geo\_ctx}_v + \gamma_{\text{proj}}\,\text{clamp}_{0.55}(W_O A_v V_q))$, and $q_v = \text{norm}(q_{\text{parent}} + \Delta_v)$, strictly enforcing Lemma~\ref{lem:lip}.
-Top-$k_b$ branches route to top-$k_\ell$ leaves via anchored cosine + token--prototype MaxSim, where the \emph{exact same} $f_\theta$ synthesizes leaf queries $q_{b,\ell}$ scored via packed \texttt{bmm} against frozen leaf keys $K_\ell \in \mathbb{R}^{L \times d}$.
-
-\paragraph{Training, Negative-Scoring Ablation \& $O(1)$ Scaling.}
-We train jointly with root/leaf cross-entropy, frozen-query anchoring, and hybrid multi-positive contrastive loss combining decoupled InfoNCE \citep{yeh2022dcl} and log-sum-exp InfoNCE \citep{khosla2020supcon}.
-Default \textsc{v4.2.1} uses \emph{branch-conditioned negative scoring} (\texttt{own\_leaf\_neg\_scoring=False}) and non-zero gate initialization ($\gamma_{\text{geo}}{=}0.20, \gamma_{\text{proj}}{=}0.50$): we also implemented and ablated \texttt{own\_leaf\_neg\_scoring=True} on 5-seed \textsc{HERB 3A}, where scoring negatives against each negative's own leaf centroid significantly degraded unseen-product generalization ($-2.76\%\text{p}, p{=}0.0010, 0/5$ seeds Pure-Dense; $-3.90\%\text{p}$ Dual-LID), confirming why branch-conditioned scoring is retained.
-Trainable parameters scale strictly as $O(H + d)$, invariant to $N, B$: $388.7\text{K}$ on \texttt{bge-small} ($33\text{M}, K{=}3$), $703.6\text{K}$ on \texttt{EG2} ($271\text{M}, K{=}2$; $765.0\text{K}$ at $K{=}3$), and $3.92\text{M}$ ($0.052\%$) on an $8\text{B}$ backbone (Appendix~\ref{app:params}).
-
-\subsection{Optional Extension: Single-Tree Dual-Modal SPLADE Scalpel}
-\label{sec:dual}
-
-When a frozen sparse encoder (\texttt{KURE-Sparse-nano}) is also available, we evaluate an optional extension strictly against fixed-CSR \textbf{100\% Frozen Hybrid} and \textbf{100\% Supervised Hybrid (\textsc{Query-LoRA} + \textsc{KURE-Sparse})} (\cref{sec:exp_dual}).
-Keeping dense tree geometry 100\% decoupled ($\beta{=}0$), we attach per-leaf sparse CSR matrices to the identical $32$-doc leaves and apply a zero-parameter intra-leaf scalpel matching Python and Rust identically:
+This frozen leaf substrate provides \textbf{two free geometric primitives} with zero re-embedding:
+\textbf{(1) Tree-Native $O(1)$ Leaf-Sibling Hard Negatives (\texttt{IntraNeg8}):} per training query, we look up up to $4$ leaves containing positives $\mathcal{P}_q$ via \texttt{doc\_to\_leaves} and sample up to $8$ non-positive siblings in $O(1)$ (replacing $8$ random negatives alongside frozen-dense hard negatives), injecting fine-grained local contrasts with zero offline ANN/BM25 mining.
+\textbf{(2) Precomputed \texttt{leaf\_local} \textsc{SPLADE} Scalpel (\texttt{doc\_scalpel\_csr}):} keeping dense geometry $100\%$ decoupled ($\beta{=}0$), attaching frozen \texttt{KURE-Sparse-nano} keys applies zero-parameter intra-leaf residual subtraction or local-IDF lift (bit-identical in Python and Rust):
 \begin{equation}
   \begin{aligned}
     \tilde{x}^{\text{res}}_{i,t} &= \max\bigl(0,\, x_{i,t} - \gamma \bar{x}_{\ell,t}\bigr), \\
-    \tilde{x}^{\text{lidf}}_{i,t} &= x_{i,t}\!\left(1 + \gamma \frac{\log\max(1,\, n_\ell / \text{df}_{\ell,t})}{\log\max(2,\, n_\ell)}\right).
+    \tilde{x}^{\text{lidf}}_{i,t} &= x_{i,t}\!\left(1 + \gamma \frac{\log\max(1,\, n_\ell / \mathrm{df}_{\ell,t})}{\log\max(2,\, n_\ell)}\right).
   \end{aligned}
   \label{eq:scalpel}
 \end{equation}
-An $O(1)$ \texttt{ConfidenceAdaptiveModalityGate} ($9.5\text{K}$--$18.7\text{K}$ params) predicts query-specific $(\alpha_{\text{route}}, \alpha_s) \in (0,1)^2$ from $(q_0$, sparse stats, live margins$)$ to fuse $(1-\alpha_s)\,\zscore(s^{\text{dn}}_\ell) + \alpha_s\,\zscore(s^{\text{sp}}_\ell)$.
+Precomputed once from the balanced leaves, \texttt{doc\_scalpel\_csr} transfers identically to \emph{both} serving backends.
+
+\subsection{\texorpdfstring{Two Complementary $O(1)$ Bounded-Residual Heads}{Two Complementary O(1) Bounded-Residual Heads}}
+\label{sec:heads}
+
+Both heads share a prefix-cached Top-$K$ Query LoRA encoder \citep{hu2022lora} ($K{=}3$ on \texttt{bge-small}/\texttt{SimCSE-BERT}, $K{=}2$ on \texttt{EG2-271M}; $r{=}12, \alpha{=}24$, skipping backprop through $75$--$92\%$ of layers) emitting content-masked $H_q \in \mathbb{R}^{L_q \times d}$ and unit $q_{\text{cls}} \in \mathbb{S}^{d-1}$, scaling strictly as $O(H{+}d)$ independent of $N, B$ (Appendix~\ref{app:params}).
+
+\paragraph{Head 1: \texttt{CrossAttn} (\texttt{v4.2.1}, $q(x, c_\ell)$).}
+Applies shared Prototype-Token Cross-Attention $f_\theta(H_q, c_v)$ ($388.7\text{K}$ on \texttt{bge-small}) to frozen prototypes $c_b, c_{b,\ell}$ with $\|\Delta_v\|_2 \le 0.85$ (Appendix~\ref{app:proofs}), retained for rank-bottlenecked combinatorial retrieval ($d < \signrank(A)$).
+
+\paragraph{Head 2: \texttt{PolyTree-32} (\texttt{MultiViewTreeHead}, \texttt{v5.0} Default).}
+Generates $M{=}32$ bounded residual query views via learned codes $C \in \mathbb{R}^{M \times d}$ attending over $H_q$ ($4$ heads, $d_{\text{attn}}{=}128$; $321.0\text{K}$ on \texttt{bge-small}, $568.3\text{K}$ on \texttt{EG2}, $642.1\text{K}$ on \texttt{SimCSE-BERT}):
+\begin{equation}
+  \begin{aligned}
+    A &= \softmax\!\bigl((W_Q\text{LN}(C))(W_K\text{LN}(H_q))^\top / \sqrt{d_h}\bigr), \\
+    \Delta_m &= \phi_{0.85}\!\bigl(\gamma_c\,\phi_{0.65}((W_O A V_q)_m)\bigr), \\
+    y_m &= \pi(q_{\text{cls}} + \Delta_m) \in \mathbb{S}^{d-1}, \quad \|\Delta_m\|_2 \le 0.85,
+  \end{aligned}
+  \label{eq:polytree_views}
+\end{equation}
+with $\phi_\rho(z) = z \min(1, \rho / \max(\|z\|_2, 10^{-8}))$ and $\gamma_c \in [0, 2]$, strictly enforcing $\|\Delta_m\|_2 \le 0.85$ (Lemma~\ref{lem:lip}).
+Every candidate $v \in \mathbb{S}^{d-1}$ (sub-prototypes $c_{b,p}$, leaf centroids $c_{b,\ell}$, leaf keys, or \textsc{HNSW} candidates) shares one scoring operator with learnable $\beta \in [1, 32]$:
+\begin{equation}
+  s(q, v) = \sum_{m=1}^{M} \softmax_m\bigl(\beta \langle y_m, v \rangle\bigr)\,\langle y_m, v \rangle,
+  \label{eq:polytree_score}
+\end{equation}
+and root branch logit $r_b = \frac{1}{16}\log\sum_{p=1}^P \exp(16\, s(q, c_{b,p}))$.
+
+\paragraph{Pure InfoNCE + \texttt{IntraNeg8} + Detached Dual Gate.}
+Eliminating \texttt{v4.2.1}'s overfitting $\mathcal{L}_{\text{root}}/\mathcal{L}_{\text{leaf}}$ CE and untrained \texttt{path\_weight} (\texttt{poly\_pure\_nce=True}, \texttt{poly\_route\_bonus=0}), Pure-Dense optimizes only hybrid multi-positive InfoNCE ($0.5$ decoupled \citealt{yeh2022dcl} $+ 0.5$ LSE \citealt{khosla2020supcon}) with \texttt{IntraNeg8} plus anchor loss $\lambda_{\text{anc}}(1 - \langle q_{\text{cls}}, q_{\text{frozen}} \rangle)$.
+In Dual-Modal mode, an $O(1)$ \texttt{ConfidenceAdaptiveModalityGate} ($9.5\text{K}$--$18.7\text{K}$ params) predicts $(\alpha_{\text{route}}, \alpha_s)$ from $(q_{\text{cls}}, \text{sparse stats}, \text{live margins})$ to fuse $(1-\alpha_s)\zscore(s^{\text{dn}}) + \alpha_s\zscore(s^{\text{sp}})$ under $0.40\,\mathcal{L}_{\text{NCE}}^{\text{dn}} + 0.60\,\mathcal{L}_{\text{NCE}}^{\text{joint}}$; branch-rescue supervision feeds \textbf{detached} dense logits $r^{\text{dn}}.\texttt{detach()}$ so route gradients never corrupt dense multi-view geometry.
+
+\subsection{Two Zero-Retrain Serving Backends (Identical Weights)}
+\label{sec:backends}
+
+Because \eqref{eq:polytree_score} scores any unit vector $v \in \mathbb{S}^{d-1}$, one trained \texttt{HTMemEngine} serves immediately on two zero-retrain backends:
+\textbf{Path~A (\texttt{PolyTree-32} Tree)} beam-routes top-$k_b$ branches (with optional sparse branch rescue) to top-$k_\ell$ packed leaves ($L{=}32$), scores leaf keys, \texttt{leaf\_local} CSR rows, and staged novel docs, and exports via merged LoRA ($W_{\text{merged}} = W + \frac{\alpha}{r}BA$) to pure-Rust \texttt{.htmem/} bundles (optimal for $\le 50\text{k}$ dual-modal, continual streams, fast builds, local serving).
+\textbf{Path~B (\texttt{HNSW-Poly32} Companion, \texttt{HNSWMultiViewIndex})} constructs directly from the engine (\texttt{from\_engine}, $0\text{s}$ retrain) via \textsc{FAISS} \texttt{IndexHNSWFlat} ($M{=}32, \text{efC}{=}128$): Stage-1 fetches top-$K_1$ candidates via \texttt{poly\_self\_cls} or \texttt{frozen\_dense}, and Stage-2 re-scores with the exact \texttt{IntraNeg8}-trained \texttt{MultiViewTreeHead} and precomputed \texttt{leaf\_local} \texttt{doc\_scalpel\_csr} (optimal for unclustered specialist domains and $N \ge 100\text{k}$).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig2_theory_and_continual.pdf}
+  \vspace{-0.15in}
+  \caption{\textbf{(a) 3-Seed Unmasked \textsc{LIMIT-full} ($d{=}128$, Zero SPLADE):} Leaf-conditioned \texttt{CrossAttn} (\texttt{v4.2.1}) breaks the linear cap ($\text{HardR}{=}150{>}128$ in $3/3$ seeds, $\text{R@10}{=}0.1111, p \le 0.016$), while query-only \texttt{PolyTree-32} views collapse ($\text{cos}{=}1.00, \text{HardR}{=}128$). \textbf{(b) 5-Seed \textsc{HERB 3A} Pareto ($38.5\text{k}$, 4T CPU \texttt{idx\_1q}):} \texttt{v5.0 PT32 Pure} ($0.2575$ at $0.65\text{ms}$) and \texttt{PT32 Dual LID} ($0.2939$ at $1.36\text{ms}$, \#1 overall) strictly dominate \texttt{v4.2.1}, \textsc{Poly-32}, \textsc{Two-Stage}, \textsc{Sup-Hybrid}, and \texttt{HNSW-Poly32 Dual}. \textbf{(c) 5-Seed \textsc{HERB} $T_1{\to}T_2{\to}T_3$ Continual Stream ($0$ Retrain):} \texttt{PT32 Disjoint Dual} ($0.3505, 1.19\text{ms}$, $0.0000$ drift) and \texttt{Online Staged Dual} ($0.3491$) crush \texttt{HNSW Online Dual} ($0.3051$, $+5.24\%\text{p}$ at $13.1\times$ faster idx), while \texttt{PT32 Disjoint Pure} ($0.3189, 0.51\text{ms}$) ties 100\% \textsc{Poly-32} at $3.16\times$ faster idx.}
+  \label{fig:theory_cont}
+  \vspace{-0.11in}
+\end{figure*}
 
 \section{Experiments}
 \label{sec:exp}
 
-\subsection{Protocol, Fair Timing, Modality Separation \& Baselines}
+\subsection{Protocol, Fair Timing \& Anti-Confounder Audits}
 \label{sec:exp_proto}
 
-\paragraph{Protocol \& Baselines.}
-Every run enforces runtime-verified \texttt{LEAKAGE=0} on query IDs and normalized texts, selecting all checkpoints, calibration, and scalpels strictly on \texttt{val}.
-All sparse/hybrid baselines use a true \textbf{\texttt{CSR @ CSR} inverted index} (\texttt{doc\_sp.T.tocsr()}, exact within $\le 4.58{\times}10^{-5}$), and CPU timings use an identical \texttt{bs=1} 4-thread loop reporting index latency (\texttt{idx\_1q}) and end-to-end latency (\texttt{e2e\_1q}).
-\textbf{\cref{sec:exp_limit,sec:exp_continual,sec:exp_scale} are 100\% Pure-Dense (zero sparse signals)}; \textbf{\cref{sec:exp_dual} isolates the Dual-Modal SPLADE extension}.
-Across 8 real corpora ($46$ to $1\text{M}$ docs: \textsc{LIMIT}, \textsc{HERB}, \textsc{MultiHop-RAG}, \textsc{HippoCamp}, \textsc{LegalBench-RAG}, \textsc{FiQA}, \textsc{NFCorpus}, \textsc{CoSQA}/\textsc{CoSQA-Unique}, \textsc{MS MARCO}+\textsc{DL19}; citations \& splits in Appendix~\ref{app:params}), we compare against \textsc{Param-Matched QLoRA} ($389\text{K}$), corpus-regularized \textsc{Search-Adaptor} ($\mathcal{L}_{\text{rec}}, \alpha \le 0.5$), symmetric tied-weight \textsc{ReTreever-CA}, \textsc{Poly-32}, and two-stage \textsc{Top-$K \to$ Poly-32} rerankers using two-sided paired bootstrap ($n_{\text{boot}}{=}10{,}000$).
+All runs execute \textsc{HT-MEM v5.0} under runtime-verified \texttt{LEAKAGE=0} (zero query ID/text overlap; val-only checkpoint, alpha, and scalpel selection), fixed \textbf{\texttt{CSR @ CSR}} inverted-index sparse scoring (\texttt{doc\_sp.T.tocsr()}, exact within $\le 4.58{\times}10^{-5}$), uniform \texttt{bs=1} 4-thread CPU timing (\texttt{idx\_1q} and \texttt{e2e\_1q}), strictly unmasked $100\%$-matrix rank auditing, and two-sided paired bootstrap ($n_{\text{boot}}{=}10{,}000$).
+Lemma~\ref{lem:lip} holds on 100\% of seeds ($\max\|\Delta\|_2 \in [0.39, 0.56] \le 0.85$).
+Across 10 real corpora ($46$ to $1\text{M}$ docs; full splits in Appendix~\ref{app:params}), auditing duplicate tie-breaking revealed that raw \textsc{CoIR/CoSQA} ($20{,}604$ docs) has $84.8\%$ docs in exact-duplicate clusters ($6{,}665$ unique) with $81.6\%$ test golds at tail indices, swinging \textsc{nDCG@10} by $+31.7$--$34.3\%\text{p}$ ($0.3405$ asc.\ vs.\ $0.6831$ desc.; all other corpora $\le 0.0008$). We report clean deduplicated \textsc{CoSQA-Unique} ($0.0000$ swing).
 
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.98\textwidth]{figures/fig2_theorems.pdf}
-  \vspace{-0.16in}
-  \caption{100\% Pure-Dense (zero \textsc{SPLADE}) verification of Theorems~\ref{thm:blockrank} and~\ref{thm:zero_forgetting}. \textbf{(a)} Theorem~\ref{thm:blockrank} upper bound via an unconstrained \emph{Free-Query Partitioned Oracle} ($U^{(b)}$, no train/test split) on \textsc{LIMIT-small} ($46$ docs): $B{=}8$ lifts $d{=}8$ \textsc{R@2} $0.555 \to 0.998$ ($\text{HardR } 8{\to}45$). \textbf{(b)} 3-seed neural \textsc{HT-MEM v4.2.1} (\texttt{LEAKAGE=0}) on \textsc{LIMIT-full} ($d{=}128$): unmasked $\text{HardR}{=}150{>}128$ ($3/3$ seeds, $\text{EffR}{=}60.9$), beating \textsc{QLoRA 111K/389K} and \textsc{Poly-32} in \textsc{R@10} ($0.1111, p{=}0.004$--$0.016$). \textbf{(c)} 5-seed \textsc{HERB} $T_1{\to}T_2{\to}T_3$ ($0$ retrain): \textsc{Poly-32} ($0.320$) / \textsc{Two-Stage} ($0.305$) lead Macro, while \textsc{HT-MEM Disjoint} ($0.269$) / \textsc{Staged} ($0.264$) run $4.45\times$/$2.68\times$ faster idx with $0.000000$ $T_1$ subtree drift, beat \textsc{QLoRA 389K} ($p{=}0.0026$) and \textsc{Sym-ReTreever} ($p{=}0.0001$), and tie \textsc{Fair Search-Adaptor}.}
-  \label{fig:theorems}
-  \vspace{-0.10in}
-\end{figure*}
-
-\subsection{\texorpdfstring{Empirical Verification of Theorem~\ref{thm:blockrank}: Pure-Dense \textsc{LIMIT}}{Empirical Verification of Theorem 3.1: Pure-Dense LIMIT}}
+\subsection{\texorpdfstring{Empirical Theory Verification: Complementary Heads on \textsc{LIMIT}}{Empirical Theory Verification: Complementary Heads on LIMIT}}
 \label{sec:exp_limit}
-
-\cref{fig:theorems}(a--b) and \cref{tab:limit_pure_dense} test Theorem~\ref{thm:blockrank} and Remark~\ref{rem:pruning} with \textbf{zero SPLADE} on \textsc{LIMIT-small} ($46$ docs) and \textsc{LIMIT-full} ($50{,}000$ docs, $700/150/150$, $0/150$ pair overlap, 3 seeds $42$--$44$, \texttt{bge-small}, \texttt{LEAKAGE=0}).
-\textbf{Strict Unmasked Rank Audit:} \texttt{HardR} ($\sigma > 10^{-4}\sigma_1$) and \texttt{EffR} ($\exp H(\sigma/\|\sigma\|_1)$) are \emph{never} computed on $-10^8$ beam-masked score matrices; for \textsc{HT-MEM} we audit rank strictly on the \textbf{unmasked $100\%$ leaves} score matrix.
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Pure-Dense (Zero SPLADE)} 3-seed audit on \textsc{LIMIT-full} ($50\text{k}$ docs, $150$ unseen test queries, \texttt{LEAKAGE=0}, \texttt{bge-small}, CPU 4T \texttt{bs=1} \texttt{idx\_1q}; enc $= 10.91\text{ms}$). Rank metrics (\texttt{HardR/EffR}) are strictly unmasked (\texttt{---} on masked beams). $^*$/$^\dagger$ mark pooled 3-seed paired bootstrap $p{<}0.025$ vs.\ \textsc{QLoRA 389K} / \textsc{Poly-32}.}
+\caption{\textbf{Pure-Dense (Zero SPLADE)} 3-seed strictly unmasked rank audit on \textsc{LIMIT-full} ($d{=}128$, $50\text{k}$ docs, $150$ test queries, \texttt{bge-small}, \texttt{LEAKAGE=0}). Only prototype-conditioned \texttt{CrossAttn} breaks $\text{HardR} > 128$; query-only \texttt{PolyTree-32} views collapse ($\text{cos}{=}1.0000$).}
 \label{tab:limit_pure_dense}
 \scriptsize
 \renewcommand{\arraystretch}{0.94}
@@ -266,246 +258,262 @@ Across 8 real corpora ($46$ to $1\text{M}$ docs: \textsc{LIMIT}, \textsc{HERB}, 
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{lccccccc}
 \toprule
-Method / Budget (Zero SPLADE) & Act\% & R@2 & R@10 & nDCG@10 & Unm.\ HR/ER & \texttt{idx} \\
+Method ($d{=}128$, 100\% Unmasked) & Params & R@2 & R@10 & nDCG@10 & HardR & EffR & \texttt{idx\_1q} \\
 \midrule
-\multicolumn{7}{l}{\emph{Rank-Bottlenecked Regime $d{=}128$ (Corpus PCA; Linear Cap $\le 128 < n_{\text{test}}{=}150$)}} \\
-Frozen Dense (100\%) & 100 & .0000 & .0000 & .0000 & 128 / 82.2 & 0.87ms \\
-Query-LoRA 111K (160K$^\ddagger$) & 100 & .0211 & .0611 & .0426 & 128 / 25.6 & 0.88ms \\
-Param-Matched QLoRA (436K$^\ddagger$) & 100 & .0189 & .0578 & .0380 & 128 / 19.1 & 0.87ms \\
-Poly-Enc $m{=}32$ (100\%) & 100 & .0244 & .0656 & .0469 & 128 / 38.9 & 6.95ms \\
-HT-MEM v4.2.1 (1.4\% lf) & 2.0 & \textbf{.0278} & .0744 & .0505 & --- & 1.90ms \\
-\textbf{HT-MEM v4.2.1 (5\% lf)} & \textbf{6.3} & \textbf{.0278} & .1022 & .0633 & --- & \textbf{2.23ms} \\
-HT-MEM v4.2.1 (25\% lf) & 28.8 & .0267 & \textbf{.1111}$^{*\dagger}$ & \textbf{.0668}$^*$ & --- & 4.27ms \\
-\textbf{HT-MEM v4.2.1 (100\% Unm.)} & 100 & \textbf{.0278} & \textbf{.1111}$^{*\dagger}$ & \textbf{.0668}$^*$ & \textbf{150 / 60.9} & 14.50ms \\
+Frozen Dense Full-Scan & 0 & .0000 & .0000 & .0000 & 128.0 & 82.21 & 2.29ms \\
+Matched QLoRA 111K$^\ddagger$ & 160K & .0211 & .0611 & .0425 & 128.0 & 25.59 & 2.03ms \\
+Param-Matched QLoRA 389K$^\ddagger$ & 436K & .0189 & .0589 & .0384 & 128.0 & 19.07 & 1.94ms \\
+Standard Poly-32 Full-Scan & 288K & .0244 & .0656 & .0469 & 128.0 & 38.93 & 8.59ms \\
 \midrule
-\multicolumn{7}{l}{\emph{Unbottlenecked Full-Dim Regime $d{=}384$ ($d > n_{\text{test}}{=}150$; Honest Loss)}} \\
-Frozen Dense (100\%) & 100 & .0000 & .0033 & .0014 & 150 / 99.9 & 2.54ms \\
-Query-LoRA 111K (100\%) & 100 & .0656 & .1867 & .1210 & 150 / 26.0 & 2.55ms \\
-\textbf{Param-Matched QLoRA 389K} & 100 & .0711 & \textbf{.1889} & \textbf{.1252} & 150 / 34.3 & \textbf{2.55ms} \\
-\textbf{Poly-Enc $m{=}32$ (100\%)} & 100 & \textbf{.0744} & .1800 & .1212 & 150 / 36.0 & 15.60ms \\
-HT-MEM v4.2.1 (1.4\% / 5\% lf) & 2/6 & .050/.053 & .110/.141 & .080/.094 & --- & 2.4/3.3 \\
-HT-MEM v4.2.1 (10\% lf peak) & 11.9 & .0556 & .1578 & .1016 & --- & 4.87ms \\
-HT-MEM v4.2.1 (100\% Unm.) & 100 & .0522 & .1511 & .0987 & 150 / \textbf{63.2} & 40.84ms \\
+\texttt{v5.0 PolyTree-32} (100\% Unm.) & 230K & .0144 & .0544 & .0336 & 128.0 & 63.66 & 8.58ms \\
+\textbf{\texttt{v4.2.1 CrossAttn} (100\% Unm.)} & 430K & \textbf{.0278} & \textbf{.1111}$^*$ & \textbf{.0668} & \textbf{150.0} & \textbf{60.94} & 14.50ms \\
 \bottomrule
 \end{tabular}%
 }
 \vskip 1pt
-{\tiny At $d{=}128$ (100\% Unmasked / 25\% lf): \textsc{R@10} $p{=}0.0050$ vs.\ \textsc{QL111}, $p{=}0.0040$ vs.\ \textsc{QL389}, $p{=}0.0162$ vs.\ \textsc{Poly-32}; \textsc{nDCG@10} $p{=}0.0244$ vs.\ \textsc{QL389} ($p{=}0.067$/$0.162$ vs.\ \textsc{QL111}/\textsc{Poly-32}); \textsc{R@2} positive but non-sig ($p{=}0.34$--$0.75$). $^\ddagger$Includes $384{\to}128$ linear projection ($49\text{K}$).}
-\vspace{-0.1in}
+{\tiny $^*$\texttt{CrossAttn} $100\%$ Unmasked (and $25\%$ leaves at $4.27\text{ms}$): \textsc{R@10} $p{=}0.0040$ vs.\ \textsc{QL389}, $p{=}0.0162$ vs.\ \textsc{Poly-32} ($3/3$ seeds $\text{HardR}{=}150{>}128$); \textsc{R@2} positive but non-sig ($p{=}0.34$--$0.75$). $^\ddagger$Includes $384{\to}128$ projection ($49\text{K}$). \texttt{PolyTree-32} mean inter-view cosine $= 1.0000$ across $3/3$ seeds.}
+\vspace{-0.10in}
 \end{table}
 
-\paragraph{Upper-Bound Oracle ($N{=}46$) vs.\ 3-Seed Neural \textsc{HT-MEM} ($N{=}50\text{k}$).}
-To test Theorem~\ref{thm:blockrank}'s algebraic upper bound directly (\cref{fig:theorems}a), we optimize an unconstrained \textbf{Free-Query Partitioned Oracle} ($U^{(b)}$ per partition, no train/test split) on \textsc{LIMIT-small} ($46$ docs): at $d{=}8$, flat capacity caps at $\rank{=}8$ ($\text{R@2}{=}0.5550$), while $B{=}8$ partitioned queries over identical frozen vectors reach $\text{R@2}{=}0.9975$ ($+44.25\%\text{p}$, $\text{HardR}{=}45$, $\text{EffR}{=}33.18$).
-This oracle is \emph{not} neural \textsc{HT-MEM}: under \texttt{LEAKAGE=0} on tiny \textsc{LIMIT-small} ($N{=}46 < d$), neural \texttt{TextE2E-O1} trails flat baselines (Appendix~\ref{app:params}).
+To verify Theorem~\ref{thm:blockrank}'s upper bound on \textsc{LIMIT-small} ($46$ docs), an unconstrained \textbf{Free-Query Partitioned Oracle (unconstrained $U^{(b)}$, no train/test split)} lifts $d{=}8$ \textsc{R@2} from $0.5550 \to 0.9975$ ($+44.25\%\text{p}$, $\text{HardR}\ 8{\to}45$); this oracle is explicitly \emph{not} neural \textsc{HT-MEM}, which under \texttt{LEAKAGE=0} trails flat baselines when $N{=}46 < d$ (Appendix~\ref{app:params}).
+On 3-seed \textsc{LIMIT-full} ($50\text{k}$ passages, $0/150$ pair overlap, \cref{tab:limit_pure_dense}, \cref{fig:theory_cont}a), strictly unmasked ($100\%$ leaves) auditing reveals a clean mechanistic split:
+(1) \textbf{\texttt{CrossAttn} breaks the $d{=}128$ barrier} on $3/3$ seeds ($\text{HardR}{=}150.0{>}128$, $\text{EffR}{=}60.94$, $\text{R@10}{=}0.1111$, $p{=}0.0040$ vs.\ \textsc{QL389}, $p{=}0.0162$ vs.\ \textsc{Poly-32});
+(2) \textbf{\texttt{PolyTree-32} stays capped at $\text{HardR}{=}128.0$} ($\text{R@10}{=}0.0544 \pm 0.0126$) as query-only views collapse ($\text{mean\_inter\_view\_cos}{=}1.0000$ across $3/3$ seeds), confirming Remark~\ref{rem:pruning};
+(3) at unbottlenecked $d{=}384 > n_{\text{test}}$ (Appendix~\ref{app:params}), flat \textsc{QLoRA 389K} ($0.1252$) and \textsc{Poly-32} ($0.1212$) honestly outperform \texttt{CrossAttn} ($0.0987$--$0.1016$).
 
-On 3-seed \textsc{LIMIT-full} ($50\text{k}$ random-bag passages, \cref{tab:limit_pure_dense}, \cref{fig:theorems}b), pure-dense \textsc{HT-MEM v4.2.1} sharpens Theorem~\ref{thm:blockrank} and Remark~\ref{rem:pruning}:
-(1) \textbf{Rank-Bottlenecked Win ($d{=}128$):} Flat and \textsc{Poly-32} baselines cap at $\text{HardR}{=}128$ ($\text{EffR}{=}19.1$--$38.9$, \textsc{R@10} $0.0578$--$0.0656$), whereas \textbf{\textsc{HT-MEM v4.2.1} breaks the ceiling strictly unmasked on $3/3$ seeds} ($\text{HardR}{=}150.0{>}128$, $\text{EffR}{=}60.9 \pm 3.7$), achieving $\text{R@10}{=}0.1111 \pm 0.0315$ ($p{=}0.0050$ vs.\ \textsc{QL111}, $0.0040$ vs.\ \textsc{QL389}, $0.0162$ vs.\ \textsc{Poly-32}) and $\text{nDCG@10}{=}0.0668 \pm 0.0147$ ($p{=}0.0244$ vs.\ \textsc{QL389}), already reaching $\text{R@10}{=}0.1022$ at $5\%$ leaves ($2.23\text{ms}$). Honestly, \textsc{R@2} ($0.0278$ vs.\ $0.0189$--$0.0244$) is positive but non-significant at $n{=}150$ ($p{=}0.34$--$0.75$).
-(2) \textbf{Unbottlenecked Loss ($d{=}384 > n_{\text{test}}$):} \textsc{HT-MEM} still raises unmasked $\text{EffR}$ ($63.2$ vs.\ $26.0$--$36.0$), but \textbf{trails \textsc{QLoRA 389K} ($0.1252$) and \textsc{Poly-32} ($0.1212$)} at $0.1016$ ($10\%$ leaves) / $0.0987$ ($100\%$ unmasked, $p{=}0.16$--$0.27$), confining pure-dense gains to rank-bottlenecked or clusterable corpora.
-
-\subsection{\texorpdfstring{Empirical Verification of Theorem~\ref{thm:zero_forgetting}: 5-Seed Killer-Baseline Showdown \& $T_1 \to T_2 \to T_3$ Stream}{Empirical Verification of Theorem 3.4: 5-Seed Killer-Baseline Showdown and Continual Stream}}
-\label{sec:exp_continual}
+\subsection{\texorpdfstring{Path~A Dominance: 5-Seed \textsc{HERB 3A}, \textsc{MultiHop}, and Continual $T_1 \to T_2 \to T_3$}{Path A Dominance: 5-Seed HERB 3A, MultiHop, and Continual T1 -> T2 -> T3}}
+\label{sec:exp_patha}
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{100\% Pure-Dense (Zero SPLADE)} uniform 5-seed killer-baseline showdown (\texttt{bge-small 384d}, seeds $42$--$46$, \texttt{LEAKAGE=0}, uniform \texttt{bs=1} CPU 4T \texttt{idx\_1q}; query encoder $= 14.50\text{ms}$ on \textsc{HERB 3A}, $24.06\text{ms}$ on \textsc{MultiHop}). Paired bootstrap $p$-values compare \textbf{HT-MEM v4.2.1 Pure-Dense} against each baseline; $^\text{L}$ marks where a baseline significantly beats \textsc{HT-MEM}. (Dual-modal results are isolated in \cref{sec:exp_dual}.)}
-\label{tab:pure_dense_5seed}
+\caption{\textbf{5-Seed Unified \textsc{HT-MEM v5.0} Showdown} on \textsc{HERB 3A} ($38.5\text{k}$ docs, $0\%$ unseen product overlap) and \textsc{MultiHop-RAG} ($609$ docs), \texttt{bge-small 384d}, seeds $42$--$46$, \texttt{LEAKAGE=0}, fixed \texttt{CSR @ CSR}, Apple M4 Max 4T CPU \texttt{bs=1} (\texttt{bge-small} enc $= 5.18 / 12.08\text{ms}$, \texttt{KURE-Sparse} $= 76.54 / 331.68\text{ms}$). $p_{\text{3A}}$ compares \texttt{v5.0 PT32 Pure} (pure rows) or \texttt{v5.0 PT32 Dual LID} (dual/hybrid rows) against each row.}
+\label{tab:herb_multihop}
 \scriptsize
 \renewcommand{\arraystretch}{0.94}
-\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabcolsep}{3.0pt}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{l|r|ccccc|cccc|cc}
+\begin{tabular}{l|r|ccccc|cccc|c}
 \toprule
-& & \multicolumn{5}{c|}{\textbf{HERB 3A (38.5k Docs, 0\% Unseen Products)}} & \multicolumn{4}{c|}{\textbf{MultiHop-RAG (609 Articles, Small Corpus)}} & \multicolumn{2}{c}{$p$ vs.\ v4.2.1} \\
-Method (All 100\% Pure-Dense) & Params & \textbf{Test nDCG@10} & MRR@10 & R@10 & R@20 & \texttt{idx\_1q} & \textbf{Test nDCG@10} & MRR@10 & AllG@10 & \texttt{idx\_1q} & 3A & MH \\
+& & \multicolumn{5}{c|}{\textbf{HERB 3A (38.5k Docs, 0\% Unseen Overlap)}} & \multicolumn{4}{c|}{\textbf{MultiHop-RAG (609 Articles)}} & \\
+Method (5 Seeds $42$--$46$) & Params & \textbf{nDCG@10} & MRR@10 & R@10 & \texttt{idx\_1q} & \texttt{e2e\_1q} & \textbf{nDCG@10} & MRR@10 & AllG@10 & \texttt{idx\_1q} & $p_{\text{3A}}$ \\
 \midrule
-Frozen Dense Full-Scan (100\%) & 0 & $.1314 \pm .0000$ & .2376 & .0238 & .0337 & 1.95ms & $.6292 \pm .0000$ & .7253 & .4604 & 0.03ms & .0001 & .0001 \\
-Matched Query-LoRA (111K, 100\%) & 111K & $.1616 \pm .0105$ & .2496 & .0255 & .0521 & 1.95ms & $.8038 \pm .0013$ & .8917 & .7555 & 0.03ms & .0002 & .0001 \\
-Param-Matched QLoRA (389K, 100\%) & 387K & $.1791 \pm .0128$ & .2792 & .0296 & .0592 & 1.95ms & $.8350 \pm .0042$ & .9318 & .7781 & 0.03ms & .0028 & .0798 \\
-Fair Corpus-Reg Search-Adaptor (ACL'24) & 198K & $.1975 \pm .0088$ & .3284 & .0415 & .0753 & 2.43ms & $\mathbf{.8778} \pm .0028$ & \textbf{.9409} & \textbf{.8475} & 0.18ms & .0558 & .0001$^\text{L}$ \\
-Fair Sym-ReTreever-CA $D{=}7$ & 375K & $.0758 \pm .0096$ & .1593 & .0151 & .0251 & 5.85ms & $.7730 \pm .0061$ & .8362 & .7374 & 0.74ms & .0001 & .0001 \\
-Fair Sym-ReTreever-CA $D{=}7$ + TieBreak & 375K & $.1448 \pm .0661$ & .2648 & .0289 & .0460 & 14.85ms & $.8161 \pm .0061$ & .8799 & .7902 & 0.84ms & .0001 & .0001 \\
-Poly-Encoder $m{=}32$ (100\% Full-Scan) & 321K & $\mathbf{.2306} \pm .0135$ & .3539 & .0442 & .0714 & 12.31ms & $\mathbf{.8791} \pm .0027$ & .9389 & .8468 & 0.55ms & .5752 & .0001$^\text{L}$ \\
-Two-Stage: FD Top-$K \to$ Poly-32 & 321K & $.1805 \pm .0110$ & .3140 & .0397 & .0600 & 7.02ms & $.8771 \pm .0027$ & .9386 & .8460 & 1.37ms & .0040 & .0001$^\text{L}$ \\
-Two-Stage: QLoRA 111K Top-$K \to$ Poly-32 & 432K & $.2197 \pm .0077$ & .3258 & .0423 & .0691 & 6.55ms & $\mathbf{.8791} \pm .0027$ & .9389 & .8468 & 1.33ms & .6384 & .0001$^\text{L}$ \\
-Two-Stage: Poly-32 Self-CLS $\to$ Poly-32 & 321K & $.2295 \pm .0099$ & .3513 & .0446 & .0725 & 6.65ms & $\mathbf{.8791} \pm .0027$ & .9389 & .8468 & 1.08ms & .6518 & .0001$^\text{L}$ \\
+Frozen Dense / Hybrid (CSR, 100\%) & 0 & $.1314$ / $.1440$ & .238/.292 & .024/.026 & .37/1.87ms & 5.55/83.6ms & $.6292$ / $.6812$ & .725/.770 & .460/.528 & .01/.17ms & .0001 \\
+Param-Matched QLoRA 389K (100\%) & 387K & $.1814 \pm .0117$ & .2810 & .0295 & 0.370ms & 5.55ms & $.8350 \pm .0043$ & .9312 & .7789 & 0.013ms & .0001 \\
+Sup-Hybrid (QLoRA 389K + KURE, CSR) & 387K & $.1858 \pm .0097$ & .2890 & .0304 & 1.875ms & 83.59ms & $.8381 \pm .0020$ & .9187 & .8098 & 0.170ms & .0001 \\
+Poly-32 Full-Scan (100\%) & 321K & $.2325 \pm .0113$ & .3604 & .0450 & 1.675ms & 6.86ms & $.8774 \pm .0022$ & .9361 & .8498 & 0.205ms & .0038 \\
+Two-Stage QL111 $\to$ Poly-32 ($K{=}870/180$) & 432K & $.2226 \pm .0038$ & .3327 & .0432 & 0.728ms & 7.20ms & $.8774 \pm .0022$ & .9361 & .8498 & 0.226ms & .0004 \\
+Two-Stage PolySelfCLS $\to$ Poly-32 & 321K & $.2320 \pm .0079$ & .3575 & .0457 & 0.728ms & 5.91ms & $.8774 \pm .0022$ & .9361 & .8498 & 0.226ms & .0068 \\
+\texttt{v4.2.1 CrossAttn} Pure / Dual LID & 389/398K & $.2154$ / $.2565$ & .345/.413 & .051/.053 & 1.21/1.99ms & 6.39/83.7ms & $.8502$ / $.8685$ & .922/.939 & .805/.844 & 1.40/1.91ms & .0001/.0006 \\
 \midrule
-\textbf{HT-MEM v4.2.1 Pure-Dense} (2.3/30\%) & 389K & $.2247 \pm .0194$ & \textbf{.3578} & \textbf{.0540} & \textbf{.0824} & \textbf{2.88ms} & $.8504 \pm .0080$ & .9209 & .8023 & 2.26ms & --- & --- \\
-\emph{Ablation:} v4.2.1 (\texttt{own\_leaf\_neg=T}) & 389K & $.1971 \pm .0189$ & .3189 & .0452 & .0741 & 2.85ms & $.8530 \pm .0104$ & .9226 & .8075 & 2.34ms & .0010 & .3774 \\
+\textbf{\texttt{v5.0 PolyTree-32} Pure} ($2.3/30\%$) & \textbf{321K} & $\mathbf{.2575} \pm .0101$ & .4157 & .0586 & \textbf{0.651ms} & \textbf{5.83ms} & $.8761 \pm .0072$ & .9387 & .8400 & 0.417ms & --- \\
+\texttt{v5.0 HNSW-Poly32} Pure (T200 / T870$^*$) & 321K & $.2468$ / $\mathbf{.2649}$ & .369/\textbf{.428} & .057/\textbf{.062} & \textbf{.49}/1.24ms & \textbf{5.67}/6.42ms & $\mathbf{.8817} \pm .0031$ & .9384 & .8558 & 0.379ms & .0710 \\
+\textbf{\texttt{v5.0 PolyTree-32} Dual LID 0.50} & \textbf{331K} & $\mathbf{.2939} \pm .0129$ & .4956 & \textbf{.0625} & \textbf{1.364ms} & 83.08ms & $.8932 \pm .0014$ & .9513 & .8551 & \textbf{0.679ms} & --- \\
+\textbf{\texttt{v5.0 PolyTree-32} Dual Res 0.25} & 331K & $\mathbf{.2921} \pm .0110$ & \textbf{.5008} & .0620 & 1.397ms & 83.11ms & $.8924 \pm .0037$ & .9522 & .8513 & 1.361ms & .5504 \\
+\texttt{v5.0 HNSW-Poly32} Dual LL/CL (T870$^*$) & 331K & $.2638$ / $.2704$ & .448/.456 & .061/.062 & 3.21/16.4ms & 84.9/98.2ms & $\mathbf{.8998}$ / $\mathbf{.9011}$ & \textbf{.9543} & \textbf{.8815} & 0.88/1.28ms & .0030/.0224 \\
 \bottomrule
 \end{tabular}%
 }
 \vskip 1pt
-{\tiny CPU 4T end-to-end (\texttt{e2e\_1q}) on \textsc{HERB 3A}: \textsc{HT-MEM Pure-Dense} $17.38\text{ms}$ vs.\ \textsc{Poly-32} $26.81\text{ms}$, \textsc{Two-Stage QL$\to$Poly} $24.67\text{ms}$, \textsc{Fair Search-Adaptor} $16.93\text{ms}$. Two-Stage $K{=}870$ ($2.26\%$ act) on \textsc{HERB 3A} and $K{=}180$ ($29.6\%$ act) on \textsc{MultiHop} match \textsc{HT-MEM}'s active doc budget.}
+{\tiny $^*$On \textsc{MultiHop-RAG}, \texttt{HNSW-Poly32} uses Top-180 ($29.6\%$ act, matching \texttt{PT32}); Dual Res0.25 LL Top-200 reaches $.9011 \pm .0019$ (Top-180: $.9008$). Lemma~\ref{lem:lip} $\max\|\Delta\|_2$: $.4645$ (Pure), $.4497$ (Dual LID) on \textsc{HERB 3A}; $.5592/.5643$ on \textsc{MultiHop} ($100\% \le 0.85$). \textsc{MultiHop} \texttt{HNSW-Poly32 Pure} beats \textsc{Poly-32} ($p{=}0.0268, 5/5$); \texttt{PT32 Pure} ties \textsc{Poly-32} ($p{=}0.650$) and beats \texttt{v4.2.1} ($+2.59\%\text{p}, p{=}0.0001$).}
 \vspace{-0.08in}
 \end{table*}
 
+\paragraph{5-Seed \textsc{HERB 3A} \& \textsc{MultiHop-RAG} (\cref{tab:herb_multihop}, \cref{fig:theory_cont}b).}
+On \textsc{HERB 3A} ($0\%$ overlap), \textbf{\texttt{v5.0 PT32 Pure}} ($321\text{K}$, $68\text{K}$ fewer params than \texttt{v4.2.1}) reaches \textbf{$0.2575 \pm 0.0101$} at \textbf{$0.651\text{ms}$ idx / $5.83\text{ms}$ E2E}---beating \texttt{v4.2.1 Pure} by $+4.22\%\text{p}$ ($p{=}0.0001$) at $1.86\times$ lower latency, \textsc{QLoRA 389K} by $+7.61\%\text{p}$ ($p{=}0.0001$), 100\% \textsc{Poly-32} ($0.2325, p{=}0.0038, 5/5$) at \textbf{$2.57\times$ faster index}, and both \textsc{Two-Stage} rerankers ($p \le 0.0068$).
+\textbf{\texttt{v5.0 PT32 Dual LID}} ranks \textbf{\#1 overall at $0.2939 \pm 0.0129$} ($1.364\text{ms}$, \texttt{Res0.25} ties at $0.2921, p{=}0.550$), beating \textsc{Sup-Hybrid 389K} ($0.1858$) by \textbf{$+10.81\%\text{p}$} ($5/5, p{=}0.0001$) and zero-retrain \texttt{HNSW-Poly32 Dual} ($0.2638$--$0.2704$) by \textbf{$+2.35$--$3.01\%\text{p}$} ($p{=}0.0030$--$0.0224$, $5/5$) at $2.4\times$--$12.0\times$ faster index via \textbf{Sparse Branch Rescue} recovering lexical branches missed by dense-only \textsc{HNSW} Stage-1.
+On \textsc{MultiHop-RAG} ($609$ docs), \texttt{v5.0 PT32 Pure} ($0.8761, 0.417\text{ms}$, $3.36\times$ faster than \texttt{v4.2.1}) closes \texttt{v4.2.1}'s small-corpus loss to tie \textsc{Poly-32} ($0.8774, p{=}0.650$), \texttt{HNSW-Poly32 Pure} ($0.8817$) beats \textsc{Poly-32} ($p{=}0.0268, 5/5$), and \texttt{HNSW-Poly32 Dual Res} reaches \textbf{$0.9011 \pm 0.0019$}.
+
+\paragraph{Transparent \texttt{IntraNeg8} Fairness Attribution.}
+Donating \textsc{HT-MEM}'s tree-native leaf-sibling \texttt{IntraNeg8} sampler directly to flat \textsc{Poly-32} and \textsc{Two-Stage} rerankers lifts them from $0.2325 / 0.2226$ to \textbf{$0.2664 / 0.2626$} on \textsc{HERB 3A} and from $0.3191 / 0.3045$ to \textbf{$0.3498 / 0.3479$} on continual $T_1{\to}T_2{\to}T_3$.
+Thus (i) leaf-sibling \texttt{IntraNeg8} is a genuine $O(1)$ geometric primitive from the balanced leaf substrate, and (ii) pure-dense tree pruning carries an honest $\sim 1.0$--$1.6\%\text{p}$ accuracy--speed trade-off vs.\ \texttt{IntraNeg8}-equipped full-scan \textsc{Poly-32}, fully recovered by Dual Sparse Branch Rescue ($0.2939$ / $0.3505$) or zero-retrain \texttt{HNSW-Poly32} ($0.2649$ / $0.8817$).
+
 \begin{table*}[t]
 \centering
-\caption{\textbf{3-Stage Continual Domain Stream (\textsc{HERB} $T_1 \to T_2 \to T_3$, Pure-Dense, Zero Retraining, 5 Seeds $42$--$46$).} Models train once on $T_1$ ($17.9\text{k}$ docs) and evaluate sequentially as $+8$ unseen products arrive at $T_2$ ($27.7\text{k}$) and $+8$ at $T_3$ ($38.5\text{k}$). CPU 4T \texttt{bge-small} enc $= 14.03\text{ms}$. $p_{\text{All}}$ is pooled Stage 3 paired bootstrap ($523\text{q}$) vs.\ \textbf{HT-MEM v4.2.1 Disjoint}; $^\text{L}$ marks baselines outperforming \textsc{HT-MEM} in accuracy.}
+\caption{\textbf{5-Seed Continual Domain Stream (\textsc{HERB} $T_1 \to T_2 \to T_3$, Zero Retraining after $T_1$, seeds $42$--$46$).} Models train once on $T_1$ ($18.0\text{k}$ docs) and evaluate sequentially at $T_2$ ($27.7\text{k}$) and $T_3$ ($38.5\text{k}$, $0\%$ overlap). M4 Max 4T CPU \texttt{bge-small} $= 4.83\text{ms}$, \texttt{KURE-Sparse} $= 72.21\text{ms}$.}
 \label{tab:continual_stream}
 \scriptsize
 \renewcommand{\arraystretch}{0.94}
-\setlength{\tabcolsep}{3.2pt}
+\setlength{\tabcolsep}{2.7pt}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{l|c|cccc|cccc|c}
+\begin{tabular}{l|cc|cccc|ccccc}
 \toprule
-Method (All 100\% Pure-Dense, $0$ Retrain) & S1 $T_1$ & S3 $T_1$ ($\Delta_{\text{union}}$) & S3 $T_2$ & S3 $T_3$ & \textbf{S3 Macro} & $T_1$-Sc.\ $\Delta$ & S3 Lf & Act\% & \texttt{idx\_1q} & $p_{\text{All}}$ \\
+Method ($0$ Retrain after $T_1$; Stage~3 $= 38.5\text{k}$) & S1 & S2 & \textbf{S3 Macro (5-seed)} & S3 $T_1 / T_2 / T_3$ & Act\% & \texttt{s3\_idx} & \texttt{s3\_e2e} & $T_1$-Sc.\ $\Delta$ & S3 Lf & Invariance / Sig.\ ($p$) \\
 \midrule
-Frozen Dense Full-Scan (100\%) & .1862 & $.1796$ ($-.0065$) & $.1273$ & $.1314$ & $.1461 \pm .0000$ & --- & --- & 100\% & 1.92ms & .0001 \\
-Matched Query-LoRA (111K, 100\%) & .2748 & $.2736$ ($-.0012$) & $.2496$ & $.1673$ & $.2302 \pm .0068$ & --- & --- & 100\% & 1.94ms & .0001 \\
-Param-Matched QLoRA (389K, 100\%) & .2981 & $.2969$ ($-.0012$) & $.2533$ & $.1815$ & $.2439 \pm .0166$ & --- & --- & 100\% & 1.93ms & .0026 \\
-Fair Corpus-Reg Search-Adaptor (ACL'24) & .3419 & $.3395$ ($-.0024$) & $.2776$ & $.1891$ & $.2687 \pm .0124$ & --- & --- & 100\% & 2.39ms & .2458 \\
-Fair Sym-ReTreever-CA $D{=}7$ & .2926 & $.2891$ ($-.0035$) & $.0595$ & $.0528$ & $.1338 \pm .0100$ & --- & --- & 100\% & 7.22ms & .0001 \\
-Fair Sym-ReTreever-CA + TieBreak & .3233 & $.3197$ ($-.0037$) & $.1942$ & $.1535$ & $.2224 \pm .0476$ & --- & --- & 100\% & 7.22ms & .0001 \\
-\textbf{Poly-Encoder $m{=}32$ (100\% Full-Scan)} & \textbf{.3573} & $\mathbf{.3552}$ ($-.0021$) & \textbf{.3433} & \textbf{.2604} & $\mathbf{.3196} \pm .0038$ & --- & --- & 100\% & 12.25ms & .0001$^\text{L}$ \\
-\textbf{Two-Stage: QLoRA 111K $\to$ Poly-32} & .3366 & $.3342$ ($-.0024$) & $.3294$ & $.2500$ & $\mathbf{.3045} \pm .0025$ & --- & --- & 2.26\% & 7.36ms & .0001$^\text{L}$ \\
+Frozen Dense / Hybrid (CSR, 100\%) & .186/.232 & .158/.198 & $.1461$ / $.1800$ & .180/.127/.131 & 100\% & .34/1.89ms & 5.17/78.9ms & --- & --- & --- \\
+Matched QLoRA 111K (100\%) & .2771 & .2636 & $.2313 \pm .0072$ & .276/.250/.168 & 100\% & 0.339ms & 5.17ms & --- & --- & PT32 P $+.086$ ($p{=}.0001$) \\
+Poly-32 Full-Scan (100\%) & .3596 & .3489 & $.3191 \pm .0071$ & .357/.339/.262 & 100\% & 1.615ms & 6.45ms & --- & --- & PT32 P tie ($p{=}.422, 3.16\times$) \\
+Two-Stage QL111 $\to$ Poly-32 (870) & .3403 & .3328 & $.3045 \pm .0071$ & .337/.326/.251 & 2.26\% & 0.682ms & 6.72ms & --- & --- & PT32 P $+.010$ ($p{=}.080$) \\
+\texttt{v4.2.1} Disjoint / Staged Pure & .3090 & .308/.303 & $.2687$ / $.2638$ & .304/.302/.200 & 2.31\% & 1.02/1.05ms & 5.85/5.88ms & .000/.002 & 1,392/1,461 & PT32 P $+.050$ ($p{=}.0001$) \\
 \midrule
-\textbf{HT-MEM v4.2.1 Online Staged} (0-Label) & .3059 & $.3028$ ($-.0031$) & $.2904$ & $.1984$ & $.2639 \pm .0409$ & .00195 & 1,459 & \textbf{2.18\%} & 3.13ms & .0742 \\
-\textbf{HT-MEM v4.2.1 Disjoint Dynamic} & .3059 & $.3021$ ($-.0038$) & $.3020$ & $.2024$ & $.2688 \pm .0279$ & \textbf{.00000} & \textbf{1,395} & 2.30\% & \textbf{2.75ms} & --- \\
+\textbf{\texttt{v5.0 PT32} Disjoint Pure} & .3768 & .3531 & $\mathbf{.3189} \pm .0043$ & \textbf{.367/.327/.262} & 2.30\% & \textbf{0.511ms} & \textbf{5.34ms} & \textbf{.000000} & \textbf{1,392} & \textbf{0.000000 drift} ($6\times$ tighter $\sigma$) \\
+\textbf{\texttt{v5.0 PT32} Online Staged Pure} & .3768 & .3523 & $\mathbf{.3163} \pm .0089$ & .366/.327/.255 & \textbf{2.19\%} & \textbf{0.576ms} & \textbf{5.41ms} & .00291 & 1,461 & 0-label, rp/bs drift $=0$ \\
+\texttt{v5.0 HNSW} Online Pure (T200 / T870) & .358/.399 & .302/.358 & $.2406$ / $.3208$ & .398/.322/.242 & .52/2.3\% & .37/1.11ms & 5.20/5.95ms & --- & --- & loses $T_3$ vs PT32 ($p{=}.017, 2.18\times$) \\
+\midrule
+\textbf{\texttt{v5.0 PT32} Disjoint Dual LID} & \textbf{.4178} & \textbf{.3821} & $\mathbf{.3505} \pm .0054$ & \textbf{.410/.347/.295} & 2.30\% & \textbf{1.194ms} & 78.24ms & \textbf{.000000} & \textbf{1,392} & \textbf{0.000000 dn+sp drift} ($p{=}.0018^\dagger$) \\
+\textbf{\texttt{v5.0 PT32} Online Staged Dual} & \textbf{.4178} & \textbf{.3814} & $\mathbf{.3491} \pm .0050$ & \textbf{.412/.346/.290} & \textbf{2.19\%} & 1.221ms & 78.26ms & .00637 & 1,461 & ties Disjoint ($p{=}.273$) \\
+\texttt{v5.0 HNSW} Online Dual CL/Raw (T870) & .397/.399 & .349/.351 & $.3051$ / $.3070$ & .390/.298/.227 & 2.26\% & 15.6/2.70ms & 92.7/79.7ms & --- & --- & \textbf{loses} vs PT32 ($-.052, p{=}.0001$) \\
 \bottomrule
 \end{tabular}%
 }
 \vskip 1pt
-{\tiny \textbf{Subtree invariance vs.\ union distractor competition:} \textsc{Disjoint Dynamic} keeps literal $0.000000$ drift on all $T_1$ branch prototypes, summaries, leaf centroids, and $T_1$-scoped \textsc{nDCG@10} ($\text{scDiff}{=}2.1{\times}10^{-7}$), with $0.0\%$ root miss across $T_1/T_2/T_3$; $\Delta_{\text{union}}$ ($-0.38\%\text{p}$, comparable to \textsc{Poly-32}'s $-0.21\%\text{p}$) reflects distractor interference from $+20.6\text{k}$ new docs. \textsc{Online Staged} cuts leaves $-50.8\%$ ($2{,}967{\to}1{,}459$) and $T_1$-scoped $\Delta$ $6.4\times$ (honest residual leaf drift $0.575$ from high-similarity docs absorbed into existing leaves; Appendix~\ref{app:emeans}).}
+{\tiny $^\dagger$\texttt{v5.0 PT32 Disjoint Dual} beats \textsc{Poly-32} ($+2.44\%\text{p}$ pooled, $p{=}0.0018$), \texttt{v4.2.1} ($+7.34\%\text{p}, p{=}0.0001$), and \texttt{HNSW Online Dual Top-870} ($+5.24\%\text{p}$ pooled / $+6.77\%\text{p}$ on unseen $T_3$, $p{=}0.0001$, at $13.1\times$ faster idx vs.\ \texttt{CandLIDF}). Lemma~\ref{lem:lip} $\max\|\Delta\|_2 = 0.3987$ (Pure), $0.3937$ (Dual). Full drift audit in Appendix~\ref{app:emeans}.}
 \vspace{-0.08in}
 \end{table*}
 
-\paragraph{Single-Step Unseen Products \& Small-Corpus Boundary (\cref{tab:pure_dense_5seed}).}
-On 5-seed \textsc{HERB 3A} ($22$ seen $\to 8$ unseen products, $0\%$ overlap), adding corpus recovery regularization ($\mathcal{L}_{\text{rec}}$, $\alpha \le 0.5$) cures naive \textsc{Search-Adaptor} overfitting and lifts \textsc{Fair Search-Adaptor} to $0.1975$, whereas even symmetric tied-weight \textsc{Fair Sym-ReTreever-CA $D{=}7$} still collapses on unseen products ($0.0758$; $0.1448 \pm 0.0661$ with tie-breaking).
-Pure-dense \textbf{\textsc{HT-MEM v4.2.1}} reaches \textbf{$0.2247 \pm 0.0194$} at $2.30\%$ active docs (\textbf{$2.88\text{ms}$ idx / $17.38\text{ms}$ E2E}), achieving \textbf{\#1 \textsc{MRR@10} ($0.3578$), \#1 \textsc{R@10} ($0.0540$), and \#1 \textsc{R@20} ($0.0824$)} among all pure-dense methods.
-It significantly beats \textsc{Query-LoRA 111K} ($p{=}0.0002, 5/5$), \textsc{Param-Matched QLoRA 389K} ($0.1791, p{=}0.0028, 5/5$), \textsc{Two-Stage FD$\to$Poly-32} ($0.1805, p{=}0.0040, 5/5$), and \textsc{Fair Sym-ReTreever} ($p{=}0.0001$), edges \textsc{Fair Search-Adaptor} ($p{=}0.0558, 4/5$), and statistically ties 100\% \textsc{Poly-32} ($0.2306, p{=}0.5752$) and \textsc{Two-Stage QL111/SelfCLS$\to$Poly-32} ($0.2197/0.2295, p \ge 0.638$) at \textbf{$4.27\times$ / $2.27\times$ lower index latency}.
-\emph{Honest Small-Corpus Boundary (\textsc{MultiHop-RAG}, $N{=}609$):} When $N{=}609$, 100\% \textsc{Poly-32} ($0.8791, 0.55\text{ms}$), \textsc{Two-Stage} ($0.8791$), and \textsc{Fair Search-Adaptor} ($0.8778, 0.18\text{ms}$) beat pure-dense \textsc{HT-MEM} ($0.8504, 2.26\text{ms}, p{=}0.0001$) because tree routing overhead does not pay off on tiny corpora, while \textsc{HT-MEM} beats \textsc{QL111} ($0.8038$), \textsc{Sym-ReTreever} ($0.7730/0.8161$), and edges \textsc{QL389} ($0.8350, 4/5$ seeds).
+\paragraph{5-Seed Continual Stream $T_1 \to T_2 \to T_3$ (\cref{tab:continual_stream}, \cref{fig:theory_cont}c).}
+Training once on $T_1$ ($14$ products, $0$ retrain) and streaming $+8$ unseen products at $T_2$ and $+8$ at $T_3$:
+(1) \textbf{Pure-Dense:} \texttt{v5.0 PT32 Disjoint Pure} hits \textbf{$0.3189 \pm 0.0043$} at \textbf{$0.511\text{ms}$ idx / $5.34\text{ms}$ E2E}---eliminating \texttt{v4.2.1}'s entire gap ($+5.02\%\text{p}, p{=}0.0001$, $6\times$ tighter std), tying 100\% \textsc{Poly-32} ($0.3191, p{=}0.422$) at \textbf{$3.16\times$ faster index}, holding literal \textbf{$0.000000$ drift}, and beating \texttt{HNSW Online Pure Top-870} on unseen $T_3$ ($0.2623$ vs.\ $0.2423, p{=}0.0172$) at $2.18\times$ faster index (while \texttt{HNSW} leads seen $T_1$, and \texttt{HNSW Top-200} drops to $0.2406$). Unlabeled \texttt{Online Staged Pure} reaches $0.3163$ ($0.576\text{ms}$) with zero domain labels.
+(2) \textbf{Dual-Modal Dominance:} \textbf{\texttt{v5.0 PT32 Disjoint Dual LID}} reaches \textbf{$0.3505 \pm 0.0054$} ($1.194\text{ms}$, \textbf{$0.000000$ dense+sparse drift}; unlabeled \texttt{Staged Dual} $0.3491$), beating \textsc{Poly-32} ($+2.44\%\text{p}, p{=}0.0018$) and crushing \texttt{HNSW Online Dual Top-870} ($0.3051$) by \textbf{$+5.24\%\text{p}$ ($+6.77\%\text{p}$ on unseen $T_3$, $p{=}0.0001$) at $13.1\times$ faster index}.
 
-\paragraph{Multi-Step Continual Stream: $T_1 \to T_2 \to T_3$ (\cref{tab:continual_stream}, \cref{fig:theorems}c).}
-Partitioning all $30$ \textsc{HERB} products ($38{,}540$ docs) into disjoint stages ($T_1$: $14$ prods, $18.0\text{k} \to T_2$: $+8$ unseen, $27.7\text{k} \to T_3$: $+8$ unseen, $38.5\text{k}$) and training \emph{once} on $T_1$ ($0$ retrain, 5 seeds, pure-dense) reveals three findings:
-(1) \textbf{Exact Subtree Invariance:} \textsc{HT-MEM v4.2.1 Disjoint} ($B{:}14{\to}23{\to}33$, $0.83/0.96\text{s}$ insert, $1{,}395$ leaves) keeps literal \textbf{$0.000000$ drift} on all $T_1$ root prototypes, summaries, leaf centroids, and $T_1$-scoped \textsc{nDCG@10} ($0.0\%$ root miss across $T_1/T_2/T_3$), while union $T_1$ delta ($-0.38\%\text{p}$) reflects normal distractor competition from $+20.6\text{k}$ new docs. Unlabeled \textsc{Online Staged} (\texttt{stage\_novel\_docs=True}) halves Stage 3 leaves ($2{,}967{\to}1{,}459$) and cuts $T_1$-scoped diff $6.4\times$ ($0.0124{\to}0.00195$, \cref{fig:scale_geom}b).
-(2) \textbf{Honest Accuracy Trade-off vs.\ \textsc{Poly-32} \& \textsc{Two-Stage}:} \textsc{Poly-32} ($0.3196, 12.25\text{ms}$) and \textsc{Two-Stage QL111$\to$Poly-32} ($0.3045, 7.36\text{ms}$) outperform \textsc{HT-MEM} ($0.2688 / 0.2639, p{=}0.0001$) in Macro \textsc{nDCG@10} via direct cross-attention over raw frozen vectors without leaf pruning.
-(3) \textbf{Latency \& Scaling:} \textsc{HT-MEM Disjoint} runs \textbf{$4.45\times$ faster in index latency than \textsc{Poly-32}} ($2.75\text{ms}$ vs.\ $12.25\text{ms}$; $2.68\times$ vs.\ \textsc{Two-Stage}), beats \textsc{QLoRA 389K} ($0.2439, p{=}0.0026$) and \textsc{Fair Sym-ReTreever} ($-82\%$ unseen drop, $0.1338 / 0.2224, p{=}0.0001$), ties \textsc{Fair Search-Adaptor} ($0.2687$, $-45\%$ seen$\to T_3$) at $2.3\%$ active docs, and scales $O(\log N)$.
-
-\subsection{Isolated Extension: Dual-Modal SPLADE \& Specialist Domains}
-\label{sec:exp_dual}
+\subsection{\texorpdfstring{Path~B Specialist Rescue \& Unified \textsc{Sym-LoRA} Showdown}{Path B Specialist Rescue and Unified Sym-LoRA Showdown}}
+\label{sec:exp_pathb}
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.98\textwidth]{figures/fig3_domains_symlora.pdf}
-  \vspace{-0.16in}
-  \caption{\textbf{(a) Fair 6-Corpus Showdown (Fixed CSR):} \textsc{100\% Sup-Hybrid} vs.\ \textsc{HT-MEM v4.2.1 Pure} and \textsc{Dual} across 5-seed \textsc{HERB 3A}/\textsc{MultiHop} (\texttt{bge-small}) and \texttt{EG2-271M} domains incl.\ \textsc{CoSQA-Unique} and \textsc{NFCorpus} (zero omitted losses). \textbf{(b) Unified \textsc{v4.2.1} (3-Seed, $0\text{s}$ Re-Embed) vs.\ \textsc{Sym-LoRA}:} \textsc{Pure} wins \textsc{HERB 3B}/\textsc{MultiHop} and trails on \textsc{HERB 3A}/\textsc{HippoCamp}; \textsc{Dual-LID} wins \textbf{4/4} ($0.5403$ vs.\ $0.5147$); \textsc{Sym-Top3 + v4.2.1 Pure} hits \textbf{$0.8801$} ($+4.06\%\text{p}$).}
+  \includegraphics[width=0.98\textwidth]{figures/fig3_domains_and_symlora.pdf}
+  \vspace{-0.15in}
+  \caption{\textbf{(a) 6-Domain Fair Comparison (Fixed CSR):} \texttt{v5.0} resolves every domain weakness of \texttt{v4.2.1}: Path~A (\texttt{PolyTree-32}) ranks \#1 on \textsc{HERB 3A} ($0.2939, +10.8\%\text{p}$ vs.\ \textsc{Sup-Hybrid}), while Path~B (\texttt{HNSW-Poly32}, zero retrain) cures \textsc{FiQA} ($0.372 \to 0.425$), \textsc{NFCorpus} ($0.333 \to 0.381$, tying \textsc{Sup-Hybrid}), \textsc{CoSQA-Unique} ($0.819$), \textsc{LegalBench} ($0.712$, $8.9\times$ faster than \textsc{Poly-32}), and \textsc{MultiHop} ($0.901$). \textbf{(b) Unified 3-Seed \textsc{v5.0} ($0\text{s}$ Re-Embed) vs.\ Full-Reindex \textsc{Sym-LoRA}:} \texttt{PT32 Pure} wins $3/4$ suites ($0.5404$ vs.\ $0.5147$, trailing \textsc{HippoCamp}); \texttt{PT32 Dual} wins \textbf{$4/4$} ($0.5641$); \textsc{Sym-Top3 + v5.0} hits \textbf{$0.8978 / 0.9010$} synergy.}
   \label{fig:domains}
-  \vspace{-0.10in}
+  \vspace{-0.11in}
 \end{figure*}
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Fair Domain \& Dual-Modal Extension Showdown} (\texttt{nDCG@10}, \texttt{LEAKAGE=0}, fixed \texttt{CSR @ CSR} inverted index, CPU 4T \texttt{bs=1} \texttt{idx\_1q}). Top: 5-seed \texttt{bge-small}; Bottom: \texttt{EG2-271M} + \texttt{KURE-Sparse} (\texttt{seed=42}). $p$ compares best \textsc{HT-MEM} row vs.\ \textsc{Sup-Hybrid} ($^\text{L}$: \textsc{Sup-Hybrid} wins).}
-\label{tab:dual_extension}
+\caption{\textbf{Path~B Specialist Domains (\texttt{EG2-271M 768d} + \texttt{KURE-Sparse}, Fixed \texttt{CSR @ CSR}, Xeon 4T CPU \texttt{idx\_1q}).} Top: 3-seed \textsc{LegalBench-RAG} ($18.3\text{k}$); Bottom: \textsc{FiQA}, \textsc{CoSQA-Unique} ($0.0000$ swing), \textsc{NFCorpus}. Val selects \texttt{leaf\_local} on $3/3$ dual domains.}
+\label{tab:domains_v5}
 \scriptsize
 \renewcommand{\arraystretch}{0.94}
-\setlength{\tabcolsep}{1.9pt}
+\setlength{\tabcolsep}{1.8pt}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{lccccc}
 \toprule
-Corpus (Docs / Act\%) & FrzHyb & \textbf{Sup-Hyb} & \textbf{v4.2.1 Pure} & \textbf{v4.2.1 Dual} & $p$ / Idx$\times$ \\
+Domain (Docs / Setting) & Sup-Hyb & \texttt{v4.2.1} & \texttt{v5 PT32} & \textbf{\texttt{v5 HNSW-P32}} & $p$ / Idx$\times$ \\
 \midrule
-HERB 3A$^*$ (38.5k / 2.3\%) & .1440 {\tiny(6.49)} & .1842 {\tiny(6.37)} & .2247 {\tiny(2.88)} & \textbf{.2599}$^\dagger$ {\tiny(4.11)} & .0001 / \textbf{1.55$\times$} \\
-MultiHop$^*$ (609d / 30\%) & .6812 {\tiny(0.33)} & .8374 {\tiny(0.39)} & .8504 {\tiny(2.26)} & \textbf{.8698} {\tiny(3.09)} & .0001 / --- \\
+\multicolumn{6}{l}{\emph{3-Seed \textup{\textsc{LegalBench-RAG}} ($18.3\text{k}$, \texttt{EG2} $129.3\text{ms}$, Pure $568\text{K}$ vs.\ $721\text{K}$ QL)}} \\
+\textsc{LegalBench} (FD-200) & .6944 {\tiny(4.64)} & .7000$^\dagger$ & .6997$^{\text{L}}$ {\tiny(2.33)} & \textbf{.7119} {\tiny(1.51)} & \textbf{.0008} / 3.1$\times$ \\
+\multicolumn{6}{l}{\tiny\emph{Ref.\ ($568\text{K}$): \textup{\textsc{Std Poly-32}} .7104 (13.53ms, \textbf{8.9$\times$}, $p{=}.646$); \textup{\textsc{Std HNSW FD-200}} .7166 (1.18ms, $p{=}.118$).}} \\
 \midrule
-LegalBench (18.3k / 4.6\%) & .4395 {\tiny(3.82)} & .6463 {\tiny(3.80)} & \textbf{.7000} {\tiny(3.29)} & .6991 {\tiny(4.67)} & .0001 / 1.16$\times$ \\
-FiQA (57.6k / 2.2\%) & .3827 {\tiny(11.88)} & \textbf{.4159} {\tiny(11.67)} & .3114 {\tiny(3.81)} & .3722$^\ddagger$ {\tiny(5.41)} & .0001$^\text{L}$ / \textbf{2.16$\times$} \\
-CoSQA-Uniq (6.7k / 8.5\%) & .7810 {\tiny(2.22)} & \textbf{.8122} {\tiny(2.32)} & .8001 {\tiny(2.48)} & .7866 {\tiny(3.63)} & .2240 / --- \\
-NFCorpus (3.6k / 18.9\%) & .3768 {\tiny(0.81)} & \textbf{.3820} {\tiny(1.10)} & .3334 {\tiny(2.56)} & .3121 {\tiny(4.38)} & .0001$^\text{L}$ / --- \\
+\multicolumn{6}{l}{\emph{Specialist Domains (Fixed CSR; \texttt{HNSW-Poly32} Dual selects precomputed \texttt{leaf\_local} $3/3$)}} \\
+\textsc{FiQA} ($57.6\text{k}$, T200 / T500) & .4179 {\tiny(15.2)} & .3722 & .3852 {\tiny(5.01)} & \textbf{.4238 / .4251} {\tiny(4.0/7.3)} & .141 / \textbf{3.8$\times$} \\
+\textsc{CoSQA-Uniq} ($6.7\text{k}$, Pure) & .8123 {\tiny(2.47)} & .8001 & .7922 {\tiny(1.69)} & \textbf{.8193} {\tiny(1.99)} & .347 / 1.2$\times$ \\
+\textsc{NFCorpus} ($3.6\text{k}$, T200/500) & \textbf{.3821} {\tiny(1.03)} & .3334 & .3364 {\tiny(1.75)} & .3785 / \textbf{.3807} {\tiny(2.7/5.2)} & .749 (tie) \\
 \bottomrule
 \end{tabular}%
 }
 \vskip 1pt
-{\tiny $^*$5-seed mean (\texttt{Sup-Hyb} uses Param-Matched 389K QLoRA). $^\dagger$\textsc{HERB 3A} Dual Res0.25 $.2599\pm.0078$ ($4.11\text{ms}$); Dual-LID $.2575\pm.0114$ ($4.15\text{ms}$, $1.56\times$ vs.\ FrzHyb); both win $5/5$ seeds vs.\ \textsc{Sup-Hyb}, \textsc{Poly-32} ($p{\le}0.0132$), all \textsc{Two-Stage} ($p{\le}0.0116$), and unconfounded \textsc{v4.1 Dual-LID} ($.2359, p{=}0.0001$). $^\ddagger$\textsc{FiQA} Dual-LID $.3722$ ($5.41\text{ms}$); ValSel Res $.3712$ ($5.47\text{ms}$, $2.17\times$ vs.\ FrzHyb).}
-\vspace{-0.1in}
+{\tiny $^\dagger$\texttt{v4.2.1} 1-seed ref; 3-seed \textsc{LegalBench}: \textsc{QLoRA 721K} $.6950$ ($p{=}.0006$ vs.\ \texttt{HNSW-P32 FD-200} $.7119 \pm .0062$); standalone \texttt{PT32} $.6997$ honestly trails \textsc{Std Poly-32} ($p{=}.0002$, $^{\text{L}}$), cured by \texttt{HNSW-Poly32}. \textsc{CoSQA-Uniq} Dual T500: $.8164$.}
+\vspace{-0.10in}
 \end{table}
 
-\cref{tab:dual_extension} and \cref{fig:domains}(a) compare \textsc{HT-MEM v4.2.1} against fixed-CSR \textbf{100\% Frozen Hybrid} and \textbf{100\% Supervised Hybrid (\textsc{Query-LoRA} + \textsc{KURE-Sparse})} across all 6 corpora:
-(1) \textbf{Enterprise \& Legal Wins:} On 5-seed \textsc{HERB 3A}, \textbf{\textsc{v4.2.1 Dual Res0.25} ($0.2599 \pm 0.0078, 4.11\text{ms}$)} and \textbf{\textsc{Dual-LID} ($0.2575 \pm 0.0114, 4.15\text{ms}$)} rank \textbf{\#1}, beating every baseline on $5/5$ seeds: $+7.57\%\text{p}$ over \textsc{Sup-Hybrid 389K} ($0.1842, p{=}0.0001$, $1.55\times$--$1.56\times$ faster index), $+2.93\%\text{p}$ over \textsc{Poly-32} ($0.2306, p \le 0.0132$), all \textsc{Two-Stage} rerankers ($p \le 0.0116$), and unconfounded \textsc{v4.1 Dual-LID} ($0.2359, +2.16\%\text{p}, p{=}0.0001$).
-On \textsc{LegalBench-RAG} ($18.3\text{k}$), \textbf{\textsc{v4.2.1 Pure-Dense} ($0.7000, 3.29\text{ms}$ idx / $107.1\text{ms}$ E2E)} and \textsc{Dual-LID} ($0.6991$) beat \textsc{Query-LoRA / Sup-Hybrid} ($0.6463$) by \textbf{$+5.37\%\text{p}$ ($p{=}0.0001$)} at $4.65\%$ active docs.
-(2) \textbf{Honest Losses:} On unclustered \textsc{FiQA} ($57.6\text{k}$), \textsc{Sup-Hybrid} ($0.4159, 11.67\text{ms}$) beats \textsc{Dual} ($0.3722, 5.41\text{ms}, -4.37\%\text{p}, p{=}0.0001$, though \textsc{HT-MEM} is $2.16\times$ faster in index scoring); on tiny scattered \textsc{NFCorpus} ($3.6\text{k}$, $38.2$ golds/q), \textsc{Sup-Hybrid} ($0.3820$) beats \textsc{HT-MEM} ($0.3334 / 0.3121$).
-(3) \textbf{\textsc{CoIR/CoSQA} Duplicate Tie-Break Audit:} Raw \textsc{CoSQA} ($20{,}604$ docs) has $84.8\%$ docs in exact-duplicate embedding clusters ($6{,}665$ unique) and $81.6\%$ test golds at tail indices ($20{,}104$--$20{,}603$), causing \textbf{$+31.7\%\text{p}$--$34.3\%\text{p}$} \textsc{nDCG@10} swing purely from tie-break order ($0.3405$ asc.\ vs.\ $0.6831$ desc.; all other 6 corpora $\le 0.0008$). On deduplicated \textsc{CoSQA-Unique} ($6{,}665$ docs, $0.0000$ swing), \textsc{HT-MEM Pure-Dense} ($0.8001, 8.5\%$ act) beats \textsc{Frozen Dense} ($0.7841$) and ties \textsc{Query-LoRA / Sup-Hybrid} ($0.8122, p{=}0.224$).
-(4) \textbf{CPU E2E Bottleneck:} On 4-thread CPU, \texttt{KURE-Sparse-nano} query encoding takes $135$--$801\text{ms/q}$ ($291.1\text{ms}$ \textsc{HERB 3A}, $488.5\text{ms}$ \textsc{LegalBench}), dominating E2E latency for \emph{all} dual/hybrid systems ($309.7$--$312.1\text{ms}$ on \textsc{HERB 3A}) without GPU/NPU offload, whereas \textbf{Pure-Dense \textsc{HT-MEM}} is truly fast E2E ($17.38\text{ms}$ \textsc{HERB 3A}, $107.10\text{ms}$ \textsc{LegalBench}).
+\paragraph{Path~B Cures All Specialist Domain Drops (\cref{tab:domains_v5}, \cref{fig:domains}a).}
+Switching at serve time (zero retraining) to \texttt{HNSW-Poly32} cures every unclustered domain drop of \texttt{v4.2.1}:
+\textbf{\textsc{FiQA} ($57.6\text{k}$)} jumps $0.3722 \to$ \textbf{$0.4238$} (Top-200, $4.01\text{ms}$, \textbf{$3.8\times$ faster} than \textsc{Sup-Hybrid} $0.4179$ at $15.18\text{ms}$) / \textbf{$0.4251$} (Top-500, $p{=}0.141$);
+\textbf{\textsc{NFCorpus} ($3.6\text{k}$)} jumps $0.3334 \to$ \textbf{$0.3807$} (tying \textsc{Sup-Hybrid} $0.3821, p{=}0.749$);
+\textbf{\textsc{CoSQA-Unique} ($6.7\text{k}$)} hits \textbf{$0.8193$} Pure ($1.99\text{ms}$, vs.\ \textsc{Sup-Hybrid} $0.8123, p{=}0.347$; Dual $0.8164$);
+and on 3-seed \textbf{\textsc{LegalBench-RAG} ($18.3\text{k}$)}, standalone \texttt{PT32} ($0.6997, 2.33\text{ms}$) honestly trails \textsc{Std Poly-32} ($0.7104, p{=}0.0002$), whereas \textbf{\texttt{HNSW-Poly32} (\texttt{FD-200}, $568\text{K}$)} hits \textbf{$0.7119 \pm 0.0062$} at \textbf{$1.51\text{ms}$}, beating \textsc{QLoRA 721K} ($0.6950, p{=}0.0006$) and \textsc{Sup-Hybrid 721K} ($0.6944, p{=}0.0008$) with $21\%$ fewer params while tying \textsc{Std Poly-32} (\textbf{$8.9\times$ faster}, $p{=}0.646$).
+Across all $3/3$ specialist domains, validation chose the tree's precomputed \textbf{\texttt{leaf\_local} scalpel} over raw and dynamic \texttt{candidate\_local\_idf\_lift}.
 
-\subsection{1M Scale Geometry, Unified Sym-LoRA \& Zero-Python Serving}
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig4_scale_crossover.pdf}
+  \vspace{-0.15in}
+  \caption{\textbf{(a) Real Non-Saturated $200\text{k}$ \textsc{HotpotQA} Crossover (\texttt{SimCSE-BERT}, 3 Seeds, 4T CPU \texttt{idx\_1q}):} \textsc{Std Poly-32 Full-Scan} explodes to $157.6\text{ms}$ ($0.5398$) and 2-level \texttt{PolyTree-32} drops Stage-1 recall ($\text{candR}\ 0.655$--$0.775$, $\text{nDCG}\ 0.453$--$0.497$), whereas zero-retrain \textbf{\texttt{v5.0 HNSW-Poly32 + IN8}} (\texttt{efS=256 Top-500}) hits \textbf{$0.5474$ at $4.56\text{ms}$} ($34.6\times$ faster than \textsc{Poly-32}, $p{=}0.0016$), beating all \textsc{Poly-32}/\textsc{Two-Stage} and \textsc{QLoRA 221K} baselines while tying $6$-layer \textsc{QLoRA 664K + HNSW} ($0.5544, p{=}0.176$). \textbf{(b) $1\text{M}$ \textsc{MS MARCO} \texttt{depth=3} Build:} 3-tier \texttt{auto} ($N \ge 100\text{k} \to \texttt{BalEmeans-Strict}$) builds in \textbf{$36.37\text{s}$} ($6.75\times$ faster than all-level \texttt{e-means}, Gini $0.052$, \textsc{Dev R@10} $0.8007$).}
+  \label{fig:scale}
+  \vspace{-0.11in}
+\end{figure*}
+
+\paragraph{Unified 3-Seed \textsc{Sym-LoRA} Showdown \& Synergy (\cref{fig:domains}b).}
+Against full-reindex \textsc{GradCache Sym-LoRA} (\textsc{Sym-Top3}; \textsc{Sym-All12+FFN} $664\text{K}$, full table in Appendix~\ref{app:params}), \textbf{\texttt{v5.0 PT32 Pure}} ($0\text{s}$ re-embed) wins \textbf{$3/4$ suites} ($0.5404$ vs.\ \textsc{Sym-All12} $0.5147$, honestly trailing \textsc{HippoCamp} $0.6352$ vs.\ $0.6584$), while \textbf{\texttt{v5.0 PT32 Dual}} wins \textbf{$4/4$ suites} ($0.5641$; \textsc{HippoCamp} $0.6883$, \texttt{HNSW Dual} $0.7060$; stale \textsc{Sym-All12} collapses to $0.4022$).
+Stacking \texttt{v5.0} atop \textsc{Sym-Top3} on \textsc{MultiHop-RAG} achieves \textbf{$0.8978 \pm 0.0013$} (\texttt{PT32 Pure}, $+5.84\%\text{p}, p{=}0.0001$) and \textbf{$0.9010 \pm 0.0016$} (\texttt{HNSW-Poly32 Pure}, \textsc{AllGold@10} $0.8843$).
+
+\subsection{\texorpdfstring{Real $200\text{k}$ Scale Crossover, $1\text{M}$ Geometry \& Pure-Rust Serving}{Real 200k Scale Crossover, 1M Geometry and Pure-Rust Serving}}
 \label{sec:exp_scale}
 
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.98\textwidth]{figures/fig4_scale_geometry.pdf}
-  \vspace{-0.16in}
-  \caption{\textbf{(a)} Real 1M \textsc{MS MARCO} \texttt{depth=3} build (RTX PRO 6000): all-level \texttt{e-means} ($245.4\text{s}$) and \texttt{Tiered-SoftBand} ($46.0\text{s}$, Gini $.111$) trail \texttt{v4.1 CPU} ($40.2\text{s}$), motivating $N{\ge}100\text{k}$ \texttt{Auto/Strict} ($36.37\text{s}$, $6.75\times$, Gini $.052$, $1.84\text{ms}$, \textsc{Dev R@10} $.8007$). \textbf{(b)} 5-seed \textsc{HERB} staging audit: \texttt{stage\_novel\_docs=True} cuts online leaves $-51\%$ ($2{,}967{\to}1{,}459$) and $T_1$-scoped $\Delta$ $6.4\times$ ($.0124{\to}.0020$), near \textsc{Disjoint} ($1{,}395$ lf, $.0000$).}
-  \label{fig:scale_geom}
-  \vspace{-0.10in}
-\end{figure*}
+\paragraph{Real Non-Saturated $200\text{k}$ Scale Crossover (\cref{tab:scale200k}, \cref{fig:scale}a).}
+On $200{,}000$ \textsc{BeIR/HotpotQA} passages \citep{yang2018hotpotqa} with NLI-pretrained \texttt{sup-simcse-bert-base-uncased} \citep{gao2021simcse} ($+11.2\%\text{p}$ adaptation headroom, $3$ seeds), \textsc{Std Poly-32 Full-Scan} explodes to \textbf{$157.60\text{ms}$ idx ($203.1\text{ms}$ E2E)}, and 2-level \texttt{PolyTree-32} loses Stage-1 recall ($\text{candR}\ 0.655$--$0.775$, $\text{nDCG}\ 0.4528$--$0.4972$) despite $2.5\times$ faster builds ($22.1\text{s}$ vs.\ $55.2\text{s}$).
+Switching the identical trained weights to \textbf{\texttt{v5.0 HNSW-Poly32 + IN8}} (\texttt{CLS efS=256 Top-500}) reaches \textbf{$0.5474 \pm 0.0035$ at $4.56\text{ms}$ idx ($50.0\text{ms}$ E2E)}, beating \textsc{Std Poly-32 Full-Scan} ($0.5398, p{=}0.0016$, \textbf{$34.6\times$ faster}), \textsc{Std HNSW-PolyCLS$\to$Poly-32} ($0.5382, p{=}0.0001$), \textsc{Std HNSW-QLoRA$\to$Poly-32} ($0.5351, p{=}0.0001$), and \textsc{Matched QLoRA 221K + HNSW} ($0.5312, p{=}0.0012$).
+Honestly, under this extreme NLI$\to$QA shift, $6$-layer \textsc{Param-Matched QLoRA 664K + HNSW} (\texttt{ef256}, $0.5544, 1.26\text{ms}$) ties \texttt{HNSW-Poly32} on \textsc{nDCG@10} ($p{=}0.176$) and leads \textsc{AllGold@10} ($0.3297$ vs.\ $0.3053, p{=}0.0026$).
+
+\paragraph{$1\text{M}$ \textsc{MS MARCO} Build \& Live Pure-Rust Parity.}
+On $1\text{M}$ \textsc{MS MARCO} passages (\cref{fig:scale}b, Appendix~\ref{app:emeans}), 3-tier \texttt{auto} ($N \ge 100\text{k} \to \texttt{BalEmeans-Strict}$) builds a \texttt{depth=3} tree in \textbf{$36.37\text{s}$} ($6.75\times$ faster than all-level \texttt{e-means} $245.4\text{s}$, Gini $0.052$, $1.84\text{ms}$ 4T CPU, top \textsc{Dev R@10} $0.8007$).
+Live E2E Rust serving of a \texttt{v5.0 PolyTree-32} \texttt{.htmem/} bundle (\textsc{MultiHop-RAG}, $265$ raw-text queries) hits \textbf{$265/265$ ($100.00\%$)} exact Top-10 match, \textbf{$|\Delta\text{nDCG@10}|{=}0.000000$}, $\max\text{diff}{=}4.16{\times}10^{-7}$, and \textbf{$7.101\text{ms/q}$ ($140.8$ QPS)} Metal \texttt{bs=1} ($2.61\times$ vs.\ PyTorch MPS, $2.00\times$ vs.\ CPU 1t); honestly, PyTorch MPS leads at \texttt{bs=32} ($2.22$ vs.\ $3.92\text{ms/q}$; Appendix~\ref{app:rust}).
+
+\section{Limitations, Operating Map \& Conclusion}
+\label{sec:conclusion}
 
 \begin{table}[t]
 \centering
-\caption{Large-scale pure-dense IR on 300k and 1M \textsc{MS MARCO} passages (\texttt{bge-small 384d}, 4 CPU threads, RTX PRO 6000 builds).}
-\label{tab:msmarco}
+\caption{\textbf{Real Non-Saturated $200\text{k} \times 768$ Scale Crossover} (\textsc{BeIR/HotpotQA 200k}, \texttt{sup-simcse-bert-base-uncased}, 3 seeds, \texttt{LEAKAGE=0}, Xeon 4T CPU \texttt{bs=1}; enc $= 45.45\text{ms}$, Frozen Dense $0.4517$).}
+\label{tab:scale200k}
 \scriptsize
 \renewcommand{\arraystretch}{0.94}
-\setlength{\tabcolsep}{2.3pt}
+\setlength{\tabcolsep}{2.0pt}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{lccccc}
+\begin{tabular}{lccccccc}
 \toprule
-Method (Scale, Pure-Dense) & Build(s) & RAM & 1q(ms) & Dev nDCG/R10 & DL19 \\
+Method ($N{=}200\text{k}, d{=}768$) & Params & Bld(s) & cR & nDCG@10 & AllG & \texttt{idx} & \texttt{e2e} \\
 \midrule
-FAISS IVFFlat np64 (300k)$^\dagger$ & 8.9 & 443M & 34.75$^\dagger$ & .7877 / .905 & .6830 \\
-FAISS IVFPQ np64 (300k) & 12.7 & \textbf{18M} & \textbf{0.37} & .7341 / .869 & .6653 \\
-FAISS HNSWFlat ef64 (300k) & 367.2 & 517M & 0.79 & .7871 / .906 & \textbf{.7218} \\
-\textbf{HT-MEM d=3 (300k, 2.7\%)} & \textbf{14.3} & 649M & 2.47 & .7832 / .899 & .6948 \\
+Frozen Full / HNSW (ef256) & 0 & ---/54.9 & 1.0/--- & .4517/.4506 & .260/.259 & 30.5/1.25 & 75.9/46.7 \\
+Matched QL221K HNSW (128/256) & 221K & 54.9 & --- & .5312/.5446 & .301/.306 & 0.72/1.28 & 46.2/46.7 \\
+Param-M.\ QL664K Full / HNSW256 & 664K & ---/54.9 & --- & \textbf{.5640}/.5544 & \textbf{.339}/.330 & 28.5/1.26 & 74.0/46.7 \\
+Std Poly-32 Full-Scan (no IN8) & 642K & --- & 1.00 & $.5398\pm.0060$ & .2947 & 157.60 & 203.1 \\
+Std HNSW (CLS256 T500)$\to$Poly32 & 642K & 54.9 & .858 & $.5382\pm.0047$ & .2947 & 4.07 & 49.5 \\
+Std HNSW (QL221K T500)$\to$Poly32 & 863K & 54.9 & .850 & $.5351\pm.0061$ & .2930 & 4.07 & 60.9 \\
 \midrule
-FaissLloyd-25ep (1M d=3) & 155.3 & 2.04G & 2.02 & .6426 / .790 & \textbf{.6664} \\
-All-Level e-means GPU (1M) & 245.4 & 2.39G & \textbf{1.75} & \textbf{.6533} / \textbf{.801} & .6422 \\
-HT-MEM v4.1-Bal CPU (1M) & 40.2 & 2.16G & 1.93 & .6495 / .791 & .6531 \\
-Tiered-SoftBand (1M, Gini .111) & 46.0 & 2.18G & 2.02 & .6407 / .786 & .6399 \\
-\textbf{v4.2 Auto/Strict (1M, Gini .052)} & \textbf{36.4} & 2.13G & 1.84 & .6509 / \textbf{.801} & .6421 \\
+\texttt{v5.0 PT32 + IN8} (0.62/1.56\%) & 642K & \textbf{22.1} & .66/.78 & .4528/.4972 & .225/.261 & 4.05/6.50 & 49.5/51.9 \\
+\texttt{v5.0 HNSW-P32+IN8} (128 T200) & 642K & 55.2 & .788 & $.5399\pm.0025$ & .2990 & \textbf{2.71} & \textbf{48.2} \\
+\textbf{\texttt{v5.0 HNSW-P32+IN8} (256 T500)} & 642K & 55.2 & \textbf{.855} & $\mathbf{.5474}\pm.0035$ & \textbf{.3053} & \textbf{4.56} & 50.0 \\
 \bottomrule
 \end{tabular}%
 }
 \vskip 1pt
-{\tiny $^\dagger$300k \textsc{IVFFlat} latency ($34.75\text{ms}$) reflects a host DRAM-bandwidth throttling anomaly during that session and should not be read as a general speedup over \textsc{IVFFlat}.}
-\vspace{-0.1in}
+{\tiny 3-seed paired bootstrap for \texttt{v5.0 HNSW-P32+IN8 (efS=256 T500)}: beats \textsc{Std Poly-32 Full-Scan} ($p{=}0.0016, 34.6\times$ faster), \textsc{Std HNSW-CLS$\to$Poly32} ($p{=}0.0001$), \textsc{Std HNSW-QL$\to$Poly32} ($p{=}0.0001$), \textsc{QL221K HNSW ef128} ($p{=}0.0012$), and \texttt{PT32} ($p{=}0.0001$); ties $6$-layer \textsc{QL664K HNSW ef256} on \textsc{nDCG@10} ($p{=}0.176$) while honestly trailing on \textsc{AllGold@10} ($p{=}0.0026$). RAM: $586\text{MB}$ Full, $638\text{MB}$ HNSW, $847\text{MB}$ Tree.}
+\vspace{-0.10in}
 \end{table}
 
-\paragraph{300k \& 1M \textsc{MS MARCO} vs.\ C++ \textsc{FAISS}.}
-On 300k passages (\cref{tab:msmarco}), \textsc{HT-MEM} \texttt{depth=3} builds in $14.3\text{s}$ ($25.6\times$ faster than \textsc{HNSWFlat} $367.2\text{s}$, $97.1\%$ fill) and improves $+4.91\%\text{p}$ Dev / $+2.95\%\text{p}$ DL19 over \textsc{IVFPQ}.
-Honest boundaries: C++ \textsc{HNSWFlat} remains faster on cold Python ANN ($0.79\text{ms}$ vs.\ $2.47\text{ms}$), the $34.75\text{ms}$ \textsc{IVFFlat} reading suffered a host DRAM-bandwidth anomaly, and fine-tuning already-MS-MARCO-pretrained \texttt{bge-small} on $2\text{k}$ single-positive queries gives zero gain for either \textsc{Query-LoRA} or \textsc{HT-MEM} ($p{=}0.111$).
-At 1M passages (\cref{fig:scale_geom}a), \texttt{Tiered-SoftBand} ($46.04\text{s}$, Gini $0.111$, \textsc{Dev R@10} $0.7857$) honestly trails \texttt{v4.1-Bal CPU} ($40.17\text{s}$), which directly motivates our 3-tier \texttt{auto} rule dispatching $N \ge 100\text{k}$ to \textbf{\texttt{BalEmeans-Strict}} (\textbf{$36.37\text{s}$}, $6.75\times$ faster than all-level \texttt{e-means}, $0$ dead leaves, Gini $0.052$, $96.7\%$ fill, $1.84\text{ms}$, top \textsc{Dev R@10} $0.8007$).
+\paragraph{Limitations \& Honest Disclosures.}
+Five boundaries delimit \textsc{HT-MEM v5.0}:
+(1) \textbf{\texttt{IntraNeg8} attribution:} donating leaf-sibling \texttt{IntraNeg8} lifts flat \textsc{Poly-32} to $0.2664$ (\textsc{HERB 3A}) and $0.3498$ (Continual), showing pure-dense tree pruning trades $\sim 1.0$--$1.6\%\text{p}$ for $2.6\times$--$3.2\times$ speed unless recovered by Dual Sparse Branch Rescue or \texttt{HNSW-Poly32};
+(2) \textbf{Rank cap vs.\ view collapse:} query-only \texttt{PolyTree-32} collapses on \textsc{LIMIT-full} ($\text{cos}{=}1.00, \text{HardR}{=}128$), needing \texttt{CrossAttn} at $d{=}128$, while flat models lead unbottlenecked $d{=}384$;
+(3) \textbf{Scale \& domain bounds:} 2-level \texttt{PolyTree-32} loses recall at $200\text{k}$ ($\text{candR}\ 0.655$--$0.775$) and trails \textsc{Std Poly-32} on \textsc{LegalBench} ($0.6997$ vs.\ $0.7104$) and \textsc{Sym-All12} on Pure \textsc{HippoCamp} ($0.6352$ vs.\ $0.6584$)---cured by \texttt{HNSW-Poly32} or Dual \textsc{SPLADE}---while $6$-layer \textsc{QLoRA 664K + HNSW} ties \texttt{HNSW-Poly32} on $200\text{k}$ \textsc{HotpotQA} \textsc{nDCG@10} ($p{=}0.176$) and leads \textsc{AllGold@10} ($p{=}0.0026$);
+(4) \textbf{CPU \textsc{SPLADE} \& \texttt{bs=32} Metal:} without GPU/NPU offload, \texttt{KURE-Sparse-nano} ($72$--$332\text{ms}$ M4 / $135$--$863\text{ms}$ Xeon) dominates Dual/Hybrid CPU E2E (vs.\ Pure-Dense $5.3$--$5.8\text{ms}$ M4 / $17\text{ms}$ Xeon), and PyTorch MPS leads \texttt{bs=32} ($2.22$ vs.\ $3.92\text{ms}$);
+(5) \textbf{Saturation \& $>1\text{M}$ scale:} in-domain backbones need no tuning, zero-LLM cold-start requires a hygiene gate (Appendix~\ref{app:zerollm}), and $>1\text{M}$ sharding remains future work.
 
-\paragraph{Unified \textsc{v4.2.1} vs.\ Full-Reindex Symmetric LoRA.}
-Evaluating unified \textsc{HT-MEM v4.2.1} ($L{=}32, 0.85$ clamp, 3 seeds $42$--$44$, $0.00$ split diff) against GradCache Symmetric LoRA (\texttt{Sym-Top3}; \texttt{Sym-All12 + FFN}, $663.6\text{K}$, \cref{fig:domains}b):
-\textbf{\textsc{v4.2.1 Pure-Dense}} ($0\text{s}$ re-embed) beats \texttt{Sym-Top3} on mean ($0.5100$ vs.\ $0.4918$) and beats \texttt{Sym-All12} on \textsc{MultiHop} ($0.8515 \pm 0.0102$ vs.\ $0.8436$) and \textsc{HERB 3B} ($0.3436 \pm 0.0066$ vs.\ $0.3032, +4.04\%\text{p}$), while honestly trailing \texttt{Sym-All12} on \textsc{HERB 3A} ($0.2236 \pm 0.0076$ vs.\ $0.2537$) and \textsc{HippoCamp} ($0.6212 \pm 0.0154$ vs.\ $0.6584$).
-Meanwhile, \textbf{\textsc{v4.2.1 Dual-LID}} wins \textbf{4/4 corpora} ($0.5403$ vs.\ $0.5147$ mean: \textsc{MultiHop} $0.8707$, \textsc{HERB 3A} $0.2639$, \textsc{HERB 3B} $0.3454$, \textsc{HippoCamp} $0.6814$) with $0\text{s}$ dense re-embedding---whereas skipping re-embedding collapses \texttt{Sym-All12} to $0.4022$.
-Stacking \textsc{v4.2.1 Pure} atop \texttt{Sym-Top3} reaches \textbf{$0.8801 \pm 0.0051$} (\texttt{s42} $= 0.8830$, $+4.06\%\text{p}$, \textsc{AllGold@10} $0.8629$).
-
-\paragraph{Reproducibility \& Zero-Python Serving.}
-Checkpoints export via merged LoRA ($W_{\text{merged}} = W + \frac{\alpha}{r}BA$) into \texttt{.htmem/} bundles served in pure Rust at $100.0\%$ Top-10 parity ($|\Delta\text{nDCG@10}|{=}0.000000$, $2{,}158$q) and $4.997\text{ ms/q}$ Metal latency ($3.25\times$ vs.\ MPS, $1.72\times$ vs.\ CPU; Appendix~\ref{app:rust}).
-
-\section{Limitations and Conclusion}
-\label{sec:conclusion}
-
-\paragraph{Limitations.}
-Six boundaries merit disclosure:
-(1) on tiny corpora (\textsc{MultiHop} $N{=}609$, \textsc{NFCorpus} $3.6\text{k}$), flat \textsc{Poly-32}, \textsc{Fair Search-Adaptor}, or \textsc{Sup-Hybrid} beat tree pruning;
-(2) on unclustered \textsc{LIMIT-full} at unbottlenecked $d{=}384$, \textsc{QLoRA 389K} and \textsc{Poly-32} beat \textsc{HT-MEM}, confining pure-dense rank gains to bottlenecked ($d{=}128$) or clusterable corpora;
-(3) on continual \textsc{HERB} $T_1{\to}T_2{\to}T_3$, \textsc{Poly-32} ($0.3196$) and \textsc{Two-Stage} ($0.3045$) lead Macro \textsc{nDCG@10} at $2.7\times$--$4.5\times$ higher index latency;
-(4) on unclustered \textsc{FiQA}, fixed-CSR \textsc{Sup-Hybrid} beats \textsc{HT-MEM Dual} ($0.4159$ vs.\ $0.3722$) at $2.16\times$ slower index scoring;
-(5) on CPU-only hosts, \texttt{KURE-Sparse-nano} query encoding ($135$--$801\text{ms/q}$) dominates E2E latency for all dual/hybrid models, favoring Pure-Dense \textsc{HT-MEM} or GPU/NPU sparse encoding; and
-(6) in-domain \textsc{MS MARCO} needs no query tuning, zero-LLM cold-start (Appendix~\ref{app:zerollm}) needs a hygiene gate, and $>1\text{M}$ sharding remains future work.
-
-\paragraph{Operating Envelope \& Conclusion.}
-On mid-to-large ($15\text{k}$--$1\text{M}+$) clustered, multi-clause, or continually growing corpora where re-embedding is prohibitive, \textbf{pure-dense \textsc{HT-MEM v4.2.1}} breaks the rank ceiling under dimensional bottlenecks ($d{=}128$), runs in $2.8$--$3.3\text{ms}$ idx ($17.4\text{ms}$ E2E on \textsc{HERB 3A}), gains $+5.37\%\text{p}$ on \textsc{LegalBench-RAG}, and maintains $0.000000$ $T_1$ subtree drift under disjoint growth.
-With a lexical encoder on domain-shifted corpora, the zero-parameter \textbf{intra-leaf \textsc{SPLADE} scalpel} hits \#1 on 5-seed \textsc{HERB 3A} ($+7.57\%\text{p}$ vs.\ \textsc{Sup-Hybrid}, $+2.93\%\text{p}$ vs.\ \textsc{Poly-32}) at $1.55\times$--$2.17\times$ lower index latency and beats \textsc{Sym-All12} on $4/4$ corpora ($0\text{s}$ dense re-embed); stacking \textsc{HT-MEM} atop \texttt{Sym-LoRA} adds $+4.06\%\text{p}$ synergy.
+\paragraph{Unified Operating Map \& Conclusion.}
+\textsc{HT-MEM v5.0} unifies frozen single-vector retrieval around one balanced leaf substrate (\texttt{IntraNeg8} + \texttt{leaf\_local} \textsc{SPLADE}), two bounded $O(1)$ heads, and two zero-retrain serving backends (\cref{tab:operating_map}).
+\begin{table}[t]
+\centering
+\caption{\textbf{Unified \textsc{HT-MEM v5.0} Operating Map.} All \texttt{PolyTree-32} regimes train one $O(1)$ head with \texttt{IntraNeg8} and share the identical frozen vectors, trained weights, and precomputed \texttt{leaf\_local} \textsc{SPLADE} scalpel across both backends.}
+\label{tab:operating_map}
+\scriptsize
+\renewcommand{\arraystretch}{0.96}
+\setlength{\tabcolsep}{2.4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+Regime & Recommended Path & Primary Advantage & Honest Boundary \\
+\midrule
+Rank-capped ($d < \signrank$) & \texttt{CrossAttn} (\texttt{v4.2.1}) & Breaks $d$-cap ($150{>}128$) & Trails \texttt{PT32} on real IR \\
+$\le 50\text{k}$ Dual / Continual / Rust & \textbf{Path~A (\texttt{PolyTree-32})} & \#1 Dual, $0.0000$ drift, $7.1\text{ms}$ Rust & $\sim 1\%$p pure pruning gap \\
+Specialist / $N \ge 100\text{k}$ Scale & \textbf{Path~B (\texttt{HNSW-Poly32})} & Cures 4 domains, $34.6\times$ vs.\ \textsc{Poly32} & $2.5\times$ slower build vs.\ tree \\
+Extreme NLI$\to$QA shift & \textsc{QLoRA 664K + HNSW} & Ties nDCG, leads \textsc{AllG@10} & Single-vector rank-capped \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{-0.10in}
+\end{table}
+Rather than claiming one index dominates every regime, our audited experiments establish a clear, reproducible division of labor:
+use \textbf{\texttt{CrossAttn}} when low-dimensional sign-rank bottlenecks bind ($d < \signrank(A)$);
+use \textbf{Path~A (\texttt{PolyTree-32} tree)} for $\le 50\text{k}$ dual-modal retrieval, continual unseen streams with literal $0.000000$ dense+sparse drift, fast index builds, and zero-Python pure-Rust Metal serving;
+and switch the identical trained weights and precomputed \texttt{leaf\_local} scalpel with zero retraining onto \textbf{Path~B (\texttt{HNSW-Poly32})} for unclustered specialist domains and $N \ge 100\text{k}$ scale ($34.6\times$ faster than full-scan \textsc{Poly-32}).
+Together, these results show that a single frozen single-vector store can achieve both theoretical rank lifting and practical multi-view accuracy across $46$ to $1\text{M}$ documents without ever re-embedding the corpus.
 
 \clearpage
 \section*{Impact Statement}
 
-This paper advances the theoretical foundations and systems efficiency of neural information retrieval.
-By lifting single-vector expressivity purely on the query side over a frozen document index---without multi-vector index bloat or full-corpus re-embedding---\textsc{HT-MEM} reduces the energy, compute, and memory footprint of deploying domain-adapted and continually updated retrieval systems, including local zero-Python execution on consumer hardware.
-As with any retrieval technology, downstream RAG deployments should enforce access controls, data-governance policies, and factuality checks to prevent unauthorized document exposure or amplification of corpus biases.
+This work advances both the theoretical understanding and systems efficiency of query-side adaptation over frozen single-vector document indexes.
+By removing full-corpus re-embedding, multi-vector index bloat, and offline hard-negative mining while supporting zero-Python local Rust execution, \textsc{HT-MEM v5.0} reduces compute, memory, and energy overhead for domain-adapted and continually updated retrieval systems.
+As with any retrieval engine deployed in RAG pipelines, production systems should enforce document-level access controls, privacy governance, and groundedness verification to prevent unauthorized information disclosure or amplification of corpus biases.
 
 \bibliography{references}
 \bibliographystyle{icml2026}
@@ -517,77 +525,61 @@ As with any retrieval technology, downstream RAG deployments should enforce acce
 \section{Complete Formal Proofs}
 \label{app:proofs}
 
-\subsection{Proof of Theorem~\ref{thm:blockrank} (Block-Rank \& Sign-Rank Expressivity Separation)}
+\subsection{Proof of Theorem~\ref{thm:blockrank} (Block-Rank \& Sign-Rank Separation)}
 
 \begin{proof}
 We establish each of the three claims in turn.
 
 \textbf{Part 1 (Single-Vector Ceiling).}
-Any flat single-vector retriever maps queries $q_1, \dots, q_m$ to rows of $U \in \mathbb{R}^{m \times d}$ with per-query thresholds $\tau \in \mathbb{R}^m$ and scores frozen document rows $V \in \mathbb{R}^{N \times d}$ via $S^{\text{flat}} = U V^\top + \tau \mathbf{1}_N^\top$.
-By subadditivity of matrix rank,
+Any flat single-vector retriever maps queries $q_1, \dots, q_m$ to rows of $U \in \mathbb{R}^{m \times d}$ with thresholds $\tau \in \mathbb{R}^m$ and scores frozen document rows $V \in \mathbb{R}^{N \times d}$ via $S^{\text{flat}} = U V^\top + \tau \mathbf{1}_N^\top$.
+By rank subadditivity,
 \[
   \rank(S^{\text{flat}}) \;\le\; \rank(U V^\top) + \rank(\tau \mathbf{1}_N^\top) \;\le\; \min(m, d, N) + 1 \;\le\; d + 1.
 \]
-By definition, $\signrank(A) = \min\{\rank(M) : M \in \mathbb{R}^{m \times N},\, \sign(M_{i,j}) = A_{i,j}\ \forall i,j\}$.
-If $\sign(S^{\text{flat}}_{i,j}) = A_{i,j}$ for all $(i,j)$, then $\signrank(A) \le \rank(S^{\text{flat}}) \le d + 1$, contradicting $\signrank(A) > d + 1$.
+Since $\signrank(A) = \min\{\rank(M) : \sign(M_{i,j}) = A_{i,j}\ \forall i,j\}$, realizing $A$ requires $\signrank(A) \le \rank(S^{\text{flat}}) \le d + 1$, contradicting $\signrank(A) > d + 1$.
 
 \textbf{Part 2 (Partitioned Query-Conditioned Rank Upper Bound).}
-Permuting columns without changing matrix rank, write $S^{\text{tree}} = \begin{bmatrix} S^{(1)} & S^{(2)} & \cdots & S^{(B)} \end{bmatrix}$ where block $S^{(b)} \in \mathbb{R}^{m \times n_b}$ is given by
-\[
-  S^{(b)} = U^{(b)} V_{\mathcal{C}_b}^\top + \beta_{:,b}\mathbf{1}_{n_b}^\top, \qquad U^{(b)} \in \mathbb{R}^{m \times d},\; V_{\mathcal{C}_b} \in \mathbb{R}^{n_b \times d}.
-\]
-Each column block satisfies $\rank(S^{(b)}) \le \min(\rank(U^{(b)} V_{\mathcal{C}_b}^\top) + 1,\, n_b) \le \min(d+1, n_b)$.
-Since the rank of a block-row concatenation is bounded by the sum of its block ranks and by its outer dimensions,
+Permuting columns without altering rank, write $S^{\text{tree}} = \begin{bmatrix} S^{(1)} & \cdots & S^{(B)} \end{bmatrix}$ with block $S^{(b)} = U^{(b)} V_{\mathcal{C}_b}^\top + \beta_{:,b}\mathbf{1}_{n_b}^\top \in \mathbb{R}^{m \times n_b}$.
+Each block satisfies $\rank(S^{(b)}) \le \min(d+1, n_b)$, so
 \[
   \rank(S^{\text{tree}}) \;\le\; \min\!\left(\sum_{b=1}^{B} \rank(S^{(b)}),\, m,\, N\right) \;\le\; \min\!\left(\sum_{b=1}^{B} \min(d+1, n_b),\, m,\, N\right) \;\le\; \min\bigl(B(d+1),\, m,\, N\bigr).
 \]
 
 \textbf{Part 3 (Tight $B$-Fold Separation on Identical Frozen $V$).}
-Let $N = B d$ and partition the frozen corpus into $B$ disjoint leaves $\mathcal{C}_1, \dots, \mathcal{C}_B$ of size $n_b = d$ such that each $V_{\mathcal{C}_b} \in \mathbb{R}^{d \times d}$ is invertible (holding almost surely under any continuous distribution on $\mathbb{S}^{d-1}$ since $\det(V_{\mathcal{C}_b}) = 0$ is a zero-measure algebraic hypersurface).
-Take $m = N = Bd$ and let $A \in \{-1, +1\}^{Bd \times Bd}$ be any sign matrix with $\signrank(A) = \Omega(Bd)$.
-Explicit constructions exist via two classical routes:
-(i) \emph{Forster's spectral lower bound} \citep{forster2002linear}: for a Hadamard matrix $H_{Bd}$ with $\|H_{Bd}\|_2 = \sqrt{Bd}$, $\signrank(H_{Bd}) \ge \frac{Bd}{\|H_{Bd}\|_2} = \sqrt{Bd}$; and (ii) by \citet{alon2016sign}, a random $\pm 1$ matrix $A \in \{-1,+1\}^{Bd \times Bd}$ satisfies $\signrank(A) = \Omega(Bd)$ with high probability (analogously for top-$k$ combinatorial incidence matrices on $N = Bd$ items when $m = \binom{Bd}{k}$ as in \citealt{weller2026limit}).
-Partition $A = [A^{(1)}, \dots, A^{(B)}]$ with $A^{(b)} \in \{-1, +1\}^{m \times d}$.
-Because each $V_{\mathcal{C}_b}$ is invertible, setting
-\[
-  U^{(b)} = A^{(b)} (V_{\mathcal{C}_b}^\top)^{-1} \in \mathbb{R}^{m \times d}, \qquad \beta_{:,b} = \mathbf{0},
-\]
-yields $S^{(b)} = U^{(b)} V_{\mathcal{C}_b}^\top = A^{(b)}$ identically for every $b \in \{1, \dots, B\}$, and unit-normalizing $u_b(q_i) = U^{(b)}_{i,:} / \|U^{(b)}_{i,:}\|_2 \in \mathbb{S}^{d-1}$ preserves every sign $\sign(\langle u_b(q_i), v_j \rangle) = A_{i,j}$ exactly.
-Thus $S^{\text{tree}}$ realizes $A$ with zero sign error over the exact same frozen $V$, while Part 1 forbids any flat single-vector retriever from realizing $A$ whenever $\signrank(A) > d + 1$, giving an $\Omega(B)$-fold separation.
+Let $N = Bd$ generic unit vectors be partitioned into $B$ disjoint leaves $\mathcal{C}_1, \dots, \mathcal{C}_B$ of size $n_b = d$ so each $V_{\mathcal{C}_b} \in \mathbb{R}^{d \times d}$ is invertible (holding a.s.\ under any continuous distribution on $\mathbb{S}^{d-1}$).
+Take $m = N = Bd$ and let $A \in \{-1,+1\}^{Bd \times Bd}$ satisfy $\signrank(A) = \Omega(Bd)$ (by \citealt{alon2016sign}, random $\pm 1$ matrices satisfy $\signrank(A) = \Omega(Bd)$ w.h.p.; explicit Hadamard matrices satisfy $\signrank(H_{Bd}) \ge \sqrt{Bd}$ by \citealt{forster2002linear}).
+Writing $A = [A^{(1)}, \dots, A^{(B)}]$ with $A^{(b)} \in \{-1,+1\}^{m \times d}$ and setting $U^{(b)} = A^{(b)}(V_{\mathcal{C}_b}^\top)^{-1}, \beta_{:,b} = \mathbf{0}$ yields $S^{(b)} = A^{(b)}$ identically for every $b$; unit-normalizing $u_b(q_i) = U^{(b)}_{i,:} / \|U^{(b)}_{i,:}\|_2 \in \mathbb{S}^{d-1}$ preserves every sign exactly over the exact same frozen $V$, giving an $\Omega(B)$-fold separation over flat single-vector retrievers.
 \end{proof}
 
-\subsection{\texorpdfstring{Proof of Lemma~\ref{lem:lip} (Finite Lipschitz Continuity of $f_\theta$)}{Proof of Lemma 3.3 (Finite Lipschitz Continuity of f\_theta)}}
+\subsection{\texorpdfstring{Proof of Lemma~\ref{lem:lip} (Unified Finite Lipschitz Continuity of Both $O(1)$ Heads)}{Proof of Lemma 3.3 (Unified Finite Lipschitz Continuity of Both O(1) Heads)}}
 
 \begin{proof}
-We bound the Lipschitz constant of each implemented sub-module of $f_\theta(H_q, c_v)$ with respect to the Frobenius/Euclidean norm on inputs $(H_q, c_v)$ where $c_v \in \mathbb{S}^{d-1}$ and $\|H_q\|_F \le M_H$ (guaranteed by the Transformer final LayerNorm).
+We bound the Lipschitz constant of both implemented $O(1)$ heads in \texttt{neural\_modules.py} (and matched bit-for-bit in Rust \texttt{neural.rs}) over compact inputs ($\|c_v\|_2 = 1$, $\|q_{\text{cls}}\|_2 = 1$, and $\|H_q\|_F \le M_H$ bounded by the Transformer final LayerNorm).
 \begin{enumerate}[itemsep=1pt,topsep=2pt]
-  \item \emph{LayerNorm \& Floor-Safe Unit Normalization:} For $\text{LN}(x) = \gamma \odot \frac{x - \mu(x)}{\sqrt{\sigma^2(x) + \epsilon}} + b$ with $\epsilon > 0$, $\Lip(\text{LN}) \le \frac{2 \|\gamma\|_\infty}{\sqrt{\epsilon}} < \infty$. Similarly, \texttt{F.normalize} with denominator floor $\epsilon_{\text{norm}} = 10^{-12}$ (matched in Rust \texttt{l2\_normalize\_vec\_in\_place}) satisfies $\Lip(\pi_{\epsilon_{\text{norm}}}) \le 2 / \epsilon_{\text{norm}} < \infty$ globally on compact domains, guaranteeing finite Lipschitz continuity for $H_{\text{space}}$, dynamic prototypes, and $\text{geo\_ctx}$.
-  \item \emph{Strictly Clamped Residual Updates (\texttt{out\_max\_norm = 0.85}):} Radial projection $\phi_\rho(z) = z \cdot \min(1, \rho / \max(\|z\|_2, 10^{-8}))$ onto the $\ell_2$ ball of radius $\rho$ is $1$-Lipschitz. Since $|\silu'(t)| \le 1.1$, \texttt{ResidualMLPExpert} ($\rho_{\text{mlp}} = 0.50$) satisfies $\|q_{\text{cls}} + \Delta_{\text{mlp}}\|_2 \ge 0.50$ and $\Lip(\pi) \le 4$. In \texttt{PrototypeTokenCrossAttention}, $\Delta_v = \phi_{0.85}(\gamma_{\text{geo}}\,\text{geo\_ctx} + \gamma_{\text{proj}}\,\phi_{0.55}(W_O A_v V_q))$ satisfies $\|\Delta_v\|_2 \le \rho_{\text{out}} = 0.85 < 1$ in both Python (\texttt{neural\_modules.py}) and Rust (\texttt{neural.rs}), so for any unit $q_{\text{parent}} \in \mathbb{S}^{d-1}$, $\|q_{\text{parent}} + \Delta_v\|_2 \ge 1 - 0.85 = 0.15 > 0$, yielding $\Lip(\pi) \le \frac{2}{0.15} = \frac{40}{3}$.
-  \item \emph{Bounded-Temperature Cross-Attention:} Each attention logit $z_{v,t}^{(h)} = d_h^{-1/2} \langle W_Q^{(h)}\text{LN}(c_v), W_K^{(h)}\text{LN}(h_t) \rangle + \beta \langle h_{\text{space}, t}, c_v \rangle + s_{\text{sal}, t}$ is a composition of bounded-norm linear maps, $\text{LN}$, and inner products over compact domains ($\|c_v\|_2 = 1$, $\|h_{\text{space}, t}\|_2 \le 1$, $\beta \in [1, 24]$), hence globally Lipschitz in $(H_q, c_v)$ with constant $L_z(\theta)$ independent of $N$ and $B$. Since $\softmax$ is $1$-Lipschitz in $\ell_2$ norm and value vectors $V_q$ have bounded norm, $A_v V_q$, $\text{geo\_ctx}$, $\Delta_v$, and $q_v$ are compositions of finitely many Lipschitz maps sharing $O(1)$ parameters $\theta$.
+  \item \emph{LayerNorm, Radial Projection \& Floor-Safe Normalization:} For $\text{LN}(x)$ with $\epsilon > 0$, $\Lip(\text{LN}) \le 2\|\gamma\|_\infty / \sqrt{\epsilon} < \infty$. Radial ball projection $\phi_\rho(z) = z \cdot \min(1, \rho / \max(\|z\|_2, 10^{-8}))$ onto the $\ell_2$ ball of radius $\rho$ is $1$-Lipschitz. Floor-safe normalization $\pi_{\epsilon_{\text{norm}}}(z) = z / \max(\|z\|_2, \epsilon_{\text{norm}})$ ($\epsilon_{\text{norm}} = 10^{-12}$) is globally Lipschitz on compact domains, and whenever $\|z\|_2 \ge r_{\min} > 0$, the exact spherical projection $\pi(z) = z / \|z\|_2$ satisfies $\Lip(\pi) \le 2 / r_{\min}$.
+  \item \emph{Head 1 (\texttt{CrossAttn} / \texttt{PrototypeTokenCrossAttention}):} \texttt{ResidualMLPExpert} ($\rho_{\text{mlp}} = 0.50$) satisfies $\|q_{\text{cls}} + \Delta_{\text{mlp}}\|_2 \ge 0.50$ ($\Lip(\pi) \le 4$). For node attention logits $z_{v,t}^{(h)} = d_h^{-1/2}\langle W_Q^{(h)}\text{LN}(c_v), W_K^{(h)}\text{LN}(h_t)\rangle + \beta \langle h_{\text{space}, t}, c_v\rangle + s_{\text{sal}, t}$ ($\beta \in [1, 24]$), boundedness of inputs and $1$-Lipschitzness of $\softmax$ make $A_v V_q$ and $\text{geo\_ctx}_v$ globally Lipschitz in $(H_q, c_v)$. The final clamp $\Delta_v = \phi_{0.85}(\gamma_{\text{geo}}\,\text{geo\_ctx}_v + \gamma_{\text{proj}}\,\phi_{0.55}(W_O A_v V_q))$ enforces $\|\Delta_v\|_2 \le 0.85 < 1$, hence $\|q_{\text{parent}} + \Delta_v\|_2 \ge 1 - 0.85 = 0.15 > 0$ and $\Lip(\pi) \le 2 / 0.15 = 40/3$.
+  \item \emph{Head 2 (\texttt{PolyTree-32} / \texttt{MultiViewTreeHead}):} Learned view codes $C \in \mathbb{R}^{M \times d}$ have fixed bounded norm, so attention logits $Z = d_h^{-1/2}(W_Q\text{LN}(C))(W_K\text{LN}(H_q))^\top$ and context $W_O \softmax(Z) V_q$ are globally Lipschitz in $H_q$ with constant independent of $N, B$. The double clamp $\Delta_m = \phi_{0.85}(\gamma_c\,\phi_{0.65}((W_O A V_q)_m))$ ($\gamma_c \in [0, 2]$) strictly enforces $\|\Delta_m\|_2 \le 0.85 < 1$ on every view $m \in \{1,\dots,M\}$, guaranteeing $\|q_{\text{cls}} + \Delta_m\|_2 \ge 0.15 > 0$ and $\Lip(\pi) \le 40/3$. Finally, for any unit $v \in \mathbb{S}^{d-1}$, the softmax-pooled score $s(q, v) = \sum_m \softmax_m(\beta \langle y_m, v\rangle)\langle y_m, v\rangle$ ($\beta \in [1, 32]$) and log-sum-exp root hop ($\tau{=}16$) are compositions of smooth Lipschitz maps on $[-1, 1]^M$.
 \end{enumerate}
-Therefore $\Lip(f_\theta) = L_\theta < \infty$ depends solely on the operator norms of $\theta$ and fixed constants $(\epsilon, \epsilon_{\text{norm}}, \rho_{\text{out}}, \beta_{\max})$, strictly independent of $N$ and $B$.
+Hence both heads satisfy $\Lip(f_\theta) = L_\theta < \infty$ strictly independent of $N$ and $B$.
 \end{proof}
 
 \subsection{Proof of Theorem~\ref{thm:zero_forgetting} (Subtree Invariance \& Scale-Independent Risk Guarantee)}
 
 \begin{proof}
 \textbf{Part 1 (Exact Subtree Invariance vs.\ ID-Bound Suppression).}
-Under disjoint dynamic branch creation, inserting $\mathcal{D}_{\text{new}}$ appends fresh branch prototypes $\{c_b : b \in \mathcal{B}_{\text{new}}\}$ and leaf tensors without mutating existing branch prototypes $\{c_b : b \in \mathcal{B}_{\text{old}}\}$, leaf centroids, leaf keys, or shared weights $\theta$.
-Consequently, all tensors belonging to $\mathcal{B}_{\text{old}}$ have literal $0.000000$ drift, and evaluating any query $q \in \mathcal{Q}_{\text{old}}$ over $\mathcal{B}_{\text{old}}$ (or over the union whenever its top-$k_b$ beam stays within $\mathcal{B}_{\text{old}}$) feeds bit-for-bit identical inputs to every operator and yields bit-for-bit identical scores. When retrieving over the expanded union $\mathcal{D}_{\text{old}} \cup \mathcal{D}_{\text{new}}$, any residual change in $\mathcal{Q}_{\text{old}}$ ranking metrics stems strictly from standard distractor competition with newly added documents in $\mathcal{B}_{\text{new}}$, not from parameter or centroid drift on $\mathcal{B}_{\text{old}}$.
-
-Conversely, consider an ID-bound router parameterized by branch-specific weights $\{\theta_b\}_{b=1}^B$ trained under cross-entropy $\mathcal{L}_{\text{old}} = -\frac{1}{|\mathcal{Q}_{\text{old}}|} \sum_{q \in \mathcal{Q}_{\text{old}}} \log \frac{\exp(s(q, \theta_{b^*(q)}))}{\sum_{b'=1}^B \exp(s(q, \theta_{b'}))}$.
-For any unseen branch $b \in \mathcal{B}_{\text{new}}$ with zero training positives ($b^*(q) \neq b\ \forall q \in \mathcal{Q}_{\text{old}}$), the gradient with respect to its logit $s_b(q) = s(q, \theta_b)$ is $\frac{\partial \mathcal{L}_{\text{old}}}{\partial s_b(q)} = + p(b \mid q) > 0$, moving $\theta_b$ strictly in the negative direction and monotonically suppressing unseen branches.
+Under disjoint dynamic branch creation, inserting $\mathcal{D}_{\text{new}}$ appends new branch prototypes $\{c_b : b \in \mathcal{B}_{\text{new}}\}$, leaf centroids, packed dense leaf keys, and per-leaf sparse CSR matrices without mutating any tensor belonging to $\mathcal{B}_{\text{old}}$ or any shared head parameter $\theta$.
+Thus all dense and sparse tensors in $\mathcal{B}_{\text{old}}$ have literal $0.000000$ drift, and evaluating $q \in \mathcal{Q}_{\text{old}}$ scoped to $\mathcal{B}_{\text{old}}$ produces bit-for-bit identical outputs for both \texttt{CrossAttn} and \texttt{PolyTree-32}. Under union retrieval over $\mathcal{D}_{\text{old}} \cup \mathcal{D}_{\text{new}}$, any metric change on $\mathcal{Q}_{\text{old}}$ stems purely from distractor competition with added documents.
+Conversely, in any ID-bound router $\{\theta_b\}$ trained with softmax cross-entropy on $\mathcal{Q}_{\text{old}}$, any unseen branch $b \in \mathcal{B}_{\text{new}}$ receives gradient $\partial \mathcal{L}_{\text{old}} / \partial s_b(q) = +p(b \mid q) > 0$, monotonically suppressing unseen branches.
 
 \textbf{Part 2 (Scale-Independent Wasserstein-1 Structural Guarantee).}
-Because $f_\theta$ contains zero branch-ID parameters and acts purely on the relative geometric configuration $\xi(q, \mathcal{B}) = (\{\langle H_q, c_b \rangle, \langle q_0, c_b \rangle\}_{b \in \text{top-}k_b})$ inside the active neighborhood, the per-query loss $g_\theta(\xi) = \ell(f_\theta(\xi))$ satisfies $\Lip(g_\theta) \le L_\ell L_\theta$ by Lemma~\ref{lem:lip}.
-By Kantorovich--Rubinstein duality for the 1-Wasserstein distance,
+Because both $O(1)$ heads have zero branch-ID weights and depend only on relative query--prototype geometry $\xi(q, \mathcal{B})$ within the active top-$k_b$ neighborhood, $g_\theta(\xi) = \ell(f_\theta(\xi))$ satisfies $\Lip(g_\theta) \le L_\ell L_\theta$ by Lemma~\ref{lem:lip}.
+By Kantorovich--Rubinstein duality for $W_1$,
 \[
   \bigl|\mathcal{R}_{\text{new}}(f_\theta) - \mathcal{R}_{\text{old}}(f_\theta)\bigr|
   = \left|\mathbb{E}_{\xi \sim P_{\text{new}}^{\text{rel}}}[g_\theta(\xi)] - \mathbb{E}_{\xi \sim P_{\text{old}}^{\text{rel}}}[g_\theta(\xi)]\right|
-  \le \Lip(g_\theta)\, W_1\!\bigl(P_{\text{old}}^{\text{rel}},\, P_{\text{new}}^{\text{rel}}\bigr)
-  \le L_\ell L_\theta\, W_1\!\bigl(P_{\text{old}}^{\text{rel}},\, P_{\text{new}}^{\text{rel}}\bigr).
+  \le L_\ell L_\theta\, W_1\!\bigl(P_{\text{old}}^{\text{rel}},\, P_{\text{new}}^{\text{rel}}\bigr),
 \]
-Rearranging gives \eqref{eq:w1_bound}. Because $L_\theta$ is independent of $N$ and $B$ (Lemma~\ref{lem:lip}) and $P^{\text{rel}}$ depends only on relative query--prototype geometry rather than absolute document coordinates, this yields a qualitative scale-independent structural guarantee that remains non-vacuous in structure as $N, B \to \infty$ (even when $\mathcal{D}_{\text{old}} \cap \mathcal{D}_{\text{new}} = \emptyset$), though the worst-case product $L_\ell L_\theta$ is not intended as a tight numerical certificate.
+giving \eqref{eq:w1_bound} with $L_\theta$ independent of $N, B$, or disjoint document coordinates.
 \end{proof}
 
 \subsection{Bounded-Leaf Associative Conditioning Remark}
@@ -599,21 +591,17 @@ Whereas any flat $d \times d$ linear fast-weight state $W$ storing $N > d$ unit 
 \end{proposition}
 
 \begin{proof}
-For any flat linear operator $W \in \mathbb{R}^{d \times d}$ mapping $N > d$ row-stacked unit keys $K \in \mathbb{R}^{N \times d}$ to orthonormal target indicators $Y \in \mathbb{R}^{N \times N}$ ($Y^\top Y = I_N$), $\rank(K W) \le d$ implies at least $N - d$ singular values of $K W - Y$ equal $1$, yielding $\|K W - Y\|_F^2 \ge N - d$ and mean-squared interference $\frac{1}{N}\|KW - Y\|_F^2 \ge \frac{N-d}{N}$.
-Partitioning $K$ into leaves $K_\ell \in \mathbb{R}^{n_\ell \times d}$ with $n_\ell < d$ and minimum Gram singular value $\sigma_{\min}(K_\ell K_\ell^\top) \ge \gamma > 0$, the local ridge operator $M_\ell = (K_\ell K_\ell^\top + \lambda I)^{-1} K_\ell$ satisfies
-\[
-  \|M_\ell K_\ell^\top - I_{n_\ell}\|_2 = \max_{1 \le j \le n_\ell} \frac{\lambda}{\sigma_j(K_\ell K_\ell^\top) + \lambda} \le \frac{\lambda}{\gamma + \lambda} \xrightarrow{\lambda \to 0^+} 0,
-\]
-achieving exact recovery inside each leaf at load $N/d = \Omega(N/n_\ell)$. Production semantic retrieval in \textsc{HT-MEM v4.2.1} uses standard cosine leaf dot products (\cref{sec:method}) rather than ridge pseudoinverse operators; this proposition explains geometrically why $n_\ell \le 32 \ll d$ remains well-conditioned.
+For flat $W \in \mathbb{R}^{d \times d}$ mapping $N > d$ unit keys $K \in \mathbb{R}^{N \times d}$ to orthonormal targets $Y \in \mathbb{R}^{N \times N}$, $\rank(KW) \le d$ leaves at least $N - d$ unit singular values in $KW - Y$, so $\frac{1}{N}\|KW - Y\|_F^2 \ge \frac{N-d}{N}$.
+In contrast, inside each bounded leaf $K_\ell \in \mathbb{R}^{n_\ell \times d}$ with $n_\ell < d$ and $\sigma_{\min}(K_\ell K_\ell^\top) \ge \gamma > 0$, the local ridge operator $M_\ell = (K_\ell K_\ell^\top + \lambda I)^{-1} K_\ell$ satisfies $\|M_\ell K_\ell^\top - I_{n_\ell}\|_2 \le \frac{\lambda}{\gamma + \lambda} \to 0$ as $\lambda \to 0^+$.
 \end{proof}
 
 \clearpage
-\section{Protocols, Split Audits, Backbone Scaling \& Extended Pure-Dense Results}
+\section{Datasets, Parameter Scaling, Unified Sym-LoRA \& Extended Audits}
 \label{app:params}
 
 \begin{table}[ht!]
 \centering
-\caption{Dataset split counts and strict \texttt{LEAKAGE=0} + tie-break swing audit across all 8 real benchmarks (\citealt{weller2026limit,choubey2025herb,tang2024multihoprag,mmmem2026hippocamp,pipitone2024legalbenchrag,thakur2021beir,huang2021cosqa,li2024coir,nguyen2016msmarco}).}
+\caption{Complete benchmark suite, split sizes, strict \texttt{LEAKAGE=0} checks, and tie-break swing audits across all 10 real corpora (\citealt{weller2026limit,choubey2025herb,tang2024multihoprag,mmmem2026hippocamp,pipitone2024legalbenchrag,thakur2021beir,huang2021cosqa,li2024coir,yang2018hotpotqa,nguyen2016msmarco}).}
 \label{tab:splits}
 \small
 \resizebox{\textwidth}{!}{%
@@ -632,6 +620,7 @@ Dataset & Domain / Evaluation Axis & Docs ($N$) & Fit Queries & Val Queries & Te
 \textsc{BeIR/FiQA} & Personal finance Q\&A & 57,638 & 5,500 & 500 & 648 & \texttt{LEAKAGE=0}, swing $0.0000$ \\
 \textsc{CoSQA-Unique} & Python code search (exact-emb.\ dedup of 20.6k) & 6,665 & 9,020 & 500 & 500 & \texttt{LEAKAGE=0}, \textbf{swing $0.0000$} (raw: $0.343$) \\
 \textsc{BeIR/NFCorpus} & Biomedical nutrition (38.2 golds/q) & 3,633 & 2,568 & 322 & 323 & 24 norm-text dups stripped, swing $0.0000$ \\
+\textsc{HotpotQA 200k} & Non-saturated Wikipedia multi-hop (\texttt{SimCSE-BERT}) & 200,000 & 3,000 & 400 & 1,000 & \texttt{LEAKAGE=0}, $+11.2\%\text{p}$ QLoRA headroom \\
 \textsc{MS MARCO} & Real web passages + \textsc{TREC DL19} & 300k / 1M & 2,000 & 300 & 1,000 / 43 & \texttt{LEAKAGE=0} \\
 \bottomrule
 \end{tabular}%
@@ -640,41 +629,65 @@ Dataset & Domain / Evaluation Axis & Docs ($N$) & Fit Queries & Val Queries & Te
 
 \begin{table}[ht!]
 \centering
-\caption{Exact trainable parameter count of \texttt{TextE2E-O1} (\texttt{rank=12, root\_hidden=96, attn\_dim=96, tok\_proj\_rank=48, gate\_hidden=24}; \texttt{top\_k\_layers=3} except $K{=}2^*$ on \texttt{EG2-271M}) across backbone scales ($0.03\text{B}$ to $8\text{B}$). Trainable weights scale strictly as $O(H + d)$, independent of $N, B, L$.}
+\caption{Exact trainable parameter count of \textbf{\textsc{HT-MEM v5.0} \texttt{PolyTree-32}} (\texttt{n\_views=32, attn\_dim=128, rank=12}; \texttt{top\_k\_layers=3} except $K{=}2^*$ on \texttt{EG2-271M}) vs.\ \texttt{v4.2.1 CrossAttn} across backbone scales ($0.03\text{B}$ to $8\text{B}$). Strictly $O(H + d)$, independent of $N, B, L$.}
 \label{tab:param_scaling}
 \small
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccccccc}
 \toprule
-Backbone Scale (Representative Model) & $H$ / $d$ & Top-$K$ LoRA & Shared Tree & Pure-Dense Total & +Dual Gate & \% of Backbone & \texttt{fp32} Size \\
+Backbone Scale (Representative Model) & $H$ / $d$ & Top-$K$ LoRA & \texttt{PolyTree-32} Head & \textbf{v5.0 Pure Total} & +Dual Gate & \% Backbone & Ref: \texttt{v4.2.1 CrossAttn} \\
 \midrule
-0.03B (\texttt{bge-small-en-v1.5}, MHA, $K{=}3$) & 384 / 384 & 110.6K & 278.1K & \textbf{0.389M} & +9.5K & 1.16\% / 1.19\% & 1.59 MB \\
-0.3B (\texttt{EmbeddingGemma-2} 271M, GQA, $K{=}2^*$) & 512 / 768 & 147.5K & 556.1K & \textbf{0.704M} & +18.7K & 0.260\% / 0.267\% & 2.89 MB \\
-0.3B (\texttt{BGE-Large} 335M, MHA, $K{=}3$) & 1024 / 1024 & 294.9K & 741.5K & \textbf{1.036M} & +24.9K & 0.309\% / 0.317\% & 4.25 MB \\
-0.6B (\texttt{Qwen3-Emb-0.6B}, GQA, $K{=}3$) & 1024 / 1024 & 368.6K & 741.5K & \textbf{1.110M} & +24.9K & 0.185\% / 0.189\% & 4.54 MB \\
-3B (\texttt{Qwen2.5-3B}, GQA, $K{=}3$) & 2048 / 2048 & 460.8K & 1,482.9K & \textbf{1.944M} & +49.5K & 0.063\% / 0.065\% & 7.97 MB \\
-3B (\texttt{Llama-3.2-3B}, GQA, $K{=}3$) & 3072 / 3072 & 737.3K & 2,224.2K & \textbf{2.962M} & +74.0K & 0.092\% / 0.095\% & 12.14 MB \\
-8B (\texttt{Qwen3-Emb-8B} / \texttt{E5-Mistral}, GQA, $K{=}3$) & 4096 / 4096 & 958.5K & 2,965.6K & \textbf{3.924M} & +98.6K & \textbf{0.052\%} / 0.053\% & 16.09 MB \\
+0.03B (\texttt{bge-small-en-v1.5}, MHA, $K{=}3$) & 384 / 384 & 110.6K & 210.4K & \textbf{0.321M} & +9.5K & 0.96\% / 0.99\% & 0.389M \\
+0.11B (\texttt{SimCSE-BERT-base}, MHA, $K{=}3$) & 768 / 768 & 221.2K & 420.9K & \textbf{0.642M} & +18.7K & 0.59\% / 0.60\% & 0.777M \\
+0.27B (\texttt{EmbeddingGemma-2} 271M, GQA, $K{=}2^*$) & 512 / 768 & 147.5K & 420.9K & \textbf{0.568M} & +18.7K & 0.210\% / 0.217\% & 0.704M \\
+0.34B (\texttt{BGE-Large} 335M, MHA, $K{=}3$) & 1024 / 1024 & 294.9K & 561.2K & \textbf{0.856M} & +24.9K & 0.256\% / 0.263\% & 1.036M \\
+0.60B (\texttt{Qwen3-Emb-0.6B}, GQA, $K{=}3$) & 1024 / 1024 & 368.6K & 561.2K & \textbf{0.930M} & +24.9K & 0.155\% / 0.159\% & 1.110M \\
+3.0B (\texttt{Qwen2.5-3B}, GQA, $K{=}3$) & 2048 / 2048 & 460.8K & 1,122.3K & \textbf{1.583M} & +49.5K & 0.051\% / 0.053\% & 1.944M \\
+3.2B (\texttt{Llama-3.2-3B}, GQA, $K{=}3$) & 3072 / 3072 & 737.3K & 1,683.5K & \textbf{2.421M} & +74.0K & 0.075\% / 0.078\% & 2.962M \\
+8.0B (\texttt{Qwen3-Emb-8B} / \texttt{E5-Mistral}, GQA, $K{=}3$) & 4096 / 4096 & 958.5K & 2,244.6K & \textbf{3.203M} & +98.6K & \textbf{0.042\%} / 0.044\% & 3.924M \\
 \bottomrule
 \end{tabular}%
 }
-\vskip 2pt
-{\footnotesize $^*$\texttt{EG2-271M} uses heterogeneous layers (sliding $d_h{=}256, n_{\text{kv}}{=}2 \Rightarrow 61.4\text{K}$ LoRA/layer; full layer 23 $d_h{=}512, n_{\text{kv}}{=}1 \Rightarrow 86.0\text{K}$): $K{=}2$ (used across all \texttt{EG2} experiments) totals $147.5\text{K}$ LoRA / $703.6\text{K}$ Pure-Dense ($+18.7\text{K}$ gate $= 722.3\text{K}$); $K{=}3$ totals $208.9\text{K}$ LoRA / $765.0\text{K}$ Pure-Dense ($0.282\%$, $3.14\text{ MB}$).}
+\end{table}
+
+\begin{table}[ht!]
+\centering
+\caption{Unified 3-seed \textsc{Sym-LoRA} 4-suite showdown (\texttt{bge-small}, exact $0.00$ split match, seeds $42$--$44$, $0\text{s}$ dense doc re-embedding for \textsc{HT-MEM v5.0}) plus \textsc{MultiHop-RAG} Orthogonal Synergy.}
+\label{tab:symlora_full}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+Suite (Docs) & Frozen & \texttt{Sym-Top3} & \texttt{Sym-All12} (Stale) & \texttt{v4.2.1} P / D & \textbf{\texttt{v5 PT32 Pure} (0s)} & \textbf{\texttt{v5 HNSW Pure}} & \textbf{\texttt{v5 PT32 Dual} (0s)} & \textbf{\texttt{v5 HNSW Dual}} \\
+\midrule
+\textsc{MultiHop} (609) & .6292 & .8395 & .8436 (.6995) & .8515 / .8707 & \textbf{.8720} {\tiny($\pm.0053$)} & \textbf{.8803} & \textbf{.8878} & \textbf{.8991} \\
+\textsc{HippoCamp} (1.5k) & .5598 & .6321 & .6584 (.5814) & .6212 / .6814 & .6352 {\tiny(trails All12)} & .6403 & \textbf{.6883} & \textbf{.7060} \\
+\textsc{HERB 3A} (38.5k) & .1314 & .2298 & .2537 (.1472) & .2236 / .2639 & \textbf{.2657} {\tiny($\pm.0163$)} & \textbf{.2684} & \textbf{.2898} & .2563 / .2677 \\
+\textsc{HERB 3B} (38.5k) & .1541 & .2658 & .3032 (.1807) & .3436 / .3454 & \textbf{.3885} {\tiny($\pm.0042$)} & \textbf{.3899} & \textbf{.3906} & .3575 / .3608 \\
+\midrule
+\textbf{4-Suite Mean} & .3686 & .4918 & .5147 (.4022) & .5100 / .5403 & \textbf{.5404} (3/4 wins) & \textbf{.5447} (3/4) & \textbf{.5641} (\textbf{4/4 wins}) & .5547--.5585 \\
+\midrule
+\multicolumn{9}{l}{\textbf{Orthogonal Synergy (\textsc{MultiHop-RAG}, 3 seeds):} \texttt{Sym-Top3 + v5.0 PT32 Pure} $= \mathbf{0.8978 \pm 0.0013}$ ($+5.84\%\text{p}, p{=}0.0001$); \texttt{+ HNSW-Poly32 Pure} $= \mathbf{0.9010 \pm 0.0016}$ (\textsc{AllGold@10} $= 0.8843$).} \\
+\bottomrule
+\end{tabular}%
+}
 \end{table}
 
 \FloatBarrier
-\paragraph{Honest Non-Bottleneck Control (\textsc{LIMIT-small}, $N{=}46 < d$) \& \texttt{EmbeddingGemma-2} 5-Seed Check.}
-On \textsc{LIMIT-small} under strict \texttt{LEAKAGE=0} when $d \in \{128, 384\} > N{=}46$, flat rank $d$ already exceeds $N{-}1{=}45$ ($\text{HardR}{=}45$ for every method), so no dimensional bottleneck exists: at $d{=}128$ (prefix truncation), \textsc{Frozen Dense} scores $0.0900 / 0.1939$ (\textsc{R@2}/\textsc{nDCG@10}), \textsc{Query-LoRA} $0.0733 / 0.1853$, \textsc{Poly-32} $0.0967 / 0.2332$, and neural \textsc{HT-MEM Pure-Dense} $0.0667 / 0.1837$ ($p{=}0.80$ vs.\ \textsc{Query-LoRA}); at $d{=}384$, \textsc{Query-LoRA} scores $0.1600 / 0.2777$ and \textsc{Poly-32} $0.1400 / 0.2600$ vs.\ neural \textsc{HT-MEM} $0.0867 / 0.2033$. This cleanly separates the unconstrained free-query oracle in \cref{fig:theorems}(a) from neural \texttt{LEAKAGE=0} generalization.
-On 5-seed \textsc{MultiHop-RAG} with the $9\times$ larger \texttt{EmbeddingGemma-2} ($271\text{M}, 768\text{d}$), \textsc{HT-MEM} exhibits the same pattern as \texttt{bge-small}: \textsc{HT-MEM Dense} ($0.8542 \pm 0.0094$) beats \textsc{Query-LoRA} ($0.8392 \pm 0.0016$, $5/5$ seeds) and crushes \textsc{ReTreever-CA $D{=}7$} ($0.6640 \pm 0.0224$, $p{=}0.0001$), while \textsc{HT-MEM Dual} reaches $0.8807 \pm 0.0049$ ($p{=}0.0001$ vs.\ \textsc{Query-LoRA} and \textsc{ReTreever-CA}).
+\paragraph{Honest Non-Bottleneck Controls (\textsc{LIMIT-small} $N{=}46 < d$, \textsc{LIMIT-full} $d{=}384$) \& Ablations.}
+On \textsc{LIMIT-small} under \texttt{LEAKAGE=0} when $d \in \{128, 384\} > N{=}46$, flat rank already spans $N{-}1{=}45$ ($\text{HardR}{=}45$ for every model), and neural \textsc{HT-MEM} trails flat baselines ($d{=}128$: \textsc{Query-LoRA} $.0733/.1853$, \textsc{Poly-32} $.0967/.2332$, neural \textsc{HT-MEM} $.0667/.1837$; $d{=}384$: \textsc{QLoRA} $.1600/.2777$ vs.\ \textsc{HT-MEM} $.0867/.2033$), clearly separating the unconstrained free-query oracle in \cref{sec:exp_limit} from neural generalization.
+Similarly, on 3-seed \textsc{LIMIT-full} at unbottlenecked $d{=}384 > n_{\text{test}}{=}150$, \textsc{Param-Matched QLoRA 389K} ($0.1252, \text{R@10}\ 0.1889$) and \textsc{Poly-32} ($0.1212, \text{R@10}\ 0.1800$) honestly outperform \texttt{v4.2.1 CrossAttn} ($0.1016$ at $10\%$ leaves / $0.0987$ at $100\%$ unmasked, $\text{EffR}\ 63.2$ vs.\ $26.0$--$36.0$).
+On 5-seed \textsc{HERB 3A} with \texttt{v4.2.1}, enabling \texttt{own\_leaf\_neg\_scoring=True} degraded unseen generalization ($0.2247 \to 0.1971, p{=}0.0010, 0/5$ seeds Pure; $0.2575 \to 0.2185$ Dual LID), confirming why \texttt{own\_leaf\_neg\_scoring=False} is default.
+Finally, on raw \textsc{CoIR/CoSQA} ($20{,}604$ docs, $67.7\%$ duplicate embeddings), identical cosine scores yielded $0.3405$ (ascending ID), $0.4612$ (random), and $0.6831$ (descending ID), and even shifted the same \textsc{HT-MEM} tree between CPU ($0.4418$) and CUDA ($0.3461$) \texttt{torch.topk}; deduplicated \textsc{CoSQA-Unique} ($6{,}665$ docs) eliminates this confounder ($0.0000$ swing).
 
 \section{Zero-Query, Zero-LLM Pure-Document Cold-Start \& Few-Shot Bridge}
 \label{app:zerollm}
 
-When zero real training queries exist on Day 0, \textsc{HT-MEM v4.2.1} provides a fast zero-LLM cold-start ladder (\cref{tab:zerollm}):
+When zero real training queries exist on Day~0, \textsc{HT-MEM} provides a fast zero-LLM cold-start ladder (\cref{tab:zerollm}):
 \textbf{P0} ($0.0\text{s}$ train, $0$ params): symmetric branch-local centering ($\alpha{=}0.35$) + optional intra-leaf \textsc{SPLADE} scalpel;
 \textbf{P1/P2} ($0.6$--$1.3\text{s}$ prep, $0$ LLM calls): self-supervised document crops (AST docstring+signature for code; 2-doc cross-leaf sentence pairs for multi-hop prose) with false-negative-safe distant negatives ($\cos \le 0.85$, excluding same-leaf siblings);
 \textbf{P3} ($11$--$20\text{s}$ prep): cross-modal soft distillation from frozen \textsc{SPLADE} into dense \texttt{TextE2E-O1}.
-A $0.0\text{s}$ \textbf{Corpus Hygiene Gate} computes the fraction of informative documents ($\ge 80$ body chars): corpora below $0.50$ (such as \textsc{HERB}, $12.7\%$ rich docs due to $87.3\%$ empty-body Slack stubs) automatically stay on \textbf{P0} rather than overfitting to unrepresentative rich subsets.
+A $0.0\text{s}$ \textbf{Corpus Hygiene Gate} checks the fraction of rich documents ($\ge 80$ body chars): corpora below $0.50$ (e.g., \textsc{HERB}, $12.7\%$ rich docs due to $87.3\%$ empty-body Slack stubs) automatically stay on \textbf{P0}.
 
 \begin{table}[ht!]
 \centering
@@ -698,18 +711,16 @@ Ref: Cold-Start 10 / 25 / 50 real queries & 0.0s & .6975 / .7412 / .7518 & .4144
 \end{tabular}%
 }
 \vskip 2pt
-{\footnotesize $^*$Evaluated on raw \textsc{CoIR/CoSQA} ($20.6\text{k}$) under consistent CPU tie-breaking prior to our \textsc{CoSQA-Unique} deduplication audit (\cref{sec:exp_dual}).}
+{\footnotesize $^*$Evaluated on raw \textsc{CoIR/CoSQA} ($20.6\text{k}$) under consistent CPU tie-breaking prior to our \textsc{CoSQA-Unique} deduplication audit.}
 \end{table}
 
-On \textsc{MultiHop-RAG}, $0.6\text{s}$ \textbf{P2 + Res25} ($0.7384$, \textsc{AllGold@10} $0.6189$) beats the 8-minute \texttt{Qwen2.5-1.5B} synthetic generator ($0.7203$) by $+1.81\%\text{p}$ on Day 0 and across all $10/25/50$-shot warm-start budgets.
-
 \FloatBarrier
-\section{\texorpdfstring{Tree Geometry, \texttt{e-means} Partitioner Ablation \& Full $T_1 \to T_2 \to T_3$ Audit}{Tree Geometry, e-means Partitioner Ablation and Full T1 -> T2 -> T3 Audit}}
+\section{\texorpdfstring{Tree Geometry, \texttt{e-means} Scaling ($300\text{k}$/$1\text{M}$) \& Full Continual Drift Audit}{Tree Geometry, e-means Scaling (300k/1M) and Full Continual Drift Audit}}
 \label{app:emeans}
 
 \begin{table}[ht!]
 \centering
-\caption{Downstream supervised \textbf{Dual-Modal (\texttt{TextE2E-O1} + \textsc{SPLADE} Local-IDF-Lift)} (\texttt{nDCG@10}, \texttt{LEAKAGE=0, seed=42}) across tree partitioners. \texttt{BalEmeans-SoftBand} ($[0.70, 1.35], u{=}0.005$) beats \texttt{v4.1-Bal} on $4/4$ suites ($+3.15\%\text{p}$ mean) while curing strict-balance skew degradation on \textsc{LegalBench-RAG}.}
+\caption{Downstream supervised Dual-Modal (\texttt{nDCG@10}, \texttt{LEAKAGE=0, seed=42}) across tree partitioners. \texttt{BalEmeans-SoftBand} ($[0.70, 1.35], u{=}0.005$) beats \texttt{v4.1-Bal} on $4/4$ suites ($+3.15\%\text{p}$ mean) without strict-balance degradation on skewed \textsc{LegalBench-RAG}.}
 \label{tab:emeans_scale}
 \small
 \resizebox{\textwidth}{!}{%
@@ -729,71 +740,98 @@ BalEmeans-Strict-5 (1.0/1.0) & .8718 & .4821 & .2661 & .3366 & .4892 \\
 
 \begin{table}[ht!]
 \centering
-\caption{Complete Theorem~\ref{thm:zero_forgetting} geometric invariance audit on the 3-stage continual enterprise stream (\textsc{HERB} $T_1 \to T_2 \to T_3$, Stage 3 mean leaves/insert and max drift across 5 seeds $42$--$46$, Pure-Dense, zero retraining).}
+\caption{Large-scale cold pure-dense IR on $300\text{k}$ and $1\text{M}$ real \textsc{MS MARCO} passages (\texttt{bge-small 384d}, 4 CPU threads, RTX PRO 6000 builds).}
+\label{tab:msmarco}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Method (Scale, Pure-Dense) & Build (s) & Gini & RAM & 1q 4T (ms) & Dev nDCG@10 / R@10 & TREC DL19 \\
+\midrule
+FAISS IVFFlat np64 (300k)$^\dagger$ & 8.9 & --- & 443 MB & 34.75$^\dagger$ & .7877 / .905 & .6830 \\
+FAISS IVFPQ np64 (300k) & 12.7 & --- & \textbf{18 MB} & \textbf{0.37} & .7341 / .869 & .6653 \\
+FAISS HNSWFlat ef64 (300k) & 367.2 & --- & 517 MB & 0.79 & .7871 / .906 & \textbf{.7218} \\
+\textbf{HT-MEM \texttt{depth=3} (300k, 2.7\% act)} & \textbf{14.3} & 0.046 & 649 MB & 2.47 & .7832 / .899 & .6948 \\
+\midrule
+FaissLloyd-25ep CPU (1M \texttt{d=3}) & 155.3 & 0.109 & 2.04 GB & 2.02 & .6426 / .790 & \textbf{.6664} \\
+All-Level \texttt{e-means} GPU (1M \texttt{d=3}) & 245.4 & 0.053 & 2.39 GB & \textbf{1.75} & \textbf{.6533} / \textbf{.801} & .6422 \\
+HT-MEM v4.1-Bal CPU (1M \texttt{d=3}) & 40.2 & 0.075 & 2.16 GB & 1.93 & .6495 / .791 & .6531 \\
+Tiered-SoftBand (1M \texttt{d=3}) & 46.0 & 0.111 & 2.18 GB & 2.02 & .6407 / .786 & .6399 \\
+\textbf{\textsc{HT-MEM v5.0} Auto/Strict (1M \texttt{d=3})} & \textbf{36.4} & \textbf{0.052} & 2.13 GB & 1.84 & .6509 / \textbf{.801} & .6421 \\
+\bottomrule
+\end{tabular}%
+}
+\vskip 2pt
+{\footnotesize $^\dagger$300k \textsc{IVFFlat} latency ($34.75\text{ms}$) reflected a host DRAM-bandwidth throttling anomaly during that session. On $300\text{k}$, C++ \textsc{HNSWFlat} remains faster for cold ANN ($0.79$ vs.\ $2.47\text{ms}$), and fine-tuning already-MS-MARCO-pretrained \texttt{bge-small} yields zero gain for \textsc{QLoRA} or \textsc{HT-MEM} ($p{=}0.111$).}
+\end{table}
+
+\begin{table}[ht!]
+\centering
+\caption{Complete Theorem~\ref{thm:zero_forgetting} geometric invariance audit on the 5-seed continual stream (\textsc{HERB} $T_1 \to T_2 \to T_3$, Stage~3 mean leaves/insert and max drift across seeds $42$--$46$, zero retraining after $T_1$).}
 \label{tab:continual_drift_full}
 \small
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccccccccc}
 \toprule
-Continual Insertion Mode & Branches & S3 Leaves & Insert S2/S3 & $T_1$ Root Drift & $T_1$ Sum Drift & $T_1$ Leaf Drift & $T_1$-Sc.\ nDCG $\Delta$ & $T_1$ Score $\Delta$ & Root Miss ($T_1/T_2/T_3$) \\
+Continual Mode (Stage~3 $= 38.5\text{k}$) & Branches & S3 Leaves & Insert S3 & $T_1$ Root $\Delta$ & $T_1$ Sum $\Delta$ & $T_1$ Leaf $\Delta$ & $T_1$ Sp.\ $\Delta$ & $T_1$-Sc.\ nDCG $\Delta$ & Root Miss ($T_1/T_2/T_3$) \\
 \midrule
-HT-MEM Naive AddDoc (Ref.) & $14{\to}14{\to}14$ & 1,988 & 1.11 / 1.30s & .000000 & .000000 & .583579 & .018513 & 1.000000 & 0.0 / 0.0 / 0.0\% \\
-Old Online Dynamic (No Staging) & $14{\to}23{\to}33$ & 2,967 & 1.54 / 1.73s & .000000 & .000000 & .595609 & .012379 & 1.000000 & 0.0 / 0.17 / 0.57\% \\
-\textbf{v4.2.1 Online Staged (0-Label)} & $\mathbf{14{\to}23{\to}33}$ & \textbf{1,459} & 1.76 / 2.33s & \textbf{.000000} & \textbf{.000000} & .575103$^*$ & \textbf{.001949} & 1.000000 & 0.0 / 0.08 / 0.57\% \\
-\textbf{v4.2.1 Disjoint Dynamic} & $\mathbf{14{\to}23{\to}33}$ & \textbf{1,395} & \textbf{0.83 / 0.96s} & \textbf{.000000} & \textbf{.000000} & \textbf{.000000} & \textbf{.000000} & \textbf{$2.1{\times}10^{-7}$} & \textbf{0.0 / 0.0 / 0.0\%} \\
+\texttt{v4.2.1} Old Online (No Stage, Ref.) & $14{\to}23{\to}33$ & 2,967 & 1.73s & .000000 & .000000 & .595609 & --- & .012379 & 0.0 / 0.17 / 0.57\% \\
+\texttt{v4.2.1} Disjoint Pure & $14{\to}23{\to}33$ & 1,392 & 0.20s & .000000 & .000000 & .000000 & --- & .000000 & 0.0 / 0.0 / 0.0\% \\
+\textbf{\texttt{v5.0 PT32} Online Staged Pure (0-Label)} & $\mathbf{14{\to}23{\to}33}$ & \textbf{1,461} & 2.14s & \textbf{.000000} & \textbf{.000000} & .590839$^*$ & --- & \textbf{.002910} & 0.0 / 0.17 / 0.0\% \\
+\textbf{\texttt{v5.0 PT32} Disjoint Pure} & $\mathbf{14{\to}23{\to}33}$ & \textbf{1,392} & \textbf{0.21s} & \textbf{.000000} & \textbf{.000000} & \textbf{.000000} & --- & \textbf{.000000} & 0.0 / 0.0 / 0.47\% \\
+\textbf{\texttt{v5.0 PT32} Online Staged Dual (0-Label)} & $\mathbf{14{\to}23{\to}33}$ & \textbf{1,461} & 6.32s & \textbf{.000000} & \textbf{.000000} & .590839$^*$ & .039567 & \textbf{.006371} & \textbf{0.0 / 0.0 / 0.0\%} \\
+\textbf{\texttt{v5.0 PT32} Disjoint Dual LID} & $\mathbf{14{\to}23{\to}33}$ & \textbf{1,392} & \textbf{1.00s} & \textbf{.000000} & \textbf{.000000} & \textbf{.000000} & \textbf{.000000} & \textbf{.000000} & 0.0 / 0.0 / 0.19\% \\
 \bottomrule
 \end{tabular}%
 }
 \vskip 2pt
-{\footnotesize $^*$Under unlabeled \textsc{Online Staged}, $683$ $T_2$ docs and $1{,}325$ $T_3$ docs (out of $20{,}584$ incoming docs) exceeded the cosine novelty threshold and were routed into existing $T_1$ leaves, producing an honest residual leaf centroid drift ($0.5751$) on those leaves while cutting total leaves $-50.8\%$ and $T_1$-scoped \textsc{nDCG} $\Delta$ $6.4\times$. \textsc{Disjoint Dynamic} achieves literal $0.000000$ drift across every tensor.}
+{\footnotesize $^*$Under unlabeled \textsc{Online Staged}, high-similarity incoming docs above $\tau_{\text{nov}}$ ($\sim 1{,}316$ of $10{,}820$ $T_3$ docs) route into existing $T_1$ leaves, causing honest residual leaf drift while halving total leaves ($2{,}967 \to 1{,}461$). \textsc{Disjoint Dynamic} keeps literal $0.000000$ dense+sparse drift and $0.000000$ $T_1$-scoped score diff.}
 \end{table}
 
-\paragraph{Single-Stage Unsupervised Product-Drift Diagnostic.}
-When streaming 8 unseen \textsc{HERB} products ($10{,}820$ docs) into an existing 22-product cold tree via naive \texttt{add\_document}, unseen products suffer $50.2\%$ Root Branch Miss, while refitting old branch prototypes causes $-0.30\%\text{p}$ to $-0.62\%\text{p}$ forgetting on the 22 old products.
-Unsupervised coherence-gated dynamic branch creation cuts New-8 Root Branch Miss \textbf{$14.8\times$} ($50.2\% \to 3.4\%$ sequential; $3.9\times$ shuffled), lifts \textsc{ANN@10} from $89.9\% \to 94.4\%$ (exceeding an oracle full rebuild at $92.8\%$), ingests $4.6\times$ faster ($0.83\text{s}$ vs.\ $3.80\text{s}$), and keeps Old-22 at $0\%$ forgetting ($0.1409$, $98.9\%$ of full-scan).
-
 \FloatBarrier
-\section{Split Python-Train / Pure-Rust Serving Architecture, Exact Parity \& Hyperparameters}
+\section{Pure-Rust \texttt{v0.5.0} Serving Parity \& Default Hyperparameters}
 \label{app:rust}
 
-Offline PyTorch training exports a self-contained portable \texttt{.htmem/} bundle containing \texttt{manifest.json}, binary \texttt{index.htmm} (packed balanced tree, optional raw sparse CSR, and $O(1)$ neural weights), external \texttt{doc\_ids.json}, and an algebraically LoRA-merged HuggingFace \texttt{query\_encoder/model.safetensors} ($W_{\text{merged}} = W + \frac{\alpha}{r}BA$, zero inference overhead).
-A four-crate pure-Rust workspace (\texttt{ht-mem-core}, zero-ML-dep \texttt{ht-mem} exposing \texttt{DenseQueryEncoder}/\texttt{SparseQueryEncoder} traits, optional \texttt{ht-mem-candle} with fused-QKV BERT on CPU/Accelerate/Metal/CUDA, and \texttt{ht-mem-cli}) executes indexing, \texttt{e-means}, SIMD leaf scoring, and raw-text serving with zero Python or C++/FAISS runtime dependency.
+Offline PyTorch training exports a self-contained portable \texttt{.htmem/} bundle containing \texttt{manifest.json} (\texttt{head\_type: "polytree"} or \texttt{"cross\_attn"}), binary \texttt{index.htmm} (packed balanced tree, optional raw sparse CSR, and $O(1)$ neural weights), external \texttt{doc\_ids.json}, and an algebraically LoRA-merged HuggingFace \texttt{query\_encoder/model.safetensors} ($W_{\text{merged}} = W + \frac{\alpha}{r}BA$, zero LoRA inference overhead).
+A four-crate pure-Rust workspace (\texttt{ht-mem-core}, zero-ML-dep \texttt{ht-mem}, optional \texttt{ht-mem-candle} with fused-QKV BERT on CPU/Accelerate/Metal/CUDA, and \texttt{ht-mem-cli}) executes indexing, \texttt{e-means}, SIMD leaf scoring, and raw-text serving for \emph{both} \texttt{PolyTree-32} and \texttt{CrossAttn} with zero Python or C++/FAISS dependency.
 
 \begin{figure}[ht!]
   \centering
-  \includegraphics[width=0.92\textwidth]{figures/figE1_rust_serving.pdf}
-  \vspace{-0.1in}
-  \caption{Pure-Rust \texttt{v4.2} serving benchmarks on Apple M4 Max (ARM64 NEON + \texttt{gemm} + \texttt{rayon} + \texttt{ht-mem-candle}). \textbf{(a)} Single-thread speedup over Python \texttt{v4.2} across dense, dual-modal, and neural \texttt{TextE2E-O1} workloads at $100.0\%$ exact Top-10 parity. \textbf{(b)} End-to-end raw-text serving of a Python-trained \textsc{MultiHop-RAG} \texttt{.htmem/} bundle ($265$ queries, $|\Delta\text{nDCG@10}|{=}0.000000$): $4.997\text{ ms/q}$ Metal interactive latency ($3.25\times$ vs.\ PyTorch MPS, $1.72\times$ vs.\ PyTorch CPU) and $3.232\text{ ms/q}$ ($309.4$ QPS) at \texttt{bs=32}.}
+  \includegraphics[width=0.95\textwidth]{figures/figE1_rust_serving.pdf}
+  \vspace{-0.10in}
+  \caption{Live end-to-end raw-text \texttt{.htmem/} bundle benchmarks on Apple M4 Max (\textsc{MultiHop-RAG}, $265$ raw-text queries, $265/265 = 100.00\%$ exact Top-10 Doc ID match and $|\Delta\text{nDCG@10}| = 0.000000$ across every runtime). \textbf{(a) \texttt{v5.0 PolyTree-32}} ($321\text{K}$ params, $\max\|\Delta\|_2{=}0.555 \le 0.85$): $7.101\text{ms/q}$ ($140.8$ QPS) interactive Rust Metal ($2.61\times$ vs.\ PyTorch MPS, $2.00\times$ vs.\ PyTorch CPU 1t); honest \texttt{bs=32} bar shows PyTorch MPS ($2.22\text{ms/q}$) leads Rust Metal ($3.92\text{ms/q}$). \textbf{(b) \texttt{v4.2 CrossAttn}} ($389\text{K}$ params): $4.997\text{ms/q}$ ($200.1$ QPS) Rust Metal ($3.25\times$ vs.\ MPS, $1.72\times$ vs.\ CPU 1t; \texttt{bs=32} PyTorch MPS $2.43\text{ms}$ vs.\ Rust Metal $3.23\text{ms}$).}
   \label{fig:rust_serving}
 \end{figure}
 
 \begin{table}[ht!]
 \centering
-\caption{Python \texttt{v4.2} vs.\ Pure-Rust \texttt{v4.2} exact parity and wall-clock benchmarks on Apple M4 Max. Exact Top-10 Doc ID match is \textbf{100.0\%} across all 10 operators, 4 real vector/dual corpora ($2{,}158$ queries), and end-to-end raw-text bundle serving ($265$ queries).}
+\caption{Python vs.\ Pure-Rust \texttt{ht-mem v0.5.0} exact parity and wall-clock benchmarks on Apple M4 Max across core operators, 4 real corpora ($2{,}158$ queries), and live end-to-end raw-text \texttt{.htmem/} bundles ($265$ queries) for both \texttt{v5.0 PolyTree-32} and \texttt{v4.2 CrossAttn}.}
 \label{tab:rust_parity}
 \small
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llcccccc}
 \toprule
-Benchmark / Mode & Queries & Top-10 Parity & $|\Delta\text{nDCG@10}|$ & Max Diff & Py (1t) & \textbf{Rust (1t)} & \textbf{Rust Speedup / 8t QPS} \\
+Benchmark / Runtime & Queries & Top-10 Parity & $|\Delta\text{nDCG@10}|$ & Max Diff & PyTorch Ref & \textbf{Rust} & \textbf{Speedup / QPS} \\
 \midrule
-10 Operators (d=2/3, 4 Scalpels, Neural) & 500 & \textbf{100.0\%} & .000000 & $9.54{\times}10^{-7}$ & --- & --- & exact parity \\
-\textsc{MultiHop-RAG} (Dense / Dual LIDF) & 265 & \textbf{100.0\%} & .000000 & $6.20{\times}10^{-6}$ & .096/.267ms & \textbf{.018/.096ms} & \textbf{5.39$\times$/2.77$\times$} (315k/68k QPS) \\
-\textsc{LegalBench-RAG} (Dense / Dual LIDF) & 1,034 & \textbf{100.0\%} & .000000 & $1.24{\times}10^{-5}$ & .160/.734ms & \textbf{.070/.347ms} & \textbf{2.29$\times$/2.11$\times$} (93k/21k QPS) \\
-\textsc{HERB 38.5k} (Dense / Dual Res25) & 211 & \textbf{100.0\%} & .000000 & $8.82{\times}10^{-6}$ & .178/.739ms & \textbf{.049/.322ms} & \textbf{3.67$\times$/2.29$\times$} (127k/21k QPS) \\
-\textsc{HERB 38.5k} (Dual \texttt{TextE2E-O1} Neural) & 200 & \textbf{100.0\%} & --- & $8.23{\times}10^{-6}$ & 1.369ms & \textbf{0.924ms} & \textbf{1.48$\times$} (7,493 QPS) \\
-\textsc{BeIR/FiQA} (Dense / Dual LIDF) & 648 & \textbf{100.0\%} & .000000 & $5.96{\times}10^{-6}$ & .172/.970ms & \textbf{.072/.468ms} & \textbf{2.38$\times$/2.07$\times$} (92k/15k QPS) \\
+\textbf{E2E \texttt{v5.0 PolyTree-32} (Metal \texttt{bs=1})} & 265 & \textbf{265/265 (100\%)} & \textbf{.000000} & $4.16{\times}10^{-7}$ & 18.53 / 14.18ms & \textbf{7.101ms} & \textbf{2.61$\times$ MPS / 2.00$\times$ CPU} (141 QPS) \\
+E2E \texttt{v5.0 PolyTree-32} (Metal \texttt{bs=32}) & 265 & \textbf{265/265 (100\%)} & .000000 & $4.78{\times}10^{-7}$ & \textbf{2.220ms} {\tiny(MPS)} & 3.916ms & 255.4 QPS {\tiny(honest MPS lead)} \\
+E2E \texttt{v5.0 PolyTree-32} (CPU 8t \texttt{bs=32}) & 265 & \textbf{265/265 (100\%)} & .000000 & $4.79{\times}10^{-7}$ & 9.484ms {\tiny(CPU8)} & \textbf{8.358ms} & \textbf{1.13$\times$} (119.6 QPS) \\
+\midrule
+\textbf{E2E \texttt{v4.2 CrossAttn} (Metal \texttt{bs=1})} & 265 & \textbf{265/265 (100\%)} & \textbf{.000000} & $4.50{\times}10^{-7}$ & 16.25 / 8.60ms & \textbf{4.997ms} & \textbf{3.25$\times$ MPS / 1.72$\times$ CPU} (200 QPS) \\
+E2E \texttt{v4.2 CrossAttn} (Metal \texttt{bs=32}) & 265 & \textbf{265/265 (100\%)} & .000000 & $4.73{\times}10^{-7}$ & \textbf{2.431ms} {\tiny(MPS)} & 3.232ms & 309.4 QPS {\tiny(honest MPS lead)} \\
+\midrule
+\textsc{MultiHop-RAG} Core (Dense / Dual LIDF, 1t) & 265 & \textbf{100.0\%} & .000000 & $6.20{\times}10^{-6}$ & .096 / .267ms & \textbf{.018 / .096ms} & \textbf{5.39$\times$ / 2.77$\times$} (315k / 68k QPS) \\
+\textsc{HERB 38.5k} Core (Dense / Dual Res25, 1t) & 211 & \textbf{100.0\%} & .000000 & $8.82{\times}10^{-6}$ & .178 / .739ms & \textbf{.049 / .322ms} & \textbf{3.67$\times$ / 2.29$\times$} (127k / 21k QPS) \\
+\textsc{LegalBench} / \textsc{FiQA} Core (Dense 1t) & 1,682 & \textbf{100.0\%} & .000000 & $1.24{\times}10^{-5}$ & .160 / .172ms & \textbf{.070 / .072ms} & \textbf{2.29$\times$ / 2.38$\times$} (93k / 92k QPS) \\
 100k $\times$ 384 \texttt{depth=3} Build / Dense 1t & 200 & --- & --- & --- & 4.95s / .226ms & \textbf{0.56s / .096ms} & \textbf{8.79$\times$ build / 2.35$\times$ q} (57k QPS) \\
-\midrule
-\textbf{E2E Raw-Text Bundle (Metal \texttt{bs=1})} & 265 & \textbf{100.0\%} & \textbf{.000000} & \textbf{$4.50{\times}10^{-7}$} & 16.25ms {\tiny(MPS)} & \textbf{4.997ms} & \textbf{3.25$\times$ vs.\ MPS / 1.72$\times$ vs.\ CPU} \\
-\textbf{E2E Raw-Text Bundle (Metal \texttt{bs=32})} & 265 & \textbf{100.0\%} & \textbf{.000000} & \textbf{$4.73{\times}10^{-7}$} & 3.53ms {\tiny(CPU8)} & \textbf{3.232ms} & \textbf{309.4 QPS} (Zero Python) \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
 \FloatBarrier
-\paragraph{Default Hyperparameters (\textsc{HT-MEM v4.2.1}).}
-Unless noted otherwise, all experiments use \texttt{max\_leaf\_docs=32}, \texttt{target\_root\_overlap=1.20}, \texttt{free\_slot\_leaf\_fill=True}, \texttt{n\_prototypes=6}, \texttt{top\_k\_layers=3} (\texttt{bge-small}) / \texttt{top\_k\_layers=2} (\texttt{EG2-271M}), \texttt{lora\_rank=12}, \texttt{lora\_alpha=24.0}, \texttt{lora\_dropout=0.08}, \texttt{root\_hidden=96}, \texttt{attn\_dim=96}, \texttt{attn\_heads=4}, \texttt{tok\_proj\_rank=48}, \texttt{out\_max\_norm=0.85}, \texttt{zero\_gate\_init=False}, \texttt{own\_leaf\_neg\_scoring=False}, \texttt{stage\_novel\_docs=True}, \texttt{gate\_hidden=24}, \texttt{AdamW} ($\text{lr}_{\text{lora}}{=}3{\times}10^{-4}$, $\text{lr}_{\text{tree}}{=}2{\times}10^{-3}$, cosine schedule, 12 epochs), and 3-tier \texttt{partitioner="auto"} (\texttt{emeans\_min\_n=4096}, \texttt{emeans\_strict\_min\_n=100000}, \texttt{BalEmeans-SoftBand} $[0.70, 1.35], u{=}0.005, 5$ epochs).
+\paragraph{Default Hyperparameters (\textsc{HT-MEM v5.0}).}
+{\small\raggedright
+Unless noted otherwise, all experiments use \texttt{head\_type="polytree"}, \texttt{n\_poly\_views=32}, \texttt{poly\_attn\_dim=128}, \texttt{poly\_attn\_heads=4}, \texttt{poly\_out\_max\_norm=0.85}, \texttt{poly\_delta\_max\_norm=0.65}, \texttt{poly\_intra\_leaf\_negs=8}, \texttt{poly\_pure\_nce=True}, \texttt{poly\_route\_bonus=0.0}, \texttt{max\_leaf\_docs=32}, \texttt{target\_root\_overlap=1.20}, \texttt{free\_slot\_leaf\_fill=True}, \texttt{n\_prototypes=6}, \texttt{top\_k\_layers=3} (\texttt{bge-small}/\texttt{SimCSE-BERT}) / \texttt{top\_k\_layers=2} (\texttt{EG2-271M}), \texttt{lora\_rank=12}, \texttt{lora\_alpha=24.0}, \texttt{lora\_dropout=0.08}, \texttt{stage\_novel\_docs=True}, \texttt{use\_sparse\_branch\_rescue=True}, \texttt{gate\_hidden=24}, \texttt{AdamW} ($\text{lr}_{\text{lora}}{=}3{\times}10^{-4}$, $\text{lr}_{\text{tree}}{=}2{\times}10^{-3}$, cosine schedule, $12$ epochs [$6$ on $200\text{k}$ \textsc{HotpotQA}]), 3-tier \texttt{partitioner="auto"} (\texttt{emeans\_min\_n=4096}, \texttt{emeans\_strict\_min\_n=100000}, \texttt{BalEmeans-SoftBand} $[0.70, 1.35], u{=}0.005, 5$ epochs), and \texttt{HNSWMultiViewIndex} ($M{=}32, \text{efConstruction}{=}128, \text{efSearch} \in \{128, 256\}$).\par}
 
 \end{document}
