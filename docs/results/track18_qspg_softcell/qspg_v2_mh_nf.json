@@ -1,0 +1,116 @@
+[
+  {
+    "suite": "MultiHop-RAG (609d)",
+    "n_docs": 609,
+    "n_cells": 22,
+    "results": {
+      "Frozen Dense 100%": {
+        "params": 0,
+        "act_pct": 100.0,
+        "nDCG@10": 0.6066,
+        "MRR@10": 0.706,
+        "Recall@10": 0.7286,
+        "Recall@20": 0.8387,
+        "gold_in_beam_pct": 100.0,
+        "idx_1q_ms": 0.02
+      },
+      "Query-LoRA 100%": {
+        "params": 110592,
+        "act_pct": 100.0,
+        "nDCG@10": 0.7739,
+        "MRR@10": 0.8618,
+        "Recall@10": 0.8742,
+        "Recall@20": 0.9487,
+        "gold_in_beam_pct": 100.0,
+        "idx_1q_ms": 0.02
+      },
+      "HT-MEM v4.2.1 Tree": {
+        "params": 388715,
+        "act_pct": 30.89,
+        "nDCG@10": 0.8364,
+        "MRR@10": 0.9201,
+        "Recall@10": 0.9066,
+        "Recall@20": 0.9415,
+        "gold_in_beam_pct": null,
+        "idx_1q_ms": 1.02
+      },
+      "QSPG Hard-Cell (r=1)": {
+        "params": 364139,
+        "act_pct": 26.74,
+        "nDCG@10": 0.8327,
+        "MRR@10": 0.905,
+        "Recall@10": 0.9016,
+        "Recall@20": 0.9399,
+        "gold_in_beam_pct": 97.29,
+        "idx_1q_ms": 0.97
+      },
+      "QSPG + Soft-Cell (r=2)": {
+        "params": 364139,
+        "act_pct": 26.73,
+        "nDCG@10": 0.829,
+        "MRR@10": 0.9037,
+        "Recall@10": 0.8934,
+        "Recall@20": 0.9355,
+        "gold_in_beam_pct": 97.14,
+        "idx_1q_ms": 1.47
+      }
+    }
+  },
+  {
+    "suite": "BeIR/NFCorpus (3.6k)",
+    "n_docs": 3633,
+    "n_cells": 124,
+    "results": {
+      "Frozen Dense 100%": {
+        "params": 0,
+        "act_pct": 100.0,
+        "nDCG@10": 0.3451,
+        "MRR@10": 0.5284,
+        "Recall@10": 0.162,
+        "Recall@20": 0.2004,
+        "gold_in_beam_pct": 100.0,
+        "idx_1q_ms": 0.06
+      },
+      "Query-LoRA 100%": {
+        "params": 110592,
+        "act_pct": 100.0,
+        "nDCG@10": 0.3451,
+        "MRR@10": 0.5284,
+        "Recall@10": 0.162,
+        "Recall@20": 0.2004,
+        "gold_in_beam_pct": 100.0,
+        "idx_1q_ms": 0.06
+      },
+      "HT-MEM v4.2.1 Tree": {
+        "params": 388715,
+        "act_pct": 17.08,
+        "nDCG@10": 0.3215,
+        "MRR@10": 0.5092,
+        "Recall@10": 0.1409,
+        "Recall@20": 0.1715,
+        "gold_in_beam_pct": null,
+        "idx_1q_ms": 1.46
+      },
+      "QSPG Hard-Cell (r=1)": {
+        "params": 364139,
+        "act_pct": 16.6,
+        "nDCG@10": 0.3282,
+        "MRR@10": 0.5164,
+        "Recall@10": 0.1461,
+        "Recall@20": 0.1808,
+        "gold_in_beam_pct": 42.12,
+        "idx_1q_ms": 0.98
+      },
+      "QSPG + Soft-Cell (r=2)": {
+        "params": 364139,
+        "act_pct": 16.6,
+        "nDCG@10": 0.3281,
+        "MRR@10": 0.5164,
+        "Recall@10": 0.1461,
+        "Recall@20": 0.1808,
+        "gold_in_beam_pct": 42.12,
+        "idx_1q_ms": 2.92
+      }
+    }
+  }
+]
