@@ -473,7 +473,7 @@ impl TokenCrossAttnWeights {
 }
 
 #[derive(Debug, Clone)]
-pub struct TextTreeModelWeights {
+pub struct CrossAttnModelWeights {
     pub dim: usize,
     pub use_leaf_token_routing: bool,
     pub use_leaf_token_attn: bool,
@@ -488,6 +488,86 @@ pub struct TextTreeModelWeights {
     pub qb_proto_route_w: f32,
     pub log_temp_route: f32,
     pub log_temp_joint: f32,
+}
+
+#[derive(Debug, Clone)]
+pub struct PolyTreeModelWeights {
+    pub dim: usize,
+    pub n_views: usize,
+    pub attn_dim: usize,
+    pub n_heads: usize,
+    pub prefix_tokens: usize,
+    pub use_sparse_branch_rescue: bool,
+    pub use_sparse_leaf_rescue: bool,
+    pub out_max_norm: f32,
+    pub delta_max_norm: f32,
+    pub route_bonus: f32,
+    pub code_scale: f32,
+    pub log_poly_beta: f32,
+    pub log_temp: f32,
+    pub route_cls_alpha: f32,
+    pub log_temp_route: f32,
+    pub log_temp_joint: f32,
+    pub codes: Vec<f32>,
+    pub code_norm_w: Vec<f32>,
+    pub code_norm_b: Vec<f32>,
+    pub tok_norm_w: Vec<f32>,
+    pub tok_norm_b: Vec<f32>,
+    pub w_q: Vec<f32>,
+    pub w_k: Vec<f32>,
+    pub w_v: Vec<f32>,
+    pub w_o: Vec<f32>,
+    pub modality_gate: Option<ModalityGateWeights>,
+}
+
+#[derive(Debug, Clone)]
+pub enum TextTreeModelWeights {
+    CrossAttn(CrossAttnModelWeights),
+    PolyTree(PolyTreeModelWeights),
+}
+
+impl TextTreeModelWeights {
+    pub fn head_type(&self) -> &'static str {
+        match self {
+            TextTreeModelWeights::CrossAttn(_) => "cross_attn",
+            TextTreeModelWeights::PolyTree(_) => "polytree",
+        }
+    }
+
+    pub fn score_encoded_single(
+        &self,
+        index: &PackedHtMemIndex,
+        cls_norm: &[f32],
+        h_tok: Option<(&[f32], usize)>,
+        raw_mask: Option<&[bool]>,
+        q_sparse_row: Option<(&[u32], &[f32])>,
+        beam_branches: usize,
+        beam_leaves: usize,
+        top_k: usize,
+    ) -> Result<SearchResult> {
+        match self {
+            TextTreeModelWeights::CrossAttn(m) => m.score_encoded_single(
+                index,
+                cls_norm,
+                h_tok,
+                raw_mask,
+                q_sparse_row,
+                beam_branches,
+                beam_leaves,
+                top_k,
+            ),
+            TextTreeModelWeights::PolyTree(m) => m.score_encoded_single(
+                index,
+                cls_norm,
+                h_tok,
+                raw_mask,
+                q_sparse_row,
+                beam_branches,
+                beam_leaves,
+                top_k,
+            ),
+        }
+    }
 }
 
 pub fn build_content_mask(raw_mask: &[bool], prefix_tokens: usize) -> Vec<bool> {
@@ -519,7 +599,7 @@ fn log_softmax(logits: &[f32], scale: f32) -> Vec<f32> {
     scaled
 }
 
-impl TextTreeModelWeights {
+impl CrossAttnModelWeights {
     pub fn score_encoded_single(
         &self,
         index: &PackedHtMemIndex,
@@ -830,6 +910,448 @@ impl TextTreeModelWeights {
         }
 
         let visited = cand_docs.len();
+        let fused = if use_dual {
+            let dn_z = zscore(&dn_v, 0.02);
+            let sp_z = zscore(&sp_v, 0.02);
+            dn_z.iter()
+                .zip(sp_z.iter())
+                .map(|(&d, &s)| (1.0 - a_s) * d + a_s * s)
+                .collect::<Vec<f32>>()
+        } else {
+            dn_v
+        };
+
+        let mut cand_pairs: Vec<(f32, i32)> = Vec::with_capacity(visited);
+        for (&di, &fv) in cand_docs.iter().zip(fused.iter()) {
+            if di >= 0 {
+                cand_pairs.push((fv, di));
+            }
+        }
+        let (doc_ids, scores) = dedup_topk_desc(&mut cand_pairs, top_k);
+
+        Ok(SearchResult {
+            doc_ids,
+            scores,
+            active_pct: (100.0 * (visited as f32) / (index.n_docs.max(1) as f32)).min(100.0),
+        })
+    }
+}
+
+impl PolyTreeModelWeights {
+    pub fn encode_views(
+        &self,
+        cls_u: &[f32],
+        h_tok: Option<(&[f32], usize)>,
+        raw_mask: Option<&[bool]>,
+    ) -> Vec<f32> {
+        let dim = self.dim;
+        let n_views = self.n_views;
+        let (ht, seq_len, rm) = match (h_tok, raw_mask) {
+            (Some((h, sl)), Some(m)) if sl > 0 && m.len() == sl => (h, sl, m),
+            _ => {
+                let mut out = vec![0.0f32; n_views * dim];
+                for vi in 0..n_views {
+                    out[vi * dim..(vi + 1) * dim].copy_from_slice(cls_u);
+                }
+                return out;
+            }
+        };
+
+        let cmask = build_content_mask(rm, self.prefix_tokens);
+        let head_dim = self.attn_dim / self.n_heads;
+        let inv_sqrt = 1.0 / (head_dim as f32).sqrt();
+
+        let mut h_n = vec![0.0f32; seq_len * dim];
+        for t in 0..seq_len {
+            layer_norm_into(
+                &ht[t * dim..(t + 1) * dim],
+                &self.tok_norm_w,
+                &self.tok_norm_b,
+                1e-5,
+                &mut h_n[t * dim..(t + 1) * dim],
+            );
+        }
+
+        let mut c_n = vec![0.0f32; n_views * dim];
+        for m in 0..n_views {
+            layer_norm_into(
+                &self.codes[m * dim..(m + 1) * dim],
+                &self.code_norm_w,
+                &self.code_norm_b,
+                1e-5,
+                &mut c_n[m * dim..(m + 1) * dim],
+            );
+        }
+
+        let mut q_flat = vec![0.0f32; n_views * self.attn_dim];
+        let mut k_flat = vec![0.0f32; seq_len * self.attn_dim];
+        let mut v_flat = vec![0.0f32; seq_len * self.attn_dim];
+        sgemm_nt(&c_n, &self.w_q, &mut q_flat, n_views, self.attn_dim, dim);
+        sgemm_nt(&h_n, &self.w_k, &mut k_flat, seq_len, self.attn_dim, dim);
+        sgemm_nt(&h_n, &self.w_v, &mut v_flat, seq_len, self.attn_dim, dim);
+
+        let mut k = vec![0.0f32; self.n_heads * seq_len * head_dim];
+        let mut v = vec![0.0f32; self.n_heads * seq_len * head_dim];
+        for t in 0..seq_len {
+            for h in 0..self.n_heads {
+                let s_off = t * self.attn_dim + h * head_dim;
+                let d_off = (h * seq_len + t) * head_dim;
+                k[d_off..d_off + head_dim].copy_from_slice(&k_flat[s_off..s_off + head_dim]);
+                v[d_off..d_off + head_dim].copy_from_slice(&v_flat[s_off..s_off + head_dim]);
+            }
+        }
+
+        let mut ctx_all = vec![0.0f32; n_views * self.attn_dim];
+        let mut head_scores = vec![0.0f32; seq_len];
+        for m in 0..n_views {
+            let ctx_row = &mut ctx_all[m * self.attn_dim..(m + 1) * self.attn_dim];
+            for h in 0..self.n_heads {
+                let qh = &q_flat
+                    [m * self.attn_dim + h * head_dim..m * self.attn_dim + (h + 1) * head_dim];
+                for t in 0..seq_len {
+                    if !cmask[t] {
+                        head_scores[t] = -1e4;
+                    } else {
+                        let k_off = (h * seq_len + t) * head_dim;
+                        head_scores[t] = dot_f32(qh, &k[k_off..k_off + head_dim]) * inv_sqrt;
+                    }
+                }
+                softmax_in_place(&mut head_scores);
+                let c_dst = &mut ctx_row[h * head_dim..(h + 1) * head_dim];
+                for t in 0..seq_len {
+                    let w = head_scores[t];
+                    let v_off = (h * seq_len + t) * head_dim;
+                    let vh = &v[v_off..v_off + head_dim];
+                    for d in 0..head_dim {
+                        c_dst[d] += w * vh[d];
+                    }
+                }
+            }
+        }
+
+        let mut delta_all = vec![0.0f32; n_views * dim];
+        sgemm_nt(&ctx_all, &self.w_o, &mut delta_all, n_views, dim, self.attn_dim);
+
+        let c_scale = self.code_scale.clamp(0.0, 2.0);
+        let mut out = vec![0.0f32; n_views * dim];
+        let mut raw_out = vec![0.0f32; dim];
+        for m in 0..n_views {
+            let delta = &delta_all[m * dim..(m + 1) * dim];
+            let d_nrm = l2_norm_f32(delta).max(1e-8);
+            let d_scale = (self.delta_max_norm / d_nrm).min(1.0);
+            for d in 0..dim {
+                raw_out[d] = c_scale * (delta[d] * d_scale);
+            }
+            let o_nrm = l2_norm_f32(&raw_out).max(1e-8);
+            let o_scale = (self.out_max_norm / o_nrm).min(1.0);
+            let dst = &mut out[m * dim..(m + 1) * dim];
+            for d in 0..dim {
+                dst[d] = cls_u[d] + raw_out[d] * o_scale;
+            }
+            l2_normalize_vec_in_place(dst, 1e-12);
+        }
+        out
+    }
+
+    pub fn score_candidates(&self, y_q: &[f32], cands: &[f32], n_cands: usize) -> Vec<f32> {
+        if n_cands == 0 {
+            return Vec::new();
+        }
+        let m = self.n_views;
+        let beta = self.log_poly_beta.exp().clamp(1.0, 32.0);
+        let mut sims = vec![0.0f32; n_cands * m];
+        sgemm_nt(cands, y_q, &mut sims, n_cands, m, self.dim);
+
+        let mut out = vec![0.0f32; n_cands];
+        let mut w = vec![0.0f32; m];
+        for i in 0..n_cands {
+            let row = &sims[i * m..(i + 1) * m];
+            for j in 0..m {
+                w[j] = beta * row[j];
+            }
+            softmax_in_place(&mut w);
+            out[i] = dot_f32(&w, row);
+        }
+        out
+    }
+
+    pub fn score_encoded_single(
+        &self,
+        index: &PackedHtMemIndex,
+        cls_norm: &[f32],
+        h_tok: Option<(&[f32], usize)>,
+        raw_mask: Option<&[bool]>,
+        q_sparse_row: Option<(&[u32], &[f32])>,
+        beam_branches: usize,
+        beam_leaves: usize,
+        top_k: usize,
+    ) -> Result<SearchResult> {
+        if index.cfg.depth != 2 {
+            return Err(HtMemError::InvalidState(
+                "PolyTreeModelWeights requires a depth=2 index".to_string(),
+            ));
+        }
+        let dim = self.dim;
+        if cls_norm.len() != dim {
+            return Err(HtMemError::InvalidArgument(
+                "cls_norm dim mismatch".to_string(),
+            ));
+        }
+        if self.n_heads == 0 || self.attn_dim % self.n_heads != 0 {
+            return Err(HtMemError::InvalidState(
+                "invalid PolyTreeModelWeights head configuration".to_string(),
+            ));
+        }
+
+        let cls_u = l2_normalize_vec(cls_norm, 1e-12);
+        let y_q = self.encode_views(&cls_u, h_tok, raw_mask);
+        let n_b = index.n_branches_actual;
+        let n_p = index.cfg.n_prototypes;
+        let tot_p = n_b * n_p;
+        let p_sims = self.score_candidates(&y_q, &index.root_protos, tot_p);
+        let a_cls = sigmoid(self.route_cls_alpha) * 0.5;
+        let use_cls_blend = a_cls > 1e-6;
+
+        let mut r_logits_dn = vec![0.0f32; n_b];
+        let mut c_buf = if use_cls_blend {
+            vec![0.0f32; n_p]
+        } else {
+            Vec::new()
+        };
+        for b in 0..n_b {
+            let mask_s = &index.root_proto_mask[b * n_p..(b + 1) * n_p];
+            let poly_hop = logsumexp_scaled_masked(&p_sims[b * n_p..(b + 1) * n_p], mask_s, 16.0);
+            if use_cls_blend {
+                for p in 0..n_p {
+                    if mask_s[p] {
+                        let off = (b * n_p + p) * dim;
+                        c_buf[p] = dot_f32(&cls_u, &index.root_protos[off..off + dim]);
+                    } else {
+                        c_buf[p] = 0.0;
+                    }
+                }
+                let cls_hop = logsumexp_scaled_masked(&c_buf, mask_s, 16.0);
+                r_logits_dn[b] = (1.0 - a_cls) * poly_hop + a_cls * cls_hop;
+            } else {
+                r_logits_dn[b] = poly_hop;
+            }
+        }
+
+        let use_dual = index.has_sparse
+            && self.modality_gate.is_some()
+            && q_sparse_row.is_some()
+            && !q_sparse_row.unwrap().0.is_empty();
+
+        let kb = beam_branches.min(n_b).max(1);
+        let mut q_buf = if use_dual {
+            vec![0.0f32; index.sparse_vocab_dim]
+        } else {
+            Vec::new()
+        };
+        let mut a_r = 0.0f32;
+        let mut a_s = 0.0f32;
+
+        let (r_comb, top_b) = if use_dual {
+            let (q_cols, q_vals) = q_sparse_row.unwrap();
+            for (&c, &v) in q_cols.iter().zip(q_vals.iter()) {
+                let ci = c as usize;
+                if ci < q_buf.len() {
+                    q_buf[ci] = v;
+                }
+            }
+            let single_csr = CsrMatrix {
+                n_rows: 1,
+                n_cols: index.sparse_vocab_dim,
+                indptr: vec![0, q_cols.len()],
+                indices: q_cols.to_vec(),
+                data: q_vals.to_vec(),
+            };
+            let sp_stats = compute_sparse_query_stats(&single_csr)[0];
+            let sp_b = index
+                .branch_sparse_protos_csr
+                .as_ref()
+                .map(|m| m.dot_dense(&q_buf))
+                .unwrap_or_else(|| vec![0.0f32; n_b]);
+            let dn_z = zscore(&r_logits_dn, 0.02);
+            let sp_z = zscore(&sp_b, 0.02);
+            let margin_of = |xs: &[f32]| -> f32 {
+                if xs.len() < 2 {
+                    return 0.0;
+                }
+                let t2 = topk_desc_indices(xs, 2);
+                xs[t2[0]] - xs[t2[1]]
+            };
+            let (ar, a_sc) = self.modality_gate.as_ref().unwrap().forward(
+                &cls_u,
+                &sp_stats,
+                margin_of(&dn_z),
+                margin_of(&sp_z),
+            );
+            a_r = ar;
+            a_s = a_sc;
+            if self.use_sparse_branch_rescue {
+                let rc: Vec<f32> = dn_z
+                    .iter()
+                    .zip(sp_z.iter())
+                    .map(|(&d, &s)| (1.0 - a_r) * d + a_r * s)
+                    .collect();
+                let tb = topk_desc_indices(&rc, kb);
+                (rc, tb)
+            } else {
+                let tb = topk_desc_indices(&r_logits_dn, kb);
+                (dn_z, tb)
+            }
+        } else {
+            let tb = topk_desc_indices(&r_logits_dn, kb);
+            (r_logits_dn.clone(), tb)
+        };
+
+        let max_l = index.max_leaves_per_branch;
+        let k_b = top_b.len();
+        let mut valid_cents = Vec::with_capacity(k_b * max_l * dim);
+        let mut valid_positions = Vec::with_capacity(k_b * max_l);
+        for (bi, &bid) in top_b.iter().enumerate() {
+            for li in 0..max_l {
+                if index.branch_leaf_valid[bid * max_l + li] {
+                    let off = (bid * max_l + li) * dim;
+                    valid_cents.extend_from_slice(&index.branch_leaf_centroids[off..off + dim]);
+                    valid_positions.push((bi, li));
+                }
+            }
+        }
+        let n_valid = valid_positions.len();
+        if n_valid == 0 {
+            return Ok(SearchResult {
+                doc_ids: Vec::new(),
+                scores: Vec::new(),
+                active_pct: 0.0,
+            });
+        }
+
+        let poly_l_scores = self.score_candidates(&y_q, &valid_cents, n_valid);
+        let mut l_logits_dn = vec![-1e4f32; k_b * max_l];
+        for (vi, &(bi, li)) in valid_positions.iter().enumerate() {
+            let mut sc = poly_l_scores[vi];
+            if use_cls_blend {
+                let c_sc = dot_f32(&valid_cents[vi * dim..(vi + 1) * dim], &cls_u);
+                sc = (1.0 - a_cls) * sc + a_cls * c_sc;
+            }
+            l_logits_dn[bi * max_l + li] = sc;
+        }
+
+        let do_leaf_rescue =
+            use_dual && self.use_sparse_leaf_rescue && !index.branch_leaf_sp_csrs.is_empty();
+        let mut comb_route = vec![-1e9f32; k_b * max_l];
+        let r_bonus = self.route_bonus;
+
+        if do_leaf_rescue {
+            let mut dn_v = Vec::with_capacity(n_valid);
+            let mut sp_v = Vec::with_capacity(n_valid);
+            let mut res_positions = Vec::with_capacity(n_valid);
+            for (bi, &bid) in top_b.iter().enumerate() {
+                let sp_b = index.branch_leaf_sp_csrs[bid].dot_dense(&q_buf);
+                let mut ord = 0usize;
+                for li in 0..max_l {
+                    if !index.branch_leaf_valid[bid * max_l + li] {
+                        continue;
+                    }
+                    res_positions.push((bi, li, bid));
+                    dn_v.push(l_logits_dn[bi * max_l + li]);
+                    sp_v.push(sp_b.get(ord).copied().unwrap_or(0.0));
+                    ord += 1;
+                }
+            }
+            let dn_z = zscore(&dn_v, 0.02);
+            let sp_z = zscore(&sp_v, 0.02);
+            for (idx, &(bi, li, bid)) in res_positions.iter().enumerate() {
+                let lc = (1.0 - a_r) * dn_z[idx] + a_r * sp_z[idx];
+                comb_route[bi * max_l + li] = if r_bonus > 0.0 {
+                    r_bonus * r_comb[bid] + lc
+                } else {
+                    lc
+                };
+            }
+        } else {
+            for &(bi, li) in &valid_positions {
+                let bid = top_b[bi];
+                let lc = l_logits_dn[bi * max_l + li];
+                comb_route[bi * max_l + li] = if r_bonus > 0.0 {
+                    r_bonus * r_logits_dn[bid] + lc
+                } else {
+                    lc
+                };
+            }
+        }
+
+        let kl = if beam_leaves > 0 {
+            beam_leaves.min(n_valid).max(1)
+        } else {
+            n_valid
+        };
+        let top_pos = topk_desc_indices(&comb_route, kl);
+
+        let max_slot = index.max_slot;
+        let cap_est = kl * max_slot + index.novel_doc_ids.len();
+        let mut cand_docs = Vec::with_capacity(cap_est);
+        let mut cand_vecs = Vec::with_capacity(cap_est * dim);
+        let mut sp_v = if use_dual {
+            Vec::with_capacity(cap_est)
+        } else {
+            Vec::new()
+        };
+
+        for &pos in &top_pos {
+            let bi = pos / max_l;
+            let loc_l = pos % max_l;
+            let bid = top_b[bi];
+            let g_id = index.branch_leaf_global[bid * max_l + loc_l] as usize;
+            let base = g_id * max_slot;
+            for si in 0..max_slot {
+                if !index.leaf_slot_mask[base + si] {
+                    continue;
+                }
+                let di = index.leaf_doc_ids[base + si];
+                let k_off = (base + si) * dim;
+                cand_docs.push(di);
+                cand_vecs.extend_from_slice(&index.leaf_keys[k_off..k_off + dim]);
+                if use_dual {
+                    let leaf_csr = &index.leaf_sparse_csrs[g_id];
+                    let sp_s = if si < leaf_csr.n_rows {
+                        leaf_csr.row_dot_dense(si, &q_buf)
+                    } else {
+                        0.0
+                    };
+                    sp_v.push(sp_s);
+                }
+            }
+        }
+
+        for &di in &index.novel_doc_ids {
+            if di >= 0 && (di as usize) < index.n_docs {
+                let di_u = di as usize;
+                cand_docs.push(di);
+                cand_vecs.extend_from_slice(&index.doc_keys[di_u * dim..(di_u + 1) * dim]);
+                if use_dual {
+                    let sp_s = index
+                        .doc_sparse_csr
+                        .as_ref()
+                        .map(|m| m.row_dot_dense(di_u, &q_buf))
+                        .unwrap_or(0.0);
+                    sp_v.push(sp_s);
+                }
+            }
+        }
+
+        let visited = cand_docs.len();
+        if visited == 0 {
+            return Ok(SearchResult {
+                doc_ids: Vec::new(),
+                scores: Vec::new(),
+                active_pct: 0.0,
+            });
+        }
+
+        let dn_v = self.score_candidates(&y_q, &cand_vecs, visited);
         let fused = if use_dual {
             let dn_z = zscore(&dn_v, 0.02);
             let sp_z = zscore(&sp_v, 0.02);

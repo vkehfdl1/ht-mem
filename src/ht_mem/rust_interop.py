@@ -3,12 +3,14 @@ import os
 import struct
 import numpy as np
 from scipy import sparse
+from .neural_modules import MultiViewTreeHead
 
 HTMM_MAGIC = b"HTMM"
 HTMM_VERSION = 1
+HTMM_VERSION_V2 = 2
 BUNDLE_FORMAT = "ht-mem-bundle"
 BUNDLE_SCHEMA_VERSION = 1
-HT_MEM_VERSION = "0.4.2"
+HT_MEM_VERSION = "0.5.0"
 
 
 def _write_u8(f, v: int):
@@ -120,12 +122,37 @@ def read_search_results_bin(path: str) -> tuple[list[np.ndarray], list[np.ndarra
     return ids_out, scs_out, act_out
 
 
+def _write_modality_gate(f, mg):
+    if mg is not None:
+        _write_u8(f, 1)
+        _write_u32(f, mg.gate_hidden)
+        _write_u8(f, 1 if mg.use_adaptive else 0)
+        bl = mg.base_logits.detach().cpu().numpy()
+        _write_f32(f, float(bl[0]))
+        _write_f32(f, float(bl[1]))
+        if mg.use_adaptive and mg.fc_out is not None:
+            _write_f32_arr(f, mg.fc_dn.weight.detach().cpu().numpy())
+            _write_f32_arr(f, mg.fc_dn.bias.detach().cpu().numpy())
+            _write_f32_arr(f, mg.fc_stats.weight.detach().cpu().numpy())
+            _write_f32_arr(f, mg.fc_stats.bias.detach().cpu().numpy())
+            _write_f32_arr(f, mg.ln.weight.detach().cpu().numpy())
+            _write_f32_arr(f, mg.ln.bias.detach().cpu().numpy())
+            _write_f32_arr(f, mg.fc_out.weight.detach().cpu().numpy())
+        else:
+            for _ in range(7):
+                _write_f32_arr(f, np.empty(0, dtype=np.float32))
+    else:
+        _write_u8(f, 0)
+
+
 def export_engine_to_htmm(engine, path: str, prefix_tokens: int | None = None):
     idx = engine.index
     cfg = engine.cfg
+    tm = engine.text_model
+    is_polytree = isinstance(tm, MultiViewTreeHead)
     with open(path, "wb") as f:
         f.write(HTMM_MAGIC)
-        _write_u32(f, HTMM_VERSION)
+        _write_u32(f, HTMM_VERSION_V2 if is_polytree else HTMM_VERSION)
 
         _write_u32(f, idx.depth)
         _write_u32(f, idx.n_branches)
@@ -228,92 +255,106 @@ def export_engine_to_htmm(engine, path: str, prefix_tokens: int | None = None):
         else:
             _write_u8(f, 0)
 
-        tm = engine.text_model
         if tm is not None:
-            _write_u8(f, 1)
             eff_prefix = (
                 int(prefix_tokens)
                 if prefix_tokens is not None
                 else (int(engine.lora_encoder.prefix_tokens) if engine.lora_encoder is not None else 0)
             )
-            _write_u32(f, tm.dim)
-            _write_u8(f, 1 if tm.use_leaf_token_routing else 0)
-            _write_u8(f, 1 if tm.use_leaf_token_attn else 0)
-            _write_u8(f, 1 if cfg.use_sparse_branch_rescue else 0)
-            _write_u8(f, 1 if cfg.use_sparse_leaf_rescue else 0)
-            _write_u32(f, eff_prefix)
-            _write_f32(f, float(tm.log_temp.detach().cpu().item()))
-            _write_f32(f, float(tm.path_weight.detach().cpu().item()))
-            _write_f32(f, float(tm.qb_proto_route_w.detach().cpu().item()))
-            _write_f32(
-                f,
-                float(tm.log_temp_route.detach().cpu().item()) if tm.log_temp_route is not None else 1.252763,
-            )
-            _write_f32(
-                f,
-                float(tm.log_temp_joint.detach().cpu().item()) if tm.log_temp_joint is not None else 1.252763,
-            )
-
-            re = tm.root_expert
-            _write_u32(f, re.fc1.weight.shape[0])
-            _write_f32(f, re.max_norm)
-            _write_f32_arr(f, re.fc1.weight.detach().cpu().numpy())
-            _write_f32_arr(f, re.fc2.weight.detach().cpu().numpy())
-
-            tca = tm.token_cross_attn
-            if tca is not None:
-                _write_u8(f, 1)
-                _write_u32(f, tca.attn_dim)
-                _write_u32(f, tca.n_heads)
-                _write_u32(f, tca.tok_proj_down.weight.shape[0])
-                _write_u32(f, tca.salience_net[0].weight.shape[0])
-                _write_f32(f, tca.max_norm)
-                _write_u8(f, 1 if tca.use_dynamic_proto else 0)
-                _write_f32_arr(f, tca.tok_norm.weight.detach().cpu().numpy())
-                _write_f32_arr(f, tca.tok_norm.bias.detach().cpu().numpy())
-                _write_f32_arr(f, tca.proto_norm.weight.detach().cpu().numpy())
-                _write_f32_arr(f, tca.proto_norm.bias.detach().cpu().numpy())
-                _write_f32_arr(f, tca.w_q.weight.detach().cpu().numpy())
-                _write_f32_arr(f, tca.w_k.weight.detach().cpu().numpy())
-                _write_f32_arr(f, tca.w_v.weight.detach().cpu().numpy())
-                _write_f32_arr(f, tca.w_o.weight.detach().cpu().numpy())
-                _write_f32_arr(f, tca.salience_net[0].weight.detach().cpu().numpy())
-                _write_f32_arr(f, tca.salience_net[0].bias.detach().cpu().numpy())
-                _write_f32_arr(f, tca.salience_net[3].weight.detach().cpu().numpy())
-                _write_f32_arr(f, tca.salience_net[3].bias.detach().cpu().numpy())
-                _write_f32_arr(f, tca.tok_proj_down.weight.detach().cpu().numpy())
-                _write_f32_arr(f, tca.tok_proj_up.weight.detach().cpu().numpy())
-                _write_f32(f, float(tca.geo_beta.detach().cpu().item()))
-                _write_f32(f, float(tca.geo_val_gate.detach().cpu().item()))
-                _write_f32(f, float(tca.proj_val_gate.detach().cpu().item()))
-                _write_f32(f, float(tca.tok_route_scale.detach().cpu().item()))
-                _write_f32(f, float(tca.tok_maxsim_weight.detach().cpu().item()))
-                _write_f32(f, float(tca.leaf_tok_route_w.detach().cpu().item()))
-                _write_f32(f, float(tca.leaf_ctx_gate.detach().cpu().item()))
+            if is_polytree:
+                _write_u8(f, 2)
+                _write_u32(f, tm.dim)
+                _write_u32(f, tm.n_views)
+                _write_u32(f, tm.attn_dim)
+                _write_u32(f, tm.n_heads)
+                _write_u32(f, eff_prefix)
+                _write_u8(f, 1 if cfg.use_sparse_branch_rescue else 0)
+                _write_u8(f, 1 if cfg.use_sparse_leaf_rescue else 0)
+                _write_f32(f, tm.out_max_norm)
+                _write_f32(f, tm.delta_max_norm)
+                _write_f32(f, cfg.poly_route_bonus)
+                _write_f32(f, float(tm.code_scale.detach().cpu().item()))
+                _write_f32(f, float(tm.log_poly_beta.detach().cpu().item()))
+                _write_f32(f, float(tm.log_temp.detach().cpu().item()))
+                _write_f32(f, float(tm.route_cls_alpha.detach().cpu().item()))
+                _write_f32(
+                    f,
+                    float(tm.log_temp_route.detach().cpu().item()) if tm.log_temp_route is not None else 1.252763,
+                )
+                _write_f32(
+                    f,
+                    float(tm.log_temp_joint.detach().cpu().item()) if tm.log_temp_joint is not None else 1.252763,
+                )
+                _write_f32_arr(f, tm.codes.detach().cpu().numpy())
+                _write_f32_arr(f, tm.code_norm.weight.detach().cpu().numpy())
+                _write_f32_arr(f, tm.code_norm.bias.detach().cpu().numpy())
+                _write_f32_arr(f, tm.tok_norm.weight.detach().cpu().numpy())
+                _write_f32_arr(f, tm.tok_norm.bias.detach().cpu().numpy())
+                _write_f32_arr(f, tm.w_q.weight.detach().cpu().numpy())
+                _write_f32_arr(f, tm.w_k.weight.detach().cpu().numpy())
+                _write_f32_arr(f, tm.w_v.weight.detach().cpu().numpy())
+                _write_f32_arr(f, tm.w_o.weight.detach().cpu().numpy())
+                _write_modality_gate(f, tm.modality_gate)
             else:
-                _write_u8(f, 0)
-
-            mg = tm.modality_gate
-            if mg is not None:
                 _write_u8(f, 1)
-                _write_u32(f, mg.gate_hidden)
-                _write_u8(f, 1 if mg.use_adaptive else 0)
-                bl = mg.base_logits.detach().cpu().numpy()
-                _write_f32(f, float(bl[0]))
-                _write_f32(f, float(bl[1]))
-                if mg.use_adaptive and mg.fc_out is not None:
-                    _write_f32_arr(f, mg.fc_dn.weight.detach().cpu().numpy())
-                    _write_f32_arr(f, mg.fc_dn.bias.detach().cpu().numpy())
-                    _write_f32_arr(f, mg.fc_stats.weight.detach().cpu().numpy())
-                    _write_f32_arr(f, mg.fc_stats.bias.detach().cpu().numpy())
-                    _write_f32_arr(f, mg.ln.weight.detach().cpu().numpy())
-                    _write_f32_arr(f, mg.ln.bias.detach().cpu().numpy())
-                    _write_f32_arr(f, mg.fc_out.weight.detach().cpu().numpy())
+                _write_u32(f, tm.dim)
+                _write_u8(f, 1 if tm.use_leaf_token_routing else 0)
+                _write_u8(f, 1 if tm.use_leaf_token_attn else 0)
+                _write_u8(f, 1 if cfg.use_sparse_branch_rescue else 0)
+                _write_u8(f, 1 if cfg.use_sparse_leaf_rescue else 0)
+                _write_u32(f, eff_prefix)
+                _write_f32(f, float(tm.log_temp.detach().cpu().item()))
+                _write_f32(f, float(tm.path_weight.detach().cpu().item()))
+                _write_f32(f, float(tm.qb_proto_route_w.detach().cpu().item()))
+                _write_f32(
+                    f,
+                    float(tm.log_temp_route.detach().cpu().item()) if tm.log_temp_route is not None else 1.252763,
+                )
+                _write_f32(
+                    f,
+                    float(tm.log_temp_joint.detach().cpu().item()) if tm.log_temp_joint is not None else 1.252763,
+                )
+
+                re = tm.root_expert
+                _write_u32(f, re.fc1.weight.shape[0])
+                _write_f32(f, re.max_norm)
+                _write_f32_arr(f, re.fc1.weight.detach().cpu().numpy())
+                _write_f32_arr(f, re.fc2.weight.detach().cpu().numpy())
+
+                tca = tm.token_cross_attn
+                if tca is not None:
+                    _write_u8(f, 1)
+                    _write_u32(f, tca.attn_dim)
+                    _write_u32(f, tca.n_heads)
+                    _write_u32(f, tca.tok_proj_down.weight.shape[0])
+                    _write_u32(f, tca.salience_net[0].weight.shape[0])
+                    _write_f32(f, tca.max_norm)
+                    _write_u8(f, 1 if tca.use_dynamic_proto else 0)
+                    _write_f32_arr(f, tca.tok_norm.weight.detach().cpu().numpy())
+                    _write_f32_arr(f, tca.tok_norm.bias.detach().cpu().numpy())
+                    _write_f32_arr(f, tca.proto_norm.weight.detach().cpu().numpy())
+                    _write_f32_arr(f, tca.proto_norm.bias.detach().cpu().numpy())
+                    _write_f32_arr(f, tca.w_q.weight.detach().cpu().numpy())
+                    _write_f32_arr(f, tca.w_k.weight.detach().cpu().numpy())
+                    _write_f32_arr(f, tca.w_v.weight.detach().cpu().numpy())
+                    _write_f32_arr(f, tca.w_o.weight.detach().cpu().numpy())
+                    _write_f32_arr(f, tca.salience_net[0].weight.detach().cpu().numpy())
+                    _write_f32_arr(f, tca.salience_net[0].bias.detach().cpu().numpy())
+                    _write_f32_arr(f, tca.salience_net[3].weight.detach().cpu().numpy())
+                    _write_f32_arr(f, tca.salience_net[3].bias.detach().cpu().numpy())
+                    _write_f32_arr(f, tca.tok_proj_down.weight.detach().cpu().numpy())
+                    _write_f32_arr(f, tca.tok_proj_up.weight.detach().cpu().numpy())
+                    _write_f32(f, float(tca.geo_beta.detach().cpu().item()))
+                    _write_f32(f, float(tca.geo_val_gate.detach().cpu().item()))
+                    _write_f32(f, float(tca.proj_val_gate.detach().cpu().item()))
+                    _write_f32(f, float(tca.tok_route_scale.detach().cpu().item()))
+                    _write_f32(f, float(tca.tok_maxsim_weight.detach().cpu().item()))
+                    _write_f32(f, float(tca.leaf_tok_route_w.detach().cpu().item()))
+                    _write_f32(f, float(tca.leaf_ctx_gate.detach().cpu().item()))
                 else:
-                    for _ in range(7):
-                        _write_f32_arr(f, np.empty(0, dtype=np.float32))
-            else:
-                _write_u8(f, 0)
+                    _write_u8(f, 0)
+
+                _write_modality_gate(f, tm.modality_gate)
         else:
             _write_u8(f, 0)
 
@@ -359,11 +400,17 @@ def export_bundle_from_engine(
     else:
         beams_list = [6] * (int(engine.index.depth) - 1) + [28]
 
+    head_type = (
+        "polytree"
+        if isinstance(engine.text_model, MultiViewTreeHead)
+        else ("cross_attn" if engine.text_model is not None else None)
+    )
     manifest = {
         "format": BUNDLE_FORMAT,
         "schema_version": BUNDLE_SCHEMA_VERSION,
         "ht_mem_version": HT_MEM_VERSION,
         "mode": str(engine.mode),
+        "head_type": head_type,
         "index_file": index_file,
         "doc_ids_file": doc_ids_file,
         "n_docs": n_docs,

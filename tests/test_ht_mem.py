@@ -1,4 +1,6 @@
+import json
 import os
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -12,20 +14,27 @@ from ht_mem import (
     ContentAddressedTextTreeModule,
     GEMMA2_MODEL_NAME,
     GEMMA2_QUERY_PREFIX,
+    HNSWMultiViewIndex,
     HTMemConfig,
     HTMemEngine,
     HybridHTMemEngine,
     LoRALinear,
+    MultiViewTreeHead,
     SparseHTMemConfig,
     SparseHTMemEngine,
     assert_zero_leakage,
     compute_informative_fraction,
     compute_sparse_query_stats,
     emeans_available,
+    export_engine_to_htmm,
+    faiss_available,
     l2_normalize_np,
+    read_search_results_bin,
     resolve_backbone_dtype,
     resolve_emeans_backend,
     resolve_query_prefix,
+    write_csr_bin,
+    write_encoded_queries_bin,
 )
 
 
@@ -837,6 +846,566 @@ class TestHTMemEngine(unittest.TestCase):
                 embs, n_clusters=4, partitioner="auto", emeans_min_n=64, emeans_strict_min_n=150, emeans_nepochs=1.0
             )
             self.assertTrue(u_big.startswith("emeans_strict:"))
+
+    def test_v50_polytree_pure_and_dual_fit_search_save_load(self):
+        embs_small, labels_s = _make_clustered_corpus(n_docs=120, dim=48, n_clusters=6, seed=211)
+        embs_large, labels_l = _make_clustered_corpus(n_docs=480, dim=48, n_clusters=18, seed=212)
+        sp_small = _make_sparse_for_labels(labels_s, vocab=256, seed=213)
+        sp_large = _make_sparse_for_labels(labels_l, vocab=256, seed=214)
+
+        eng_s = HTMemEngine(HTMemConfig(depth=2, n_branches=6, max_leaf_docs=24, device="cpu")).fit_index(
+            embs_small, doc_sparse_csr=sp_small
+        )
+        eng_l = HTMemEngine(HTMemConfig(depth=2, n_branches=18, max_leaf_docs=24, device="cpu")).fit_index(
+            embs_large, doc_sparse_csr=sp_large
+        )
+
+        h_s = MultiViewTreeHead(
+            dim=48,
+            root_protos=eng_s.index.root_protos_np,
+            root_proto_mask=eng_s.index.root_proto_mask_np,
+            branch_summary=eng_s.index.branch_summary_np,
+            leaf_centroids=eng_s.index.branch_leaf_centroids_np,
+            leaf_valid_mask=eng_s.index.branch_leaf_valid_np,
+            n_views=32,
+            attn_dim=128,
+            n_heads=4,
+            out_max_norm=0.85,
+            use_modality_gate=True,
+        )
+        h_l = MultiViewTreeHead(
+            dim=48,
+            root_protos=eng_l.index.root_protos_np,
+            root_proto_mask=eng_l.index.root_proto_mask_np,
+            branch_summary=eng_l.index.branch_summary_np,
+            leaf_centroids=eng_l.index.branch_leaf_centroids_np,
+            leaf_valid_mask=eng_l.index.branch_leaf_valid_np,
+            n_views=32,
+            attn_dim=128,
+            n_heads=4,
+            out_max_norm=0.85,
+            use_modality_gate=True,
+        )
+        p_s = sum(p.numel() for p in h_s.parameters() if p.requires_grad)
+        p_l = sum(p.numel() for p in h_l.parameters() if p.requires_grad)
+        self.assertEqual(p_s, p_l)
+
+        h_bge = MultiViewTreeHead(
+            dim=384,
+            root_protos=np.zeros((6, 6, 384), dtype=np.float32),
+            root_proto_mask=np.ones((6, 6), dtype=bool),
+            branch_summary=np.zeros((6, 384), dtype=np.float32),
+            leaf_centroids=np.zeros((6, 4, 384), dtype=np.float32),
+            leaf_valid_mask=np.ones((6, 4), dtype=bool),
+            n_views=32,
+            attn_dim=128,
+            n_heads=4,
+            out_max_norm=0.85,
+            use_modality_gate=False,
+        )
+        self.assertEqual(sum(p.numel() for p in h_bge.parameters() if p.requires_grad), 210435)
+        h_eg2 = MultiViewTreeHead(
+            dim=768,
+            root_protos=np.zeros((6, 6, 768), dtype=np.float32),
+            root_proto_mask=np.ones((6, 6), dtype=bool),
+            branch_summary=np.zeros((6, 768), dtype=np.float32),
+            leaf_centroids=np.zeros((6, 4, 768), dtype=np.float32),
+            leaf_valid_mask=np.ones((6, 4), dtype=bool),
+            n_views=32,
+            attn_dim=128,
+            n_heads=4,
+            out_max_norm=0.85,
+            use_modality_gate=False,
+        )
+        self.assertEqual(sum(p.numel() for p in h_eg2.parameters() if p.requires_grad), 420867)
+
+        torch.manual_seed(77)
+        with torch.no_grad():
+            h_s.w_o.weight.normal_(0.0, 4.0)
+            h_s.code_scale.fill_(100.0)
+        h_s.eval()
+        cls_adv = torch.nn.functional.normalize(torch.randn(3, 48), p=2, dim=-1)
+        tok_adv = torch.randn(3, 7, 48)
+        msk_adv = torch.ones(3, 7, dtype=torch.bool)
+        with torch.no_grad():
+            y_adv, d_norms = h_s.encode_views(cls_adv, tok_adv, msk_adv, return_delta_norm=True)
+        self.assertEqual(y_adv.shape, (3, 32, 48))
+        self.assertLessEqual(float(d_norms.max().item()), 0.8501)
+        self.assertTrue(torch.allclose(y_adv.norm(dim=-1), torch.ones(3, 32), atol=1e-4))
+
+        snap_before = {k: v.detach().clone() for k, v in h_s.named_parameters()}
+        h_s.sync_index_buffers(
+            eng_l.index.root_protos_np,
+            eng_l.index.root_proto_mask_np,
+            eng_l.index.branch_summary_np,
+            eng_l.index.branch_leaf_centroids_np,
+            eng_l.index.branch_leaf_valid_np,
+        )
+        self.assertEqual(h_s.root_protos.shape[0], eng_l.index.n_branches_actual)
+        for k, v in h_s.named_parameters():
+            self.assertEqual(float((v - snap_before[k]).abs().max().item()), 0.0)
+
+        class _MockLoRAEncoder(nn.Module):
+            def __init__(self, ref_embs: np.ndarray, dim: int):
+                super().__init__()
+                self.ref_embs = ref_embs
+                self.dim = dim
+                self.needs_input_ids = False
+                self.prefix_tokens = 0
+                self.lora_a = nn.Parameter(torch.randn(8, dim) * 0.05)
+                self.lora_b = nn.Parameter(torch.zeros(dim, 8))
+
+            def _make_seq(self, queries: list[str]) -> tuple[torch.Tensor, torch.Tensor]:
+                idxs = [int(q.split()[-1]) % len(self.ref_embs) for q in queries]
+                base = torch.from_numpy(self.ref_embs[idxs].copy())
+                seq = torch.stack([base * (1.0 + 0.04 * t) for t in range(5)], dim=1)
+                mask = torch.ones(len(queries), 5, dtype=torch.long)
+                return seq, mask
+
+            def precompute_prefix_states(self, queries, max_len=128, batch_size=32, return_input_ids=False):
+                seq, mask = self._make_seq(queries)
+                ids = torch.zeros(len(queries), 5, dtype=torch.int32)
+                pooled = torch.nn.functional.normalize(seq[:, 0], p=2, dim=-1)
+                return (seq, ids, mask, pooled) if return_input_ids else (seq, mask, pooled)
+
+            def forward_from_prefix(self, h_pre, raw_mask, input_ids=None):
+                delta = torch.nn.functional.linear(torch.nn.functional.linear(h_pre, self.lora_a), self.lora_b)
+                h = h_pre + 0.2 * delta
+                return h, torch.nn.functional.normalize(h[:, 0], p=2, dim=-1)
+
+            def forward_texts(self, queries, max_len=128):
+                seq, mask = self._make_seq(queries)
+                h, cls_n = self.forward_from_prefix(seq, mask)
+                return h, cls_n, mask
+
+            def forward_texts_frozen(self, queries, max_len=128):
+                seq, _ = self._make_seq(queries)
+                return torch.nn.functional.normalize(seq[:, 0], p=2, dim=-1)
+
+            def trainable_parameters(self):
+                return [self.lora_a, self.lora_b]
+
+            def count_trainable_params(self):
+                return self.lora_a.numel() + self.lora_b.numel()
+
+            def set_lora_train_mode(self, training):
+                self.train(training)
+
+            def freeze_all_lora(self):
+                for p in self.parameters():
+                    p.requires_grad = False
+
+            def lora_state_dict(self):
+                return {k: v.detach().cpu().clone() for k, v in self.state_dict().items() if "lora_" in k}
+
+            def load_lora_state_dict(self, state):
+                cur = self.state_dict()
+                for k, v in state.items():
+                    if k in cur:
+                        cur[k].copy_(v)
+
+        doc_ids = [f"d{i}" for i in range(120)]
+        tr_qs = [f"train q {i}" for i in range(36)]
+        tr_pos = [[i, (i + 6) % 120] for i in range(36)]
+        val_qs = [f"val q {i}" for i in range(36, 52)]
+        val_qids = [f"vq{i}" for i in range(16)]
+        val_qrels = {f"vq{i}": {f"d{36 + i}": 1} for i in range(16)}
+
+        for dual_flag in (False, True):
+            cfg = HTMemConfig(
+                depth=2,
+                n_branches=6,
+                max_leaf_docs=24,
+                head_type="polytree",
+                n_poly_views=16,
+                poly_attn_dim=64,
+                poly_attn_heads=4,
+                poly_intra_leaf_negs=8,
+                poly_pure_nce=True,
+                sparse_scalpel_mode="local_idf_lift" if dual_flag else "none",
+                sparse_local_idf_gamma=0.50 if dual_flag else 0.0,
+                use_sparse_branch_rescue=dual_flag,
+                use_sparse_leaf_rescue=False,
+                saturation_val_threshold=1.0,
+                device="cpu",
+            )
+            eng = HTMemEngine(cfg).fit_index(embs_small, doc_sparse_csr=sp_small if dual_flag else None)
+            with patch(
+                "ht_mem.engine.TopKLoRAEncoder",
+                side_effect=lambda *a, **kw: _MockLoRAEncoder(embs_small, 48),
+            ):
+                eng.fit_text_e2e(
+                    train_q_texts=tr_qs,
+                    train_pos_lists=tr_pos,
+                    val_q_texts=val_qs,
+                    val_qids=val_qids,
+                    doc_ids=doc_ids,
+                    val_qrels=val_qrels,
+                    train_q_sparse=sp_small[:36] if dual_flag else None,
+                    val_q_sparse=sp_small[36:52] if dual_flag else None,
+                    beam_branches=4,
+                    beam_leaves=12,
+                    epochs=2,
+                    batch_size=12,
+                )
+            self.assertIsInstance(eng.text_model, MultiViewTreeHead)
+            self.assertEqual(eng.fit_info["head_type"], "polytree")
+            self.assertEqual(eng.mode, "dual_text_e2e" if dual_flag else "text_e2e")
+            trace: list[dict[str, float]] = []
+            ids_b, sc_b, act_b = eng.search_text_batch(
+                val_qs[:4],
+                sparse_queries=sp_small[36:40] if dual_flag else None,
+                beam_branches=4,
+                beam_leaves=12,
+                top_k=10,
+                gate_trace=trace,
+            )
+            self.assertEqual(len(ids_b), 4)
+            self.assertGreater(act_b, 0.0)
+            self.assertEqual(int(ids_b[0][0]), 36)
+            if dual_flag:
+                self.assertEqual(len(trace), 4)
+                self.assertTrue(0.0 < trace[0]["alpha_score"] < 1.0)
+
+            with tempfile.TemporaryDirectory() as tmp:
+                ckpt = os.path.join(tmp, "polytree.pt")
+                eng.save(ckpt)
+                with patch(
+                    "ht_mem.engine.TopKLoRAEncoder",
+                    side_effect=lambda *a, **kw: _MockLoRAEncoder(embs_small, 48),
+                ):
+                    reloaded = HTMemEngine.load(ckpt, device="cpu")
+                self.assertIsInstance(reloaded.text_model, MultiViewTreeHead)
+                ids_r, sc_r, _ = reloaded.search_text_batch(
+                    val_qs[:4],
+                    sparse_queries=sp_small[36:40] if dual_flag else None,
+                    beam_branches=4,
+                    beam_leaves=12,
+                    top_k=10,
+                )
+                for a_i, b_i, a_s, b_s in zip(ids_b, ids_r, sc_b, sc_r):
+                    self.assertTrue(np.array_equal(a_i, b_i))
+                    self.assertTrue(np.allclose(a_s, b_s, atol=1e-5))
+
+                bdir = os.path.join(tmp, "pt_bundle")
+                manifest = eng.export_bundle(bdir, doc_ids=doc_ids, export_encoder=False, default_beams=(4, 12))
+                self.assertEqual(manifest["head_type"], "polytree")
+                self.assertTrue(manifest["has_text_model"])
+                self.assertTrue(os.path.isfile(os.path.join(bdir, "index.htmm")))
+
+    def test_v50_hnsw_companion_online_add_and_dual_search(self):
+        embs, labels = _make_clustered_corpus(n_docs=160, dim=48, n_clusters=6, seed=311)
+        d_sp = _make_sparse_for_labels(labels, vocab=256, seed=312)
+
+        class _MockEnc(nn.Module):
+            def __init__(self, ref_embs: np.ndarray, dim: int):
+                super().__init__()
+                self.ref_embs = ref_embs
+                self.dim = dim
+                self.needs_input_ids = False
+                self.prefix_tokens = 0
+                self.lora_a = nn.Parameter(torch.randn(8, dim) * 0.05)
+                self.lora_b = nn.Parameter(torch.zeros(dim, 8))
+
+            def _seq(self, queries: list[str]) -> tuple[torch.Tensor, torch.Tensor]:
+                idxs = [int(q.split()[-1]) % len(self.ref_embs) for q in queries]
+                base = torch.from_numpy(self.ref_embs[idxs].copy())
+                return torch.stack([base * (1.0 + 0.03 * t) for t in range(4)], dim=1), torch.ones(
+                    len(queries), 4, dtype=torch.long
+                )
+
+            def precompute_prefix_states(self, queries, max_len=128, batch_size=32, return_input_ids=False):
+                seq, mask = self._seq(queries)
+                ids = torch.zeros(len(queries), 4, dtype=torch.int32)
+                pooled = torch.nn.functional.normalize(seq[:, 0], p=2, dim=-1)
+                return (seq, ids, mask, pooled) if return_input_ids else (seq, mask, pooled)
+
+            def forward_from_prefix(self, h_pre, raw_mask, input_ids=None):
+                delta = torch.nn.functional.linear(torch.nn.functional.linear(h_pre, self.lora_a), self.lora_b)
+                h = h_pre + 0.15 * delta
+                return h, torch.nn.functional.normalize(h[:, 0], p=2, dim=-1)
+
+            def forward_texts(self, queries, max_len=128):
+                seq, mask = self._seq(queries)
+                h, cls_n = self.forward_from_prefix(seq, mask)
+                return h, cls_n, mask
+
+            def forward_texts_frozen(self, queries, max_len=128):
+                seq, _ = self._seq(queries)
+                return torch.nn.functional.normalize(seq[:, 0], p=2, dim=-1)
+
+            def trainable_parameters(self):
+                return [self.lora_a, self.lora_b]
+
+            def count_trainable_params(self):
+                return self.lora_a.numel() + self.lora_b.numel()
+
+            def set_lora_train_mode(self, training):
+                self.train(training)
+
+            def freeze_all_lora(self):
+                for p in self.parameters():
+                    p.requires_grad = False
+
+            def lora_state_dict(self):
+                return {k: v.detach().cpu().clone() for k, v in self.state_dict().items() if "lora_" in k}
+
+            def load_lora_state_dict(self, state):
+                cur = self.state_dict()
+                for k, v in state.items():
+                    if k in cur:
+                        cur[k].copy_(v)
+
+        cfg = HTMemConfig(
+            depth=2,
+            n_branches=6,
+            max_leaf_docs=24,
+            head_type="polytree",
+            n_poly_views=16,
+            poly_attn_dim=64,
+            poly_attn_heads=4,
+            poly_intra_leaf_negs=8,
+            sparse_scalpel_mode="local_idf_lift",
+            sparse_local_idf_gamma=0.50,
+            use_sparse_branch_rescue=True,
+            saturation_val_threshold=1.0,
+            device="cpu",
+        )
+        eng = HTMemEngine(cfg).fit_index(embs, doc_sparse_csr=d_sp)
+        with patch("ht_mem.engine.TopKLoRAEncoder", side_effect=lambda *a, **kw: _MockEnc(embs, 48)):
+            eng.fit_text_e2e(
+                train_q_texts=[f"q {i}" for i in range(36)],
+                train_pos_lists=[[i] for i in range(36)],
+                train_q_sparse=d_sp[:36],
+                beam_branches=4,
+                beam_leaves=12,
+                epochs=2,
+                batch_size=12,
+            )
+
+        hnsw = eng.build_hnsw_companion(m=16, ef_construction=64, ef_search=64)
+        self.assertIsInstance(hnsw, HNSWMultiViewIndex)
+        self.assertIs(hnsw.head, eng.text_model)
+        self.assertIs(hnsw.lora_encoder, eng.lora_encoder)
+        self.assertEqual(hnsw.parameter_count(), eng.parameter_count())
+        self.assertEqual(hnsw.uses_faiss, faiss_available())
+
+        head_snap = {k: v.detach().clone() for k, v in hnsw.head.named_parameters()}
+        lora_snap = {k: v.detach().clone() for k, v in hnsw.lora_encoder.named_parameters()}
+
+        rng = np.random.default_rng(313)
+        novel_embs = l2_normalize_np(rng.normal(0.0, 1.0, size=(20, 48)).astype(np.float32))
+        novel_sp = _make_sparse_for_labels(np.arange(20) % 6, vocab=256, seed=314)
+        rep = hnsw.add_documents(novel_embs, doc_sparse_csr=novel_sp)
+        self.assertEqual(rep["n_added"], 20)
+        self.assertEqual(rep["n_docs_after"], 180)
+        self.assertEqual(hnsw.n_docs, 180)
+        self.assertEqual(hnsw.doc_sparse_csr.shape[0], 180)
+
+        for k, v in hnsw.head.named_parameters():
+            self.assertEqual(float((v - head_snap[k]).abs().max().item()), 0.0)
+        for k, v in hnsw.lora_encoder.named_parameters():
+            self.assertEqual(float((v - lora_snap[k]).abs().max().item()), 0.0)
+
+        ids_nov, _, _ = hnsw.search(novel_embs[3], stage1_k=64, top_k=5)
+        self.assertEqual(int(ids_nov[0]), 163)
+
+        for s1_mode in ("poly_self_cls", "frozen_dense", "external_query"):
+            ext_q = embs[12:15] if s1_mode == "external_query" else None
+            ids_p, sc_p, act_p = hnsw.search_text_batch(
+                ["q 12", "q 13", "q 14"],
+                stage1_mode=s1_mode,
+                stage1_query_embs=ext_q,
+                stage1_k=48,
+                top_k=10,
+            )
+            self.assertEqual(int(ids_p[0][0]), 12)
+            self.assertGreaterEqual(float(sc_p[0][0]), float(sc_p[0][-1]))
+            self.assertGreater(act_p, 0.0)
+
+        for sp_mode in ("raw", "leaf_local", "candidate_local_idf_lift", "candidate_residual"):
+            trace: list[dict[str, float]] = []
+            ids_d, sc_d, _ = hnsw.search_text_batch(
+                ["q 21", "q 22"],
+                sparse_queries=d_sp[21:23],
+                stage1_mode="poly_self_cls",
+                stage1_k=48,
+                top_k=10,
+                sparse_mode=sp_mode,
+                gate_trace=trace,
+            )
+            self.assertEqual(int(ids_d[0][0]), 21)
+            self.assertEqual(len(trace), 2)
+            self.assertTrue(0.0 < trace[0]["alpha_score"] < 1.0)
+            self.assertTrue(np.all(np.isfinite(sc_d[0])))
+
+        cal = hnsw.calibrate_alpha_on_val(
+            [f"q {i}" for i in range(20, 32)],
+            d_sp[20:32],
+            [f"vq{i}" for i in range(12)],
+            [f"d{i}" for i in range(180)],
+            {f"vq{i}": {f"d{20 + i}": 1} for i in range(12)},
+            stage1_k=48,
+            sparse_mode="candidate_local_idf_lift",
+        )
+        self.assertGreater(cal["val_ndcg10"], 0.90)
+
+        hnsw_np = eng.build_hnsw_companion(m=16, ef_construction=64, ef_search=64, use_faiss=False)
+        self.assertFalse(hnsw_np.uses_faiss)
+        ids_fb, _, _ = hnsw_np.search("q 12", sparse_query=d_sp[12:13], stage1_k=48, top_k=5)
+        self.assertEqual(int(ids_fb[0]), 12)
+
+    def test_v50_polytree_python_rust_exact_parity(self):
+        repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+        cli_bin = os.environ.get("HT_MEM_CLI_BIN")
+        if not cli_bin or not os.path.isfile(cli_bin):
+            meta = json.loads(
+                subprocess.check_output(
+                    ["cargo", "metadata", "--no-deps", "--format-version", "1"],
+                    cwd=repo_root,
+                    text=True,
+                )
+            )
+            tdir = meta["target_directory"]
+            for profile in ("release", "debug"):
+                cand = os.path.join(tdir, profile, "ht-mem")
+                if os.path.isfile(cand):
+                    cli_bin = cand
+                    break
+            if not cli_bin or not os.path.isfile(cli_bin):
+                subprocess.check_call(["cargo", "build", "--release", "-p", "ht-mem-cli"], cwd=repo_root)
+                cli_bin = os.path.join(tdir, "release", "ht-mem")
+
+        embs, labels = _make_clustered_corpus(n_docs=240, dim=64, n_clusters=8, seed=501)
+        d_sp = _make_sparse_for_labels(labels, vocab=256, seed=502)
+
+        n_q = 16
+        seq_len = 10
+        rng = np.random.default_rng(503)
+        q_cls = l2_normalize_np(embs[:n_q] + 0.12 * rng.normal(0.0, 1.0, size=(n_q, 64)).astype(np.float32))
+        h_tok = rng.normal(0.0, 0.5, size=(n_q, seq_len, 64)).astype(np.float32)
+        h_tok[:, 0, :] = q_cls
+        raw_mask = np.zeros((n_q, seq_len), dtype=bool)
+        for qi in range(n_q):
+            valid_len = 5 + (qi % (seq_len - 4))
+            raw_mask[qi, :valid_len] = True
+
+        q_cls_t = torch.from_numpy(q_cls)
+        h_tok_t = torch.from_numpy(h_tok)
+        raw_mask_t = torch.from_numpy(raw_mask)
+        q_sp = d_sp[:n_q].tocsr()
+        doc_ids = [f"doc-{i:04d}" for i in range(240)]
+
+        from types import SimpleNamespace
+
+        for dual_flag in (False, True):
+            torch.manual_seed(600 + int(dual_flag))
+            cfg = HTMemConfig(
+                depth=2,
+                n_branches=8,
+                max_leaf_docs=24,
+                head_type="polytree",
+                n_poly_views=32,
+                poly_attn_dim=128,
+                poly_attn_heads=4,
+                poly_out_max_norm=0.85,
+                poly_delta_max_norm=0.65,
+                sparse_scalpel_mode="local_idf_lift" if dual_flag else "none",
+                sparse_local_idf_gamma=0.50 if dual_flag else 0.0,
+                use_sparse_branch_rescue=dual_flag,
+                use_sparse_leaf_rescue=dual_flag,
+                device="cpu",
+            )
+            eng = HTMemEngine(cfg).fit_index(embs, doc_sparse_csr=d_sp if dual_flag else None)
+            eng.lora_encoder = SimpleNamespace(prefix_tokens=1)
+            head = MultiViewTreeHead(
+                dim=64,
+                root_protos=eng.index.root_protos_np,
+                root_proto_mask=eng.index.root_proto_mask_np,
+                branch_summary=eng.index.branch_summary_np,
+                leaf_centroids=eng.index.branch_leaf_centroids_np,
+                leaf_valid_mask=eng.index.branch_leaf_valid_np,
+                n_views=32,
+                attn_dim=128,
+                n_heads=4,
+                out_max_norm=0.85,
+                delta_max_norm=0.65,
+                use_modality_gate=dual_flag,
+                use_adaptive_gate=True,
+                gate_hidden=24,
+            )
+            with torch.no_grad():
+                head.w_o.weight.normal_(0.0, 0.12)
+                head.code_scale.fill_(0.85)
+                head.log_poly_beta.fill_(float(np.log(12.0)))
+                if head.modality_gate is not None:
+                    head.modality_gate.fc_out.weight.normal_(0.0, 0.15)
+                    head.modality_gate.base_logits.copy_(torch.tensor([-0.30, -0.15]))
+            head.eval()
+            eng.text_model = head
+            eng.mode = "dual_text_e2e" if dual_flag else "text_e2e"
+
+            py_ids, py_scs, _ = eng._score_text_encoded(
+                h_tok_t,
+                q_cls_t,
+                raw_mask_t,
+                beam_branches=6,
+                beam_leaves=16,
+                top_k=10,
+                q_sparse_csr=q_sp if dual_flag else None,
+            )
+
+            with tempfile.TemporaryDirectory() as tmp:
+                htmm_path = os.path.join(tmp, "polytree.htmm")
+                eq_path = os.path.join(tmp, "queries.bin")
+                out_path = os.path.join(tmp, "results.bin")
+                bdir = os.path.join(tmp, "bundle.htmem")
+
+                export_engine_to_htmm(eng, htmm_path, prefix_tokens=1)
+                write_encoded_queries_bin(eq_path, q_cls, h_tok, raw_mask)
+                eng.export_bundle(bdir, doc_ids=doc_ids, export_encoder=False, default_beams=(6, 16))
+
+                inspect_out = json.loads(
+                    subprocess.check_output([cli_bin, "inspect", "--index", bdir], text=True)
+                )
+                self.assertEqual(inspect_out["manifest"]["head_type"], "polytree")
+
+                cmd = [
+                    cli_bin,
+                    "query",
+                    "--index",
+                    htmm_path,
+                    "--mode",
+                    "neural",
+                    "--encoded-queries",
+                    eq_path,
+                    "--beams",
+                    "6,16",
+                    "--top-k",
+                    "10",
+                    "--out",
+                    out_path,
+                    "--threads",
+                    "1",
+                ]
+                if dual_flag:
+                    sp_path = os.path.join(tmp, "q_sparse.bin")
+                    write_csr_bin(sp_path, q_sp)
+                    cmd.extend(["--sparse-queries", sp_path])
+
+                subprocess.check_output(cmd, text=True)
+                rs_ids, rs_scs, _ = read_search_results_bin(out_path)
+
+                self.assertEqual(len(rs_ids), n_q)
+                max_diff = 0.0
+                for qi in range(n_q):
+                    self.assertTrue(
+                        np.array_equal(py_ids[qi], rs_ids[qi]),
+                        f"Top-10 ID mismatch dual={dual_flag} q={qi}: py={py_ids[qi]} rs={rs_ids[qi]}",
+                    )
+                    diff = float(np.max(np.abs(py_scs[qi] - rs_scs[qi])))
+                    max_diff = max(max_diff, diff)
+                self.assertLess(max_diff, 1e-4)
 
 
 if __name__ == "__main__":

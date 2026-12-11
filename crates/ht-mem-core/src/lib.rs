@@ -27,8 +27,8 @@ pub use math::{
 };
 pub use metrics::{assert_zero_leakage, evaluate_rankings, RetrievalMetrics};
 pub use neural::{
-    build_content_mask, ModalityGateWeights, ResidualMlpWeights, TextTreeModelWeights,
-    TokenCrossAttnWeights,
+    build_content_mask, CrossAttnModelWeights, ModalityGateWeights, PolyTreeModelWeights,
+    ResidualMlpWeights, TextTreeModelWeights, TokenCrossAttnWeights,
 };
 pub use sparse::{
     build_leaf_sparse_csr, build_sparse_group_prototypes, compute_sparse_query_stats, CsrMatrix,

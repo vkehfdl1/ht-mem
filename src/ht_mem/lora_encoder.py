@@ -63,6 +63,7 @@ class LoRALinear(nn.Module):
             p.requires_grad = False
         self.rank = rank
         self.scale = alpha / float(rank)
+        self.lora_enabled = True
         self.dropout = nn.Dropout(dropout) if dropout > 0.0 else nn.Identity()
         self.lora_a = nn.Parameter(torch.empty(rank, base.in_features, dtype=torch.float32))
         self.lora_b = nn.Parameter(torch.zeros(base.out_features, rank, dtype=torch.float32))
@@ -70,6 +71,8 @@ class LoRALinear(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         out = self.base(x)
+        if not self.lora_enabled:
+            return out
         if x.dtype != self.lora_a.dtype:
             x_cast = self.dropout(x.to(self.lora_a.dtype))
             delta = F.linear(F.linear(x_cast, self.lora_a), self.lora_b)
@@ -425,6 +428,19 @@ class TopKLoRAEncoder(nn.Module):
         out = self.backbone(**enc_dev)
         h = out.last_hidden_state
         return h, F.normalize(h[:, 0], p=2, dim=-1), enc_dev["attention_mask"]
+
+    @torch.no_grad()
+    def forward_texts_frozen(self, queries: list[str], max_len: int = 128) -> torch.Tensor:
+        lora_mods = [m for m in self.modules() if isinstance(m, LoRALinear)]
+        prev_flags = [m.lora_enabled for m in lora_mods]
+        try:
+            for m in lora_mods:
+                m.lora_enabled = False
+            _, cls_norm, _ = self.forward_texts(queries, max_len=max_len)
+            return cls_norm
+        finally:
+            for m, flag in zip(lora_mods, prev_flags):
+                m.lora_enabled = flag
 
     @torch.no_grad()
     def encode_documents(

@@ -1,5 +1,6 @@
 from .config import HTMemConfig
 from .engine import HTMemEngine
+from .hnsw_backend import HNSWMultiViewIndex, faiss_available
 from .hybrid import HybridHTMemEngine, fuse_candidate_maps
 from .lora_encoder import (
     BGE_QUERY_PREFIX,
@@ -31,6 +32,7 @@ from .metrics import (
 from .neural_modules import (
     ConfidenceAdaptiveModalityGate,
     ContentAddressedTextTreeModule,
+    MultiViewTreeHead,
     PrototypeTokenCrossAttention,
     ResidualMLPExpert,
 )
@@ -62,8 +64,10 @@ __all__ = [
     "GEMMA2_QUERY_PREFIX",
     "HTMemConfig",
     "HTMemEngine",
+    "HNSWMultiViewIndex",
     "HybridHTMemEngine",
     "LoRALinear",
+    "MultiViewTreeHead",
     "PackedHTMemIndex",
     "PrototypeTokenCrossAttention",
     "ResidualMLPExpert",
@@ -85,6 +89,7 @@ __all__ = [
     "evaluate_rankings",
     "export_bundle_from_engine",
     "export_engine_to_htmm",
+    "faiss_available",
     "filter_leak_free",
     "fuse_candidate_maps",
     "l2_normalize_np",

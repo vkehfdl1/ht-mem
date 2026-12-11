@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ht-mem"
-version = "0.4.2"
-description = "HT-MEM v4.2: Pure O(1) Content-Addressed Hierarchical Tree Memory with Auto-Tiered Balanced e-means, EmbeddingGemma-2, and Dual-Modal Dense+SPLADE Leaf Scalpel"
+version = "0.5.0"
+description = "HT-MEM v5.0: Pure O(1) MultiViewTreeHead (PolyTree-32) with Tree-Native IntraNeg8, Dual SPLADE Leaf Scalpel, Unified HNSWMultiViewIndex Companion, and Rust Parity"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}

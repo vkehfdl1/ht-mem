@@ -20,7 +20,7 @@ use std::path::PathBuf;
 use std::time::Instant;
 
 #[derive(Parser)]
-#[command(name = "ht-mem", version = "0.4.2")]
+#[command(name = "ht-mem", version = "0.5.0")]
 struct Cli {
     #[command(subcommand)]
     cmd: Command,

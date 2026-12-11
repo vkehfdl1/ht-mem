@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 pub const BUNDLE_FORMAT: &str = "ht-mem-bundle";
 pub const BUNDLE_SCHEMA_VERSION: u32 = 1;
-pub const HT_MEM_VERSION: &str = "0.4.2";
+pub const HT_MEM_VERSION: &str = "0.5.0";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DenseEncoderManifest {
@@ -48,6 +48,8 @@ pub struct BundleManifest {
     pub schema_version: u32,
     pub ht_mem_version: String,
     pub mode: String,
+    #[serde(default)]
+    pub head_type: Option<String>,
     pub index_file: String,
     pub doc_ids_file: String,
     pub n_docs: usize,
@@ -107,11 +109,16 @@ impl HtMemBundle {
             b.push(28);
             b
         };
+        let head_type = engine
+            .text_model
+            .as_ref()
+            .map(|m| m.head_type().to_string());
         let manifest = BundleManifest {
             format: BUNDLE_FORMAT.to_string(),
             schema_version: BUNDLE_SCHEMA_VERSION,
             ht_mem_version: HT_MEM_VERSION.to_string(),
             mode: mode.into(),
+            head_type,
             index_file: "index.htmm".to_string(),
             doc_ids_file: "doc_ids.json".to_string(),
             n_docs,
@@ -189,6 +196,11 @@ impl HtMemBundle {
         self.manifest.depth = self.engine.index.cfg.depth;
         self.manifest.has_sparse = self.engine.index.has_sparse;
         self.manifest.has_text_model = self.engine.text_model.is_some();
+        self.manifest.head_type = self
+            .engine
+            .text_model
+            .as_ref()
+            .map(|m| m.head_type().to_string());
 
         self.engine.save(target.join(&self.manifest.index_file))?;
         let ids_json = serde_json::to_string(&self.doc_ids).map_err(|e| {

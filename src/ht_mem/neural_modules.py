@@ -479,3 +479,226 @@ class ContentAddressedTextTreeModule(nn.Module):
             l_bonus = self.token_cross_attn.leaf_token_route_bonus_batched(h_sp, sal_b, conly, cents, valid)
             base = base + l_bonus
         return base.masked_fill(~valid, -1e4)
+
+
+class MultiViewTreeHead(nn.Module):
+    def __init__(
+        self,
+        dim: int,
+        root_protos: np.ndarray,
+        root_proto_mask: np.ndarray,
+        branch_summary: np.ndarray,
+        leaf_centroids: np.ndarray,
+        leaf_valid_mask: np.ndarray,
+        n_views: int = 32,
+        attn_dim: int = 128,
+        n_heads: int = 4,
+        dropout: float = 0.08,
+        out_max_norm: float = 0.85,
+        delta_max_norm: float = 0.65,
+        use_route_cls_blend: bool = False,
+        use_modality_gate: bool = False,
+        use_adaptive_gate: bool = True,
+        gate_hidden: int = 24,
+        gate_dropout: float = 0.15,
+    ):
+        super().__init__()
+        if attn_dim % n_heads != 0:
+            raise ValueError(f"attn_dim ({attn_dim}) must be divisible by n_heads ({n_heads})")
+        self.dim = int(dim)
+        self.n_views = int(n_views)
+        self.m_codes = self.n_views
+        self.attn_dim = int(attn_dim)
+        self.n_heads = int(n_heads)
+        self.head_dim = self.attn_dim // self.n_heads
+        self.out_max_norm = float(out_max_norm)
+        self.delta_max_norm = float(delta_max_norm)
+        self.use_route_cls_blend = bool(use_route_cls_blend)
+        self.use_modality_gate = bool(use_modality_gate)
+        self.n_branches = int(root_protos.shape[0])
+        self.max_leaves_per_branch = int(leaf_centroids.shape[1])
+
+        self.register_buffer("root_protos", torch.tensor(root_protos, dtype=torch.float32))
+        self.register_buffer("root_proto_mask", torch.tensor(root_proto_mask, dtype=torch.bool))
+        self.register_buffer("branch_summary", torch.tensor(branch_summary, dtype=torch.float32))
+        self.register_buffer("leaf_centroids", torch.tensor(leaf_centroids, dtype=torch.float32))
+        self.register_buffer("leaf_valid_mask", torch.tensor(leaf_valid_mask, dtype=torch.bool))
+
+        self.codes = nn.Parameter(torch.randn(self.n_views, self.dim, dtype=torch.float32) * 0.05)
+        self.code_norm = nn.LayerNorm(self.dim)
+        self.tok_norm = nn.LayerNorm(self.dim)
+        self.w_q = nn.Linear(self.dim, self.attn_dim, bias=False)
+        self.w_k = nn.Linear(self.dim, self.attn_dim, bias=False)
+        self.w_v = nn.Linear(self.dim, self.attn_dim, bias=False)
+        self.w_o = nn.Linear(self.attn_dim, self.dim, bias=False)
+        nn.init.zeros_(self.w_o.weight)
+        self.drop = nn.Dropout(dropout)
+
+        self.code_scale = nn.Parameter(torch.tensor(0.50, dtype=torch.float32))
+        self.log_poly_beta = nn.Parameter(torch.tensor(math.log(10.0), dtype=torch.float32))
+        self.log_temp = nn.Parameter(torch.tensor(math.log(18.0), dtype=torch.float32))
+        self.route_cls_alpha = nn.Parameter(
+            torch.tensor(0.0 if self.use_route_cls_blend else -20.0, dtype=torch.float32),
+            requires_grad=self.use_route_cls_blend,
+        )
+
+        if self.use_modality_gate:
+            self.modality_gate = ConfidenceAdaptiveModalityGate(
+                dim=dim,
+                gate_hidden=gate_hidden,
+                use_adaptive=use_adaptive_gate,
+                dropout=gate_dropout,
+            )
+            self.log_temp_route = nn.Parameter(torch.tensor(math.log(3.5), dtype=torch.float32))
+            self.log_temp_joint = nn.Parameter(torch.tensor(math.log(3.5), dtype=torch.float32))
+        else:
+            self.modality_gate = None
+            self.log_temp_route = None
+            self.log_temp_joint = None
+
+    def sync_index_buffers(
+        self,
+        root_protos: np.ndarray,
+        root_proto_mask: np.ndarray,
+        branch_summary: np.ndarray,
+        leaf_centroids: np.ndarray,
+        leaf_valid_mask: np.ndarray,
+    ):
+        dev = self.root_protos.device
+        self.n_branches = int(root_protos.shape[0])
+        self.max_leaves_per_branch = int(leaf_centroids.shape[1])
+        self.root_protos = torch.tensor(root_protos, dtype=torch.float32, device=dev)
+        self.root_proto_mask = torch.tensor(root_proto_mask, dtype=torch.bool, device=dev)
+        self.branch_summary = torch.tensor(branch_summary, dtype=torch.float32, device=dev)
+        self.leaf_centroids = torch.tensor(leaf_centroids, dtype=torch.float32, device=dev)
+        self.leaf_valid_mask = torch.tensor(leaf_valid_mask, dtype=torch.bool, device=dev)
+
+    def encode_views(
+        self,
+        cls_norm: torch.Tensor,
+        h_tok: torch.Tensor,
+        content_mask: torch.Tensor,
+        return_delta_norm: bool = False,
+    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
+        bsz, seq_len, _ = h_tok.shape
+        h_n = self.tok_norm(h_tok)
+        c_n = self.code_norm(self.codes).unsqueeze(0).expand(bsz, -1, -1)
+        q = self.w_q(c_n).view(bsz, self.n_views, self.n_heads, self.head_dim).permute(0, 2, 1, 3)
+        k = self.w_k(h_n).view(bsz, seq_len, self.n_heads, self.head_dim).permute(0, 2, 1, 3)
+        v = self.w_v(h_n).view(bsz, seq_len, self.n_heads, self.head_dim).permute(0, 2, 1, 3)
+        scores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(self.head_dim)
+        scores = scores.masked_fill(~content_mask.unsqueeze(1).unsqueeze(2), -1e4)
+        attn = self.drop(F.softmax(scores, dim=-1))
+        ctx = torch.matmul(attn, v).permute(0, 2, 1, 3).contiguous().view(bsz, self.n_views, self.attn_dim)
+        delta = self.w_o(ctx)
+        d_scale = torch.clamp(self.delta_max_norm / delta.norm(dim=-1, keepdim=True).clamp(min=1e-8), max=1.0)
+        raw_out = torch.clamp(self.code_scale, 0.0, 2.0) * (delta * d_scale)
+        out_scale = torch.clamp(self.out_max_norm / raw_out.norm(dim=-1, keepdim=True).clamp(min=1e-8), max=1.0)
+        bounded = raw_out * out_scale
+        cls_u = F.normalize(cls_norm, p=2, dim=-1)
+        y_q = F.normalize(cls_u.unsqueeze(1) + bounded, p=2, dim=-1)
+        if return_delta_norm:
+            return y_q, bounded.norm(dim=-1)
+        return y_q
+
+    def score_single_cands(self, y_q_single: torch.Tensor, cand_embs: torch.Tensor) -> torch.Tensor:
+        beta = torch.exp(self.log_poly_beta).clamp(1.0, 32.0)
+        sims = torch.mm(cand_embs, y_q_single.T)
+        w = F.softmax(beta * sims, dim=-1)
+        return (w * sims).sum(dim=-1)
+
+    def score_batch_cands(self, y_q: torch.Tensor, cand_embs: torch.Tensor) -> torch.Tensor:
+        beta = torch.exp(self.log_poly_beta).clamp(1.0, 32.0)
+        sims = torch.einsum("bmd,nd->bmn", y_q, cand_embs)
+        w = F.softmax(beta * sims, dim=1)
+        return (w * sims).sum(dim=1)
+
+    def score_candidates(self, y_q: torch.Tensor, cand_vecs: torch.Tensor) -> torch.Tensor:
+        if y_q.ndim == 2:
+            return self.score_single_cands(y_q, cand_vecs)
+        return self.score_batch_cands(y_q, cand_vecs)
+
+    def compute_modality_alphas(
+        self,
+        q_dn: torch.Tensor,
+        sparse_stats: torch.Tensor,
+        dn_branch_logits: torch.Tensor,
+        sp_branch_logits: torch.Tensor,
+        freeze_delta: bool = False,
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        if self.modality_gate is None:
+            bsz = q_dn.shape[0]
+            z = torch.zeros(bsz, dtype=q_dn.dtype, device=q_dn.device)
+            return z, z, torch.zeros((bsz, 2), dtype=q_dn.dtype, device=q_dn.device)
+        dn_z = zscore_t(dn_branch_logits.detach(), dim=-1)
+        sp_z = zscore_t(sp_branch_logits.detach(), dim=-1)
+        if dn_z.shape[1] >= 2:
+            dn_t2 = torch.topk(dn_z, k=2, dim=-1).values
+            sp_t2 = torch.topk(sp_z, k=2, dim=-1).values
+            dn_margin = dn_t2[:, 0] - dn_t2[:, 1]
+            sp_margin = sp_t2[:, 0] - sp_t2[:, 1]
+        else:
+            dn_margin = torch.zeros(q_dn.shape[0], dtype=q_dn.dtype, device=q_dn.device)
+            sp_margin = torch.zeros(q_dn.shape[0], dtype=q_dn.dtype, device=q_dn.device)
+        return self.modality_gate(
+            q_dn.detach(),
+            sparse_stats,
+            dn_margin,
+            sp_margin,
+            freeze_delta=freeze_delta,
+        )
+
+    def compute_root_logits(
+        self,
+        cls_norm: torch.Tensor,
+        y_q: torch.Tensor,
+        nb_eff: int | None = None,
+    ) -> torch.Tensor:
+        rp = self.root_protos if nb_eff is None else self.root_protos[:nb_eff]
+        rpm = self.root_proto_mask if nb_eff is None else self.root_proto_mask[:nb_eff]
+        n_b, n_m, dim = rp.shape
+        rp_flat = rp.reshape(n_b * n_m, dim)
+        p_sims = self.score_batch_cands(y_q, rp_flat).view(y_q.shape[0], n_b, n_m)
+        p_sims = p_sims.masked_fill(~rpm.unsqueeze(0), -1e4)
+        poly_hop = torch.logsumexp(16.0 * p_sims, dim=-1) / 16.0
+        a_cls = torch.sigmoid(self.route_cls_alpha) * 0.5
+        if float(a_cls.item()) <= 1e-6:
+            return poly_hop
+        cls_u = F.normalize(cls_norm, p=2, dim=-1)
+        c_sims = torch.mm(cls_u, rp_flat.T).view(cls_u.shape[0], n_b, n_m)
+        c_sims = c_sims.masked_fill(~rpm.unsqueeze(0), -1e4)
+        cls_hop = torch.logsumexp(16.0 * c_sims, dim=-1) / 16.0
+        return (1.0 - a_cls) * poly_hop + a_cls * cls_hop
+
+    def compute_leaf_logits_branch(self, b_id: int, y_q_single: torch.Tensor, cls_single: torch.Tensor) -> torch.Tensor:
+        cents = self.leaf_centroids[b_id]
+        valid = self.leaf_valid_mask[b_id]
+        poly_sc = self.score_single_cands(y_q_single, cents)
+        a_cls = torch.sigmoid(self.route_cls_alpha) * 0.5
+        if float(a_cls.item()) > 1e-6:
+            cls_u = F.normalize(cls_single, p=2, dim=-1)
+            cls_sc = torch.mv(cents, cls_u)
+            sc = (1.0 - a_cls) * poly_sc + a_cls * cls_sc
+        else:
+            sc = poly_sc
+        return sc.masked_fill(~valid, -1e4)
+
+    def compute_leaf_logits_selected(
+        self,
+        top_b_idx: torch.Tensor,
+        y_q_single: torch.Tensor,
+        cls_single: torch.Tensor,
+    ) -> torch.Tensor:
+        cents = self.leaf_centroids[top_b_idx]
+        valid = self.leaf_valid_mask[top_b_idx]
+        k_b, max_l, dim = cents.shape
+        flat_c = cents.reshape(k_b * max_l, dim)
+        poly_sc = self.score_single_cands(y_q_single, flat_c).view(k_b, max_l)
+        a_cls = torch.sigmoid(self.route_cls_alpha) * 0.5
+        if float(a_cls.item()) > 1e-6:
+            cls_u = F.normalize(cls_single, p=2, dim=-1)
+            cls_sc = torch.mv(flat_c, cls_u).view(k_b, max_l)
+            sc = (1.0 - a_cls) * poly_sc + a_cls * cls_sc
+        else:
+            sc = poly_sc
+        return sc.masked_fill(~valid, -1e4)

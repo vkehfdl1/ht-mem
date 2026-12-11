@@ -1,8 +1,9 @@
 use ht_mem::{
     assert_zero_leakage, compute_informative_fraction, l2_normalize_rows, l2_normalize_vec,
-    CsrMatrix, DenseQueryEncoder, EncodedQuery, HtMemBundle, HtMemConfig, HtMemEngine,
-    HtMemRuntime, PartitionerMode, Result as HtResult, RootOverlapMode, SparseQuery,
-    SparseQueryEncoder, SparseScalpelMode,
+    CrossAttnModelWeights, CsrMatrix, DenseQueryEncoder, EncodedQuery, HtMemBundle, HtMemConfig,
+    HtMemEngine, HtMemRuntime, ModalityGateWeights, PartitionerMode, PolyTreeModelWeights,
+    ResidualMlpWeights, Result as HtResult, RootOverlapMode, SparseQuery, SparseQueryEncoder,
+    SparseScalpelMode, TextTreeModelWeights,
 };
 use rand::Rng;
 use rand::SeedableRng;
@@ -302,4 +303,225 @@ fn test_bundle_save_load_and_runtime_traits() {
         .unwrap();
     assert_eq!(new_id, 160);
     assert_eq!(rt.bundle().doc_id(160), Some("corpus-doc-new"));
+}
+
+struct TokenLookupDenseEncoder {
+    dim: usize,
+    seq_len: usize,
+    embs: Vec<f32>,
+}
+
+impl DenseQueryEncoder for TokenLookupDenseEncoder {
+    fn dim(&self) -> usize {
+        self.dim
+    }
+
+    fn encode_query(&self, query: &str) -> HtResult<EncodedQuery> {
+        let idx: usize = query.parse().unwrap_or(0);
+        let cls = self.embs[idx * self.dim..(idx + 1) * self.dim].to_vec();
+        let mut h_tok = Vec::with_capacity(self.seq_len * self.dim);
+        for t in 0..self.seq_len {
+            let scale = 1.0 + 0.05 * (t as f32);
+            for &v in &cls {
+                h_tok.push(v * scale);
+            }
+        }
+        let raw_mask = vec![true; self.seq_len];
+        Ok(EncodedQuery::with_tokens(cls, h_tok, self.seq_len, raw_mask))
+    }
+}
+
+#[test]
+fn test_v50_polytree_snapshot_bundle_and_dual_runtime() {
+    let dim = 48usize;
+    let n_views = 32usize;
+    let attn_dim = 64usize;
+    let n_heads = 4usize;
+    let (embs, labels) = make_clustered_corpus(180, dim, 6, 303);
+    let d_sp = make_sparse_for_labels(&labels, 256, 304);
+
+    let mut cfg = HtMemConfig::default();
+    cfg.n_branches = 6;
+    cfg.max_leaf_docs = 24;
+    cfg.sparse_scalpel_mode = SparseScalpelMode::LocalIdfLift;
+    cfg.sparse_local_idf_gamma = 0.50;
+    cfg.use_sparse_branch_rescue = true;
+    cfg.use_sparse_leaf_rescue = true;
+
+    let mut eng = HtMemEngine::new(cfg)
+        .fit_index_with_sparse(&embs, 180, dim, d_sp.clone())
+        .unwrap();
+
+    let mut rng = ChaCha8Rng::seed_from_u64(404);
+    let mut rand_vec = |len: usize, scale: f32| -> Vec<f32> {
+        (0..len).map(|_| rng.gen_range(-scale..scale)).collect()
+    };
+
+    let gate = ModalityGateWeights {
+        dim,
+        gate_hidden: 16,
+        use_adaptive: true,
+        base_logits: [-0.4, -0.2],
+        fc_dn_w: rand_vec(16 * dim, 0.08),
+        fc_dn_b: vec![0.0; 16],
+        fc_stats_w: rand_vec(16 * 7, 0.12),
+        fc_stats_b: vec![0.0; 16],
+        ln_w: vec![1.0; 32],
+        ln_b: vec![0.0; 32],
+        fc_out_w: rand_vec(2 * 32, 0.10),
+    };
+
+    let pt = PolyTreeModelWeights {
+        dim,
+        n_views,
+        attn_dim,
+        n_heads,
+        prefix_tokens: 0,
+        use_sparse_branch_rescue: true,
+        use_sparse_leaf_rescue: true,
+        out_max_norm: 0.85,
+        delta_max_norm: 0.65,
+        route_bonus: 0.0,
+        code_scale: 0.65,
+        log_poly_beta: 10.0f32.ln(),
+        log_temp: 18.0f32.ln(),
+        route_cls_alpha: -20.0,
+        log_temp_route: 3.5f32.ln(),
+        log_temp_joint: 3.5f32.ln(),
+        codes: rand_vec(n_views * dim, 0.08),
+        code_norm_w: vec![1.0; dim],
+        code_norm_b: vec![0.0; dim],
+        tok_norm_w: vec![1.0; dim],
+        tok_norm_b: vec![0.0; dim],
+        w_q: rand_vec(attn_dim * dim, 0.08),
+        w_k: rand_vec(attn_dim * dim, 0.08),
+        w_v: rand_vec(attn_dim * dim, 0.08),
+        w_o: rand_vec(dim * attn_dim, 0.08),
+        modality_gate: Some(gate),
+    };
+
+    let q_idx = 29usize;
+    let q_cls = &embs[q_idx * dim..(q_idx + 1) * dim];
+    let seq_len = 6usize;
+    let mut h_tok = Vec::with_capacity(seq_len * dim);
+    for t in 0..seq_len {
+        let s = 1.0 + 0.05 * (t as f32);
+        for &v in q_cls {
+            h_tok.push(v * s);
+        }
+    }
+    let raw_mask = vec![true; seq_len];
+
+    let views = pt.encode_views(q_cls, Some((&h_tok, seq_len)), Some(&raw_mask));
+    assert_eq!(views.len(), n_views * dim);
+    for m in 0..n_views {
+        let v = &views[m * dim..(m + 1) * dim];
+        let nrm: f32 = v.iter().map(|&x| x * x).sum::<f32>().sqrt();
+        assert!((nrm - 1.0).abs() < 1e-4);
+    }
+
+    eng.text_model = Some(TextTreeModelWeights::PolyTree(pt));
+    let (qc, qv) = d_sp.row_slice(q_idx);
+    let res_pure = eng
+        .search_text_encoded(q_cls, Some((&h_tok, seq_len)), Some(&raw_mask), None, 4, 12, 10)
+        .unwrap();
+    assert_eq!(res_pure.doc_ids[0], q_idx as i32);
+    let res_dual = eng
+        .search_text_encoded(
+            q_cls,
+            Some((&h_tok, seq_len)),
+            Some(&raw_mask),
+            Some((qc, qv)),
+            4,
+            12,
+            10,
+        )
+        .unwrap();
+    assert_eq!(res_dual.doc_ids[0], q_idx as i32);
+
+    let tmp_htmm = std::env::temp_dir().join("htmem_v50_polytree_test.htmm");
+    eng.save(&tmp_htmm).unwrap();
+    let reloaded = HtMemEngine::load(&tmp_htmm).unwrap();
+    let _ = std::fs::remove_file(&tmp_htmm);
+    assert_eq!(reloaded.text_model.as_ref().unwrap().head_type(), "polytree");
+
+    let res_pure_r = reloaded
+        .search_text_encoded(q_cls, Some((&h_tok, seq_len)), Some(&raw_mask), None, 4, 12, 10)
+        .unwrap();
+    assert_eq!(res_pure.doc_ids, res_pure_r.doc_ids);
+    for (a, b) in res_pure.scores.iter().zip(res_pure_r.scores.iter()) {
+        assert!((a - b).abs() < 1e-6);
+    }
+    let res_dual_r = reloaded
+        .search_text_encoded(
+            q_cls,
+            Some((&h_tok, seq_len)),
+            Some(&raw_mask),
+            Some((qc, qv)),
+            4,
+            12,
+            10,
+        )
+        .unwrap();
+    assert_eq!(res_dual.doc_ids, res_dual_r.doc_ids);
+    for (a, b) in res_dual.scores.iter().zip(res_dual_r.scores.iter()) {
+        assert!((a - b).abs() < 1e-6);
+    }
+
+    let doc_ids: Vec<String> = (0..180).map(|i| format!("pt-doc-{i:04}")).collect();
+    let mut bundle = HtMemBundle::from_engine(reloaded, doc_ids, "dual_text_e2e").unwrap();
+    assert_eq!(bundle.manifest.head_type.as_deref(), Some("polytree"));
+    let tmp_bundle = std::env::temp_dir().join("htmem_v50_polytree_bundle");
+    let _ = std::fs::remove_dir_all(&tmp_bundle);
+    bundle.save(&tmp_bundle).unwrap();
+    let loaded_bundle = HtMemBundle::load(&tmp_bundle).unwrap();
+    let _ = std::fs::remove_dir_all(&tmp_bundle);
+    assert_eq!(loaded_bundle.manifest.head_type.as_deref(), Some("polytree"));
+
+    let dense_enc = TokenLookupDenseEncoder {
+        dim,
+        seq_len,
+        embs: embs.clone(),
+    };
+    let sparse_enc = LookupSparseEncoder { csr: d_sp.clone() };
+    let rt = HtMemRuntime::with_sparse(loaded_bundle, dense_enc, sparse_enc).unwrap();
+    let out = rt.search_text("29", 5).unwrap();
+    assert_eq!(out.hits[0].doc_id, "pt-doc-0029");
+    assert_eq!(out.hits[0].internal_id, 29);
+
+    let mut cfg_ca = HtMemConfig::default();
+    cfg_ca.n_branches = 6;
+    cfg_ca.max_leaf_docs = 24;
+    let mut eng_ca = HtMemEngine::new(cfg_ca).fit_index(&embs, 180, dim).unwrap();
+    eng_ca.text_model = Some(TextTreeModelWeights::CrossAttn(CrossAttnModelWeights {
+        dim,
+        use_leaf_token_routing: false,
+        use_leaf_token_attn: false,
+        use_sparse_branch_rescue: false,
+        use_sparse_leaf_rescue: false,
+        prefix_tokens: 0,
+        root_expert: ResidualMlpWeights {
+            dim,
+            hidden: 16,
+            max_norm: 0.5,
+            fc1_w: vec![0.0; 16 * dim],
+            fc2_w: vec![0.0; dim * 16],
+        },
+        token_cross_attn: None,
+        modality_gate: None,
+        log_temp: 18.0f32.ln(),
+        path_weight: 0.18,
+        qb_proto_route_w: 0.35,
+        log_temp_route: 3.5f32.ln(),
+        log_temp_joint: 3.5f32.ln(),
+    }));
+    let tmp_v1 = std::env::temp_dir().join("htmem_v50_cross_attn_compat.htmm");
+    eng_ca.save(&tmp_v1).unwrap();
+    let reloaded_ca = HtMemEngine::load(&tmp_v1).unwrap();
+    let _ = std::fs::remove_file(&tmp_v1);
+    assert_eq!(reloaded_ca.text_model.as_ref().unwrap().head_type(), "cross_attn");
+    let res_ca = reloaded_ca
+        .search_text_encoded(q_cls, None, None, None, 4, 12, 5)
+        .unwrap();
+    assert_eq!(res_ca.doc_ids[0], q_idx as i32);
 }

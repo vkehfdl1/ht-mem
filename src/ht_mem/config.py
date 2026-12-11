@@ -47,6 +47,17 @@ class HTMemConfig:
     include_ffn_lora: bool = False
     saturation_val_threshold: float = 0.95
 
+    head_type: str = "polytree"
+    n_poly_views: int = 32
+    poly_attn_dim: int = 128
+    poly_attn_heads: int = 4
+    poly_out_max_norm: float = 0.85
+    poly_delta_max_norm: float = 0.65
+    poly_intra_leaf_negs: int = 8
+    poly_pure_nce: bool = True
+    poly_route_bonus: float = 0.0
+    poly_use_route_cls_blend: bool = False
+
     root_hidden: int = 96
     use_token_attn: bool = True
     use_leaf_token_routing: bool = True

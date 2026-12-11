@@ -4,7 +4,8 @@ use crate::config::{
 use crate::error::{HtMemError, Result};
 use crate::index::{LevelData, PackedHtMemIndex};
 use crate::neural::{
-    ModalityGateWeights, ResidualMlpWeights, TextTreeModelWeights, TokenCrossAttnWeights,
+    CrossAttnModelWeights, ModalityGateWeights, PolyTreeModelWeights, ResidualMlpWeights,
+    TextTreeModelWeights, TokenCrossAttnWeights,
 };
 use crate::sparse::CsrMatrix;
 use std::fs::File;
@@ -12,7 +13,8 @@ use std::io::{BufReader, BufWriter, Read, Write};
 use std::path::Path;
 
 const MAGIC: &[u8; 4] = b"HTMM";
-const FORMAT_VERSION: u32 = 1;
+const FORMAT_VERSION_V1: u32 = 1;
+const FORMAT_VERSION_V2: u32 = 2;
 
 fn write_u8<W: Write>(w: &mut W, v: u8) -> Result<()> {
     w.write_all(&[v])?;
@@ -182,6 +184,50 @@ fn read_csr<R: Read>(r: &mut R) -> Result<CsrMatrix> {
     CsrMatrix::from_parts(n_rows, n_cols, indptr, indices, data)
 }
 
+fn write_modality_gate<W: Write>(w: &mut W, mg: Option<&ModalityGateWeights>) -> Result<()> {
+    match mg {
+        Some(g) => {
+            write_u8(w, 1)?;
+            write_u32(w, g.gate_hidden as u32)?;
+            write_u8(w, if g.use_adaptive { 1 } else { 0 })?;
+            write_f32(w, g.base_logits[0])?;
+            write_f32(w, g.base_logits[1])?;
+            write_f32_slice(w, &g.fc_dn_w)?;
+            write_f32_slice(w, &g.fc_dn_b)?;
+            write_f32_slice(w, &g.fc_stats_w)?;
+            write_f32_slice(w, &g.fc_stats_b)?;
+            write_f32_slice(w, &g.ln_w)?;
+            write_f32_slice(w, &g.ln_b)?;
+            write_f32_slice(w, &g.fc_out_w)?;
+        }
+        None => write_u8(w, 0)?,
+    }
+    Ok(())
+}
+
+fn read_modality_gate<R: Read>(r: &mut R, dim: usize) -> Result<Option<ModalityGateWeights>> {
+    if read_u8(r)? == 0 {
+        return Ok(None);
+    }
+    let gate_hidden = read_u32(r)? as usize;
+    let use_adaptive = read_u8(r)? != 0;
+    let b0 = read_f32(r)?;
+    let b1 = read_f32(r)?;
+    Ok(Some(ModalityGateWeights {
+        dim,
+        gate_hidden,
+        use_adaptive,
+        base_logits: [b0, b1],
+        fc_dn_w: read_f32_vec(r)?,
+        fc_dn_b: read_f32_vec(r)?,
+        fc_stats_w: read_f32_vec(r)?,
+        fc_stats_b: read_f32_vec(r)?,
+        ln_w: read_f32_vec(r)?,
+        ln_b: read_f32_vec(r)?,
+        fc_out_w: read_f32_vec(r)?,
+    }))
+}
+
 pub fn save_snapshot<P: AsRef<Path>>(
     path: P,
     index: &PackedHtMemIndex,
@@ -190,7 +236,11 @@ pub fn save_snapshot<P: AsRef<Path>>(
     let file = File::create(path)?;
     let mut w = BufWriter::new(file);
     w.write_all(MAGIC)?;
-    write_u32(&mut w, FORMAT_VERSION)?;
+    let fmt_ver = match text_model {
+        Some(TextTreeModelWeights::PolyTree(_)) => FORMAT_VERSION_V2,
+        _ => FORMAT_VERSION_V1,
+    };
+    write_u32(&mut w, fmt_ver)?;
 
     write_u32(&mut w, index.cfg.depth as u32)?;
     write_u32(&mut w, index.cfg.n_branches as u32)?;
@@ -284,7 +334,7 @@ pub fn save_snapshot<P: AsRef<Path>>(
     }
 
     match text_model {
-        Some(tm) => {
+        Some(TextTreeModelWeights::CrossAttn(tm)) => {
             write_u8(&mut w, 1)?;
             write_u32(&mut w, tm.dim as u32)?;
             write_u8(&mut w, if tm.use_leaf_token_routing { 1 } else { 0 })?;
@@ -337,23 +387,36 @@ pub fn save_snapshot<P: AsRef<Path>>(
                 None => write_u8(&mut w, 0)?,
             }
 
-            match &tm.modality_gate {
-                Some(mg) => {
-                    write_u8(&mut w, 1)?;
-                    write_u32(&mut w, mg.gate_hidden as u32)?;
-                    write_u8(&mut w, if mg.use_adaptive { 1 } else { 0 })?;
-                    write_f32(&mut w, mg.base_logits[0])?;
-                    write_f32(&mut w, mg.base_logits[1])?;
-                    write_f32_slice(&mut w, &mg.fc_dn_w)?;
-                    write_f32_slice(&mut w, &mg.fc_dn_b)?;
-                    write_f32_slice(&mut w, &mg.fc_stats_w)?;
-                    write_f32_slice(&mut w, &mg.fc_stats_b)?;
-                    write_f32_slice(&mut w, &mg.ln_w)?;
-                    write_f32_slice(&mut w, &mg.ln_b)?;
-                    write_f32_slice(&mut w, &mg.fc_out_w)?;
-                }
-                None => write_u8(&mut w, 0)?,
-            }
+            write_modality_gate(&mut w, tm.modality_gate.as_ref())?;
+        }
+        Some(TextTreeModelWeights::PolyTree(pt)) => {
+            write_u8(&mut w, 2)?;
+            write_u32(&mut w, pt.dim as u32)?;
+            write_u32(&mut w, pt.n_views as u32)?;
+            write_u32(&mut w, pt.attn_dim as u32)?;
+            write_u32(&mut w, pt.n_heads as u32)?;
+            write_u32(&mut w, pt.prefix_tokens as u32)?;
+            write_u8(&mut w, if pt.use_sparse_branch_rescue { 1 } else { 0 })?;
+            write_u8(&mut w, if pt.use_sparse_leaf_rescue { 1 } else { 0 })?;
+            write_f32(&mut w, pt.out_max_norm)?;
+            write_f32(&mut w, pt.delta_max_norm)?;
+            write_f32(&mut w, pt.route_bonus)?;
+            write_f32(&mut w, pt.code_scale)?;
+            write_f32(&mut w, pt.log_poly_beta)?;
+            write_f32(&mut w, pt.log_temp)?;
+            write_f32(&mut w, pt.route_cls_alpha)?;
+            write_f32(&mut w, pt.log_temp_route)?;
+            write_f32(&mut w, pt.log_temp_joint)?;
+            write_f32_slice(&mut w, &pt.codes)?;
+            write_f32_slice(&mut w, &pt.code_norm_w)?;
+            write_f32_slice(&mut w, &pt.code_norm_b)?;
+            write_f32_slice(&mut w, &pt.tok_norm_w)?;
+            write_f32_slice(&mut w, &pt.tok_norm_b)?;
+            write_f32_slice(&mut w, &pt.w_q)?;
+            write_f32_slice(&mut w, &pt.w_k)?;
+            write_f32_slice(&mut w, &pt.w_v)?;
+            write_f32_slice(&mut w, &pt.w_o)?;
+            write_modality_gate(&mut w, pt.modality_gate.as_ref())?;
         }
         None => write_u8(&mut w, 0)?,
     }
@@ -372,7 +435,7 @@ pub fn load_snapshot<P: AsRef<Path>>(
         return Err(HtMemError::Format("invalid HTMM magic header".to_string()));
     }
     let version = read_u32(&mut r)?;
-    if version != FORMAT_VERSION {
+    if version != FORMAT_VERSION_V1 && version != FORMAT_VERSION_V2 {
         return Err(HtMemError::Format(format!(
             "unsupported HTMM format version {version}"
         )));
@@ -511,112 +574,154 @@ pub fn load_snapshot<P: AsRef<Path>>(
         idx.attach_sparse_keys(sp, Some(sm), Some(gam), Some(bpm), Some(btk), Some(ltk), Some(blp))?;
     }
 
-    let text_model = if read_u8(&mut r)? != 0 {
-        let dim = read_u32(&mut r)? as usize;
-        let use_leaf_token_routing = read_u8(&mut r)? != 0;
-        let use_leaf_token_attn = read_u8(&mut r)? != 0;
-        let use_sparse_branch_rescue = read_u8(&mut r)? != 0;
-        let use_sparse_leaf_rescue = read_u8(&mut r)? != 0;
-        let prefix_tokens = read_u32(&mut r)? as usize;
-        let log_temp = read_f32(&mut r)?;
-        let path_weight = read_f32(&mut r)?;
-        let qb_proto_route_w = read_f32(&mut r)?;
-        let log_temp_route = read_f32(&mut r)?;
-        let log_temp_joint = read_f32(&mut r)?;
+    let model_tag = read_u8(&mut r)?;
+    let text_model = match model_tag {
+        0 => None,
+        1 => {
+            let dim = read_u32(&mut r)? as usize;
+            let use_leaf_token_routing = read_u8(&mut r)? != 0;
+            let use_leaf_token_attn = read_u8(&mut r)? != 0;
+            let use_sparse_branch_rescue = read_u8(&mut r)? != 0;
+            let use_sparse_leaf_rescue = read_u8(&mut r)? != 0;
+            let prefix_tokens = read_u32(&mut r)? as usize;
+            let log_temp = read_f32(&mut r)?;
+            let path_weight = read_f32(&mut r)?;
+            let qb_proto_route_w = read_f32(&mut r)?;
+            let log_temp_route = read_f32(&mut r)?;
+            let log_temp_joint = read_f32(&mut r)?;
 
-        let root_hidden = read_u32(&mut r)? as usize;
-        let root_max_norm = read_f32(&mut r)?;
-        let fc1_w = read_f32_vec(&mut r)?;
-        let fc2_w = read_f32_vec(&mut r)?;
-        let root_expert = ResidualMlpWeights {
-            dim,
-            hidden: root_hidden,
-            max_norm: root_max_norm,
-            fc1_w,
-            fc2_w,
-        };
+            let root_hidden = read_u32(&mut r)? as usize;
+            let root_max_norm = read_f32(&mut r)?;
+            let fc1_w = read_f32_vec(&mut r)?;
+            let fc2_w = read_f32_vec(&mut r)?;
+            let root_expert = ResidualMlpWeights {
+                dim,
+                hidden: root_hidden,
+                max_norm: root_max_norm,
+                fc1_w,
+                fc2_w,
+            };
 
-        let token_cross_attn = if read_u8(&mut r)? != 0 {
+            let token_cross_attn = if read_u8(&mut r)? != 0 {
+                let attn_dim = read_u32(&mut r)? as usize;
+                let n_heads = read_u32(&mut r)? as usize;
+                let tok_proj_rank = read_u32(&mut r)? as usize;
+                let sal_hidden = read_u32(&mut r)? as usize;
+                let max_norm = read_f32(&mut r)?;
+                let use_dynamic_proto = read_u8(&mut r)? != 0;
+                Some(TokenCrossAttnWeights {
+                    dim,
+                    attn_dim,
+                    n_heads,
+                    tok_proj_rank,
+                    sal_hidden,
+                    max_norm,
+                    use_dynamic_proto,
+                    tok_norm_w: read_f32_vec(&mut r)?,
+                    tok_norm_b: read_f32_vec(&mut r)?,
+                    proto_norm_w: read_f32_vec(&mut r)?,
+                    proto_norm_b: read_f32_vec(&mut r)?,
+                    w_q: read_f32_vec(&mut r)?,
+                    w_k: read_f32_vec(&mut r)?,
+                    w_v: read_f32_vec(&mut r)?,
+                    w_o: read_f32_vec(&mut r)?,
+                    sal_fc1_w: read_f32_vec(&mut r)?,
+                    sal_fc1_b: read_f32_vec(&mut r)?,
+                    sal_fc2_w: read_f32_vec(&mut r)?,
+                    sal_fc2_b: read_f32_vec(&mut r)?,
+                    tok_proj_down_w: read_f32_vec(&mut r)?,
+                    tok_proj_up_w: read_f32_vec(&mut r)?,
+                    geo_beta: read_f32(&mut r)?,
+                    geo_val_gate: read_f32(&mut r)?,
+                    proj_val_gate: read_f32(&mut r)?,
+                    tok_route_scale: read_f32(&mut r)?,
+                    tok_maxsim_weight: read_f32(&mut r)?,
+                    leaf_tok_route_w: read_f32(&mut r)?,
+                    leaf_ctx_gate: read_f32(&mut r)?,
+                })
+            } else {
+                None
+            };
+
+            let modality_gate = read_modality_gate(&mut r, dim)?;
+            Some(TextTreeModelWeights::CrossAttn(CrossAttnModelWeights {
+                dim,
+                use_leaf_token_routing,
+                use_leaf_token_attn,
+                use_sparse_branch_rescue,
+                use_sparse_leaf_rescue,
+                prefix_tokens,
+                root_expert,
+                token_cross_attn,
+                modality_gate,
+                log_temp,
+                path_weight,
+                qb_proto_route_w,
+                log_temp_route,
+                log_temp_joint,
+            }))
+        }
+        2 if version >= FORMAT_VERSION_V2 => {
+            let dim = read_u32(&mut r)? as usize;
+            let n_views = read_u32(&mut r)? as usize;
             let attn_dim = read_u32(&mut r)? as usize;
             let n_heads = read_u32(&mut r)? as usize;
-            let tok_proj_rank = read_u32(&mut r)? as usize;
-            let sal_hidden = read_u32(&mut r)? as usize;
-            let max_norm = read_f32(&mut r)?;
-            let use_dynamic_proto = read_u8(&mut r)? != 0;
-            Some(TokenCrossAttnWeights {
+            let prefix_tokens = read_u32(&mut r)? as usize;
+            let use_sparse_branch_rescue = read_u8(&mut r)? != 0;
+            let use_sparse_leaf_rescue = read_u8(&mut r)? != 0;
+            let out_max_norm = read_f32(&mut r)?;
+            let delta_max_norm = read_f32(&mut r)?;
+            let route_bonus = read_f32(&mut r)?;
+            let code_scale = read_f32(&mut r)?;
+            let log_poly_beta = read_f32(&mut r)?;
+            let log_temp = read_f32(&mut r)?;
+            let route_cls_alpha = read_f32(&mut r)?;
+            let log_temp_route = read_f32(&mut r)?;
+            let log_temp_joint = read_f32(&mut r)?;
+            let codes = read_f32_vec(&mut r)?;
+            let code_norm_w = read_f32_vec(&mut r)?;
+            let code_norm_b = read_f32_vec(&mut r)?;
+            let tok_norm_w = read_f32_vec(&mut r)?;
+            let tok_norm_b = read_f32_vec(&mut r)?;
+            let w_q = read_f32_vec(&mut r)?;
+            let w_k = read_f32_vec(&mut r)?;
+            let w_v = read_f32_vec(&mut r)?;
+            let w_o = read_f32_vec(&mut r)?;
+            let modality_gate = read_modality_gate(&mut r, dim)?;
+            Some(TextTreeModelWeights::PolyTree(PolyTreeModelWeights {
                 dim,
+                n_views,
                 attn_dim,
                 n_heads,
-                tok_proj_rank,
-                sal_hidden,
-                max_norm,
-                use_dynamic_proto,
-                tok_norm_w: read_f32_vec(&mut r)?,
-                tok_norm_b: read_f32_vec(&mut r)?,
-                proto_norm_w: read_f32_vec(&mut r)?,
-                proto_norm_b: read_f32_vec(&mut r)?,
-                w_q: read_f32_vec(&mut r)?,
-                w_k: read_f32_vec(&mut r)?,
-                w_v: read_f32_vec(&mut r)?,
-                w_o: read_f32_vec(&mut r)?,
-                sal_fc1_w: read_f32_vec(&mut r)?,
-                sal_fc1_b: read_f32_vec(&mut r)?,
-                sal_fc2_w: read_f32_vec(&mut r)?,
-                sal_fc2_b: read_f32_vec(&mut r)?,
-                tok_proj_down_w: read_f32_vec(&mut r)?,
-                tok_proj_up_w: read_f32_vec(&mut r)?,
-                geo_beta: read_f32(&mut r)?,
-                geo_val_gate: read_f32(&mut r)?,
-                proj_val_gate: read_f32(&mut r)?,
-                tok_route_scale: read_f32(&mut r)?,
-                tok_maxsim_weight: read_f32(&mut r)?,
-                leaf_tok_route_w: read_f32(&mut r)?,
-                leaf_ctx_gate: read_f32(&mut r)?,
-            })
-        } else {
-            None
-        };
-
-        let modality_gate = if read_u8(&mut r)? != 0 {
-            let gate_hidden = read_u32(&mut r)? as usize;
-            let use_adaptive = read_u8(&mut r)? != 0;
-            let b0 = read_f32(&mut r)?;
-            let b1 = read_f32(&mut r)?;
-            Some(ModalityGateWeights {
-                dim,
-                gate_hidden,
-                use_adaptive,
-                base_logits: [b0, b1],
-                fc_dn_w: read_f32_vec(&mut r)?,
-                fc_dn_b: read_f32_vec(&mut r)?,
-                fc_stats_w: read_f32_vec(&mut r)?,
-                fc_stats_b: read_f32_vec(&mut r)?,
-                ln_w: read_f32_vec(&mut r)?,
-                ln_b: read_f32_vec(&mut r)?,
-                fc_out_w: read_f32_vec(&mut r)?,
-            })
-        } else {
-            None
-        };
-
-        Some(TextTreeModelWeights {
-            dim,
-            use_leaf_token_routing,
-            use_leaf_token_attn,
-            use_sparse_branch_rescue,
-            use_sparse_leaf_rescue,
-            prefix_tokens,
-            root_expert,
-            token_cross_attn,
-            modality_gate,
-            log_temp,
-            path_weight,
-            qb_proto_route_w,
-            log_temp_route,
-            log_temp_joint,
-        })
-    } else {
-        None
+                prefix_tokens,
+                use_sparse_branch_rescue,
+                use_sparse_leaf_rescue,
+                out_max_norm,
+                delta_max_norm,
+                route_bonus,
+                code_scale,
+                log_poly_beta,
+                log_temp,
+                route_cls_alpha,
+                log_temp_route,
+                log_temp_joint,
+                codes,
+                code_norm_w,
+                code_norm_b,
+                tok_norm_w,
+                tok_norm_b,
+                w_q,
+                w_k,
+                w_v,
+                w_o,
+                modality_gate,
+            }))
+        }
+        other => {
+            return Err(HtMemError::Format(format!(
+                "unsupported HTMM neural model tag {other} for version {version}"
+            )));
+        }
     };
 
     Ok((idx, text_model))

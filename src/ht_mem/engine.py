@@ -6,6 +6,7 @@ from scipy import sparse
 import torch
 import torch.nn.functional as F
 from .config import HTMemConfig
+from .hnsw_backend import HNSWMultiViewIndex
 from .lora_encoder import TopKLoRAEncoder
 from .math_ops import (
     cleanup_torch_cache,
@@ -15,7 +16,7 @@ from .math_ops import (
     zscore_t,
 )
 from .metrics import evaluate_full_metrics
-from .neural_modules import ContentAddressedTextTreeModule, build_content_mask
+from .neural_modules import ContentAddressedTextTreeModule, MultiViewTreeHead, build_content_mask
 from .packed_index import PackedHTMemIndex
 from .rust_interop import export_bundle_from_engine
 
@@ -120,7 +121,22 @@ class HTMemEngine:
         )
 
         self.lora_encoder: TopKLoRAEncoder | None = None
-        self.text_model: ContentAddressedTextTreeModule | None = None
+        self.text_model: ContentAddressedTextTreeModule | MultiViewTreeHead | None = None
+
+    def build_hnsw_companion(
+        self,
+        m: int = 32,
+        ef_construction: int = 128,
+        ef_search: int = 128,
+        use_faiss: bool = True,
+    ) -> HNSWMultiViewIndex:
+        return HNSWMultiViewIndex.from_engine(
+            self,
+            m=m,
+            ef_construction=ef_construction,
+            ef_search=ef_search,
+            use_faiss=use_faiss,
+        )
 
     def set_tree_device(self, device: str | torch.device) -> "HTMemEngine":
         self.tree_device = torch.device(device) if isinstance(device, str) else device
@@ -315,6 +331,406 @@ class HTMemEngine:
         pick = rng.choice(len(pool), size=n_negs, replace=False)
         return [pool[int(i)] for i in pick]
 
+    def _sample_intra_leaf_negs_for_pos(
+        self,
+        pos_list: list[int],
+        pos_set: set[int],
+        n_negs: int,
+        rng: np.random.Generator,
+        max_leaves: int = 4,
+    ) -> list[int]:
+        if n_negs <= 0 or not pos_list:
+            return []
+        g_leaves = list(
+            dict.fromkeys(
+                g for d in pos_list for _, _, g in self.index.doc_to_leaves.get(int(d), [])
+            )
+        )
+        if not g_leaves:
+            return []
+        pool = []
+        for g_id in g_leaves[:max_leaves]:
+            for di in self.index.leaf_doc_lists[int(g_id)]:
+                di_int = int(di)
+                if di_int not in pos_set:
+                    pool.append(di_int)
+        if not pool:
+            return []
+        pool = list(dict.fromkeys(pool))
+        if len(pool) <= n_negs:
+            return pool
+        pick = rng.choice(len(pool), size=n_negs, replace=False)
+        return [pool[int(i)] for i in pick]
+
+    def _fit_text_polytree(
+        self,
+        train_q_texts: list[str],
+        train_pos_lists: list[list[int]],
+        h_pre_tr: torch.Tensor,
+        ids_tr: torch.Tensor,
+        mask_tr: torch.Tensor,
+        cls_tr_frozen: torch.Tensor,
+        h_pre_val: torch.Tensor | None,
+        ids_val: torch.Tensor | None,
+        mask_val: torch.Tensor | None,
+        val_qids: list[str] | None,
+        doc_ids: list[str] | None,
+        val_qrels: dict[str, dict[str, int]] | None,
+        train_q_sparse: sparse.csr_matrix | None,
+        val_q_sparse: sparse.csr_matrix | None,
+        use_dual: bool,
+        frozen_val_ndcg: float | None,
+        beam_branches: int,
+        beam_leaves: int,
+        epochs: int,
+        batch_size: int,
+        lr_lora: float,
+        lr_tree: float,
+        weight_decay: float,
+        anchor_weight: float,
+        rng: np.random.Generator,
+    ) -> "HTMemEngine":
+        self.tree_device = self.device
+        self.text_model = MultiViewTreeHead(
+            dim=self.index.dim,
+            root_protos=self.index.root_protos_np,
+            root_proto_mask=self.index.root_proto_mask_np,
+            branch_summary=self.index.branch_summary_np,
+            leaf_centroids=self.index.branch_leaf_centroids_np,
+            leaf_valid_mask=self.index.branch_leaf_valid_np,
+            n_views=self.cfg.n_poly_views,
+            attn_dim=self.cfg.poly_attn_dim,
+            n_heads=self.cfg.poly_attn_heads,
+            dropout=self.cfg.lora_dropout,
+            out_max_norm=self.cfg.poly_out_max_norm,
+            delta_max_norm=self.cfg.poly_delta_max_norm,
+            use_route_cls_blend=self.cfg.poly_use_route_cls_blend,
+            use_modality_gate=use_dual,
+            use_adaptive_gate=self.cfg.use_adaptive_modality_gate,
+            gate_hidden=self.cfg.gate_hidden,
+            gate_dropout=self.cfg.gate_dropout,
+        ).to(self.device)
+
+        hard_negs_dn = _mine_frozen_hard_negatives(
+            cls_tr_frozen.numpy(), self.index.doc_keys_np, train_pos_lists, top_k=64
+        )
+        hard_negs_sp: list[list[int]] | None = None
+        tr_q_sp: sparse.csr_matrix | None = None
+        tr_sp_stats_t: torch.Tensor | None = None
+        tr_sp_branch_t: torch.Tensor | None = None
+        tr_sp_leaf_np: np.ndarray | None = None
+
+        if use_dual:
+            tr_q_sp = train_q_sparse.tocsr().astype(np.float32, copy=False)
+            hard_negs_sp = _mine_sparse_hard_negatives(tr_q_sp, self.index.doc_sparse_csr, train_pos_lists, top_k=48)
+            tr_sp_stats_t = torch.from_numpy(compute_sparse_query_stats(tr_q_sp))
+            tr_sp_branch_t = torch.from_numpy(
+                (tr_q_sp @ self.index.branch_sparse_protos_csr.T.tocsr()).toarray().astype(np.float32)
+            )
+            if (
+                self.cfg.use_sparse_leaf_rescue
+                and self.index.leaf_sparse_protos_csr is not None
+                and len(train_q_texts) * self.index.n_leaves_total <= 20_000_000
+            ):
+                tr_sp_leaf_np = (tr_q_sp @ self.index.leaf_sparse_protos_csr.T.tocsr()).toarray().astype(np.float32)
+
+        n_tr = len(train_q_texts)
+        n_d = self.index.n_docs
+        nb = self.index.n_branches_actual
+        max_l = self.index.max_leaves_per_branch
+        pos_sets = [set(p) for p in train_pos_lists]
+
+        need_route_targets = bool(use_dual or not self.cfg.poly_pure_nce)
+        b_targets_np: np.ndarray | None = None
+        b_targets_t: torch.Tensor | None = None
+        l_targets_all: list[dict[int, np.ndarray]] = []
+        if need_route_targets:
+            b_targets_np = np.zeros((n_tr, nb), dtype=np.float32)
+            for qi in range(n_tr):
+                bw, lw_map = self._compute_branch_leaf_targets(train_pos_lists[qi], nb, max_l)
+                b_targets_np[qi] = bw
+                l_targets_all.append(lw_map)
+            b_targets_t = torch.from_numpy(b_targets_np).to(self.device)
+
+        k_t = torch.from_numpy(self.index.doc_keys_np).to(self.device)
+
+        gate_param_ids: set[int] = set()
+        gate_params = []
+        if use_dual and self.text_model.modality_gate is not None:
+            for p in self.text_model.modality_gate.parameters():
+                if p.requires_grad:
+                    gate_params.append(p)
+                    gate_param_ids.add(id(p))
+            for extra_p in (self.text_model.log_temp_route, self.text_model.log_temp_joint):
+                if extra_p is not None and extra_p.requires_grad:
+                    gate_params.append(extra_p)
+                    gate_param_ids.add(id(extra_p))
+        head_params = [p for p in self.text_model.parameters() if p.requires_grad and id(p) not in gate_param_ids]
+
+        param_groups = [
+            {"params": self.lora_encoder.trainable_parameters(), "lr": lr_lora},
+            {"params": head_params, "lr": lr_tree},
+        ]
+        if gate_params:
+            param_groups.append({"params": gate_params, "lr": lr_tree * 1.5})
+
+        opt = torch.optim.AdamW(param_groups, weight_decay=weight_decay)
+        sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, epochs))
+
+        best_val = -1.0
+        if h_pre_val is not None and val_qids is not None and doc_ids is not None and val_qrels is not None:
+            best_val = self._eval_text_val(
+                h_pre_val,
+                ids_val,
+                mask_val,
+                val_qids,
+                doc_ids,
+                val_qrels,
+                beam_branches,
+                beam_leaves,
+                val_q_sparse=val_q_sparse if use_dual else None,
+            )
+        best_lora = self.lora_encoder.lora_state_dict()
+        best_tree = copy.deepcopy(self.text_model.state_dict())
+
+        n_hard_cfg = max(self.cfg.n_hard_neg, 10)
+        for ep in range(epochs):
+            self.lora_encoder.set_lora_train_mode(True)
+            self.text_model.train()
+            freeze_delta = bool(use_dual and ep < self.cfg.gate_warmup_epochs)
+            perm = rng.permutation(n_tr)
+
+            for start in range(0, n_tr, batch_size):
+                b_idx = perm[start : start + batch_size]
+                bsz = len(b_idx)
+                h_pre_b = h_pre_tr[b_idx].to(self.device)
+                ids_b = ids_tr[b_idx].to(self.device) if self.lora_encoder.needs_input_ids else None
+                mask_b = mask_tr[b_idx].to(self.device)
+                cls_f_b = cls_tr_frozen[b_idx].to(self.device)
+
+                opt.zero_grad(set_to_none=True)
+                h_tok, cls_norm = self.lora_encoder.forward_from_prefix(h_pre_b, mask_b, input_ids=ids_b)
+                cmask = build_content_mask(mask_b, prefix_tokens=self.lora_encoder.prefix_tokens)
+                y_q = self.text_model.encode_views(cls_norm, h_tok, cmask)
+                temp = torch.exp(self.text_model.log_temp).clamp(4.0, 48.0)
+                loss_anchor = (1.0 - (cls_norm * cls_f_b).sum(dim=-1)).mean()
+
+                a_route = None
+                a_score = None
+                temp_r = None
+                temp_j = None
+                loss_root_dn = torch.zeros((), device=self.device)
+                loss_root_gate = torch.zeros((), device=self.device)
+                loss_gate_reg = torch.zeros((), device=self.device)
+
+                if need_route_targets:
+                    bt = b_targets_t[b_idx]
+                    r_logits_dn = self.text_model.compute_root_logits(cls_norm, y_q)
+                    if not self.cfg.poly_pure_nce:
+                        loss_root_dn = -(bt * F.log_softmax(r_logits_dn * 12.0, dim=-1)).sum(dim=-1).mean()
+                    if use_dual:
+                        sp_b_b = tr_sp_branch_t[b_idx].to(self.device)
+                        sp_st_b = tr_sp_stats_t[b_idx].to(self.device)
+                        a_route, a_score, gate_delta = self.text_model.compute_modality_alphas(
+                            cls_norm, sp_st_b, r_logits_dn, sp_b_b, freeze_delta=freeze_delta
+                        )
+                        temp_r = torch.exp(self.text_model.log_temp_route).clamp(1.0, 12.0)
+                        temp_j = torch.exp(self.text_model.log_temp_joint).clamp(1.0, 12.0)
+                        if self.cfg.use_sparse_branch_rescue:
+                            r_dn_for_gate = r_logits_dn.detach() if self.cfg.poly_pure_nce else r_logits_dn
+                            r_joint = (1.0 - a_route.unsqueeze(1)) * zscore_t(r_dn_for_gate, dim=-1) + a_route.unsqueeze(
+                                1
+                            ) * zscore_t(sp_b_b, dim=-1)
+                            loss_root_gate = -(bt * F.log_softmax(r_joint * temp_r, dim=-1)).sum(dim=-1).mean()
+                        loss_gate_reg = (
+                            0.05 * (gate_delta.mean(dim=0) ** 2).sum()
+                            + 0.01 * (gate_delta ** 2).mean()
+                            + 0.05 * F.relu(self.text_model.modality_gate.base_logits.abs() - 2.2).pow(2).mean()
+                        )
+
+                loss_nce = torch.zeros((), device=self.device)
+                loss_leaf = torch.zeros((), device=self.device)
+                valid_count = 0
+                valid_leaf_count = 0
+
+                for bi in range(bsz):
+                    qi_raw = int(b_idx[bi])
+                    pos_list = train_pos_lists[qi_raw]
+                    if not pos_list:
+                        continue
+                    pos_set = pos_sets[qi_raw]
+                    if len(pos_list) > 8:
+                        pick_p = rng.choice(len(pos_list), size=8, replace=False)
+                        pos_sub = [pos_list[int(i)] for i in pick_p]
+                    else:
+                        pos_sub = list(pos_list)
+
+                    intra_negs = self._sample_intra_leaf_negs_for_pos(
+                        pos_sub, pos_set, self.cfg.poly_intra_leaf_negs, rng, max_leaves=4
+                    )
+
+                    h_pool_dn = hard_negs_dn[qi_raw]
+                    if use_dual and hard_negs_sp is not None:
+                        n_h_dn = max(1, n_hard_cfg // 2)
+                        n_h_sp = max(1, n_hard_cfg - n_h_dn)
+                        h_dn = (
+                            [h_pool_dn[int(x)] for x in rng.choice(len(h_pool_dn), size=n_h_dn, replace=False)]
+                            if len(h_pool_dn) > n_h_dn
+                            else list(h_pool_dn)
+                        )
+                        h_pool_sp = hard_negs_sp[qi_raw]
+                        h_sp = (
+                            [h_pool_sp[int(x)] for x in rng.choice(len(h_pool_sp), size=n_h_sp, replace=False)]
+                            if len(h_pool_sp) > n_h_sp
+                            else list(h_pool_sp)
+                        )
+                        h_negs = h_dn + h_sp
+                    else:
+                        h_negs = (
+                            [h_pool_dn[int(x)] for x in rng.choice(len(h_pool_dn), size=n_hard_cfg, replace=False)]
+                            if len(h_pool_dn) > n_hard_cfg
+                            else list(h_pool_dn)
+                        )
+
+                    n_rand_eff = max(16, self.cfg.n_rand_neg - len(intra_negs))
+                    if n_d <= len(pos_set) + n_rand_eff:
+                        r_negs = [di for di in range(n_d) if di not in pos_set]
+                    else:
+                        r_negs = [
+                            int(x) for x in rng.integers(0, n_d, size=n_rand_eff) if int(x) not in pos_set
+                        ]
+                    neg_ids = list(dict.fromkeys(intra_negs + h_negs + r_negs))
+                    if not neg_ids:
+                        continue
+
+                    q_cols = np.empty(0, dtype=np.int32)
+                    q_buf = None
+                    if use_dual:
+                        sq, eq = int(tr_q_sp.indptr[qi_raw]), int(tr_q_sp.indptr[qi_raw + 1])
+                        q_cols = tr_q_sp.indices[sq:eq]
+                        q_vals = tr_q_sp.data[sq:eq]
+                        q_buf = self.index._fill_q_buf(q_cols, q_vals)
+
+                    try:
+                        pos_dn_raw = self.text_model.score_single_cands(y_q[bi], k_t[pos_sub])
+                        neg_dn_raw = self.text_model.score_single_cands(y_q[bi], k_t[neg_ids])
+                        nce_dn = _compute_nce_loss(pos_dn_raw * temp, neg_dn_raw * temp, self.cfg.pos_loss_mode)
+                        if use_dual and len(q_cols) > 0:
+                            all_cands = pos_sub + neg_ids
+                            sp_sc_np = self.index.score_sparse_doc_ids_from_buf(all_cands, q_buf)
+                            sp_all = torch.from_numpy(sp_sc_np).to(self.device)
+                            dn_all = torch.cat([pos_dn_raw, neg_dn_raw], dim=0)
+                            joint_all = (
+                                (1.0 - a_score[bi]) * zscore_t(dn_all, dim=0)
+                                + a_score[bi] * zscore_t(sp_all, dim=0)
+                            ) * temp_j
+                            n_p_d = len(pos_sub)
+                            nce_joint = _compute_nce_loss(
+                                joint_all[:n_p_d], joint_all[n_p_d:], self.cfg.pos_loss_mode
+                            )
+                            loss_nce = loss_nce + (0.40 * nce_dn + 0.60 * nce_joint)
+                        else:
+                            loss_nce = loss_nce + nce_dn
+                        valid_count += 1
+
+                        if not self.cfg.poly_pure_nce:
+                            b_map = l_targets_all[qi_raw]
+                            if b_map:
+                                top_b_list = sorted(b_map.keys(), key=lambda x: -b_targets_np[qi_raw, x])[:4]
+                                tot_bw = sum(float(b_targets_np[qi_raw, bb]) for bb in top_b_list)
+                                q_ll = torch.zeros((), device=self.device)
+                                for bid in top_b_list:
+                                    qw = float(b_targets_np[qi_raw, bid]) / max(1e-8, tot_bw)
+                                    ll_dn = self.text_model.compute_leaf_logits_branch(bid, y_q[bi], cls_norm[bi])
+                                    lt = torch.from_numpy(b_map[bid]).to(self.device)
+                                    loss_l_dn = -(lt * F.log_softmax(ll_dn * 12.0, dim=-1)).sum()
+                                    if (
+                                        use_dual
+                                        and self.cfg.use_sparse_leaf_rescue
+                                        and self.index.leaf_sparse_protos_csr is not None
+                                        and len(q_cols) > 0
+                                    ):
+                                        valid_l_np = self.index.branch_leaf_valid_np[bid]
+                                        n_vl = int(valid_l_np.sum())
+                                        if n_vl >= 2:
+                                            if tr_sp_leaf_np is not None:
+                                                g_ids = self.index.branch_leaf_global_np[bid, valid_l_np]
+                                                sp_ll_np = tr_sp_leaf_np[qi_raw, g_ids]
+                                            else:
+                                                sp_ll_np = self.index.score_sparse_branch_leaves_from_buf(
+                                                    np.asarray([bid], dtype=np.int32), q_buf
+                                                )[0, :n_vl]
+                                            valid_l_t = self.text_model.leaf_valid_mask[bid]
+                                            sp_ll_v = torch.from_numpy(sp_ll_np).to(self.device)
+                                            ll_joint_v = (1.0 - a_route[bi]) * zscore_t(
+                                                ll_dn[valid_l_t], dim=0
+                                            ) + a_route[bi] * zscore_t(sp_ll_v, dim=0)
+                                            loss_l_joint = -(
+                                                lt[valid_l_t] * F.log_softmax(ll_joint_v * temp_r, dim=-1)
+                                            ).sum()
+                                            q_ll = q_ll + qw * (0.35 * loss_l_dn + 0.65 * loss_l_joint)
+                                        else:
+                                            q_ll = q_ll + qw * loss_l_dn
+                                    else:
+                                        q_ll = q_ll + qw * loss_l_dn
+                                loss_leaf = loss_leaf + q_ll
+                                valid_leaf_count += 1
+                    finally:
+                        if use_dual:
+                            self.index._clear_q_buf(q_cols)
+
+                if valid_count == 0:
+                    continue
+
+                loss = (loss_nce / valid_count) + anchor_weight * loss_anchor + loss_gate_reg
+                if use_dual and self.cfg.use_sparse_branch_rescue:
+                    loss = loss + 0.25 * loss_root_gate
+                if not self.cfg.poly_pure_nce:
+                    loss = loss + 0.20 * loss_root_dn
+                    if valid_leaf_count > 0:
+                        loss = loss + 0.20 * (loss_leaf / valid_leaf_count)
+
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(
+                    list(self.lora_encoder.trainable_parameters())
+                    + [p for p in self.text_model.parameters() if p.requires_grad],
+                    1.5,
+                )
+                opt.step()
+            sched.step()
+
+            if h_pre_val is not None and val_qids is not None and doc_ids is not None and val_qrels is not None:
+                v_ndcg = self._eval_text_val(
+                    h_pre_val,
+                    ids_val,
+                    mask_val,
+                    val_qids,
+                    doc_ids,
+                    val_qrels,
+                    beam_branches,
+                    beam_leaves,
+                    val_q_sparse=val_q_sparse if use_dual else None,
+                )
+                if v_ndcg > best_val:
+                    best_val = v_ndcg
+                    best_lora = self.lora_encoder.lora_state_dict()
+                    best_tree = copy.deepcopy(self.text_model.state_dict())
+
+        self.lora_encoder.load_lora_state_dict(best_lora)
+        self.text_model.load_state_dict(best_tree)
+        self.lora_encoder.set_lora_train_mode(False)
+        self.text_model.eval()
+        self.mode = "dual_text_e2e" if use_dual else "text_e2e"
+        self.fit_info = {
+            "skipped_saturated": False,
+            "frozen_val_ndcg": frozen_val_ndcg,
+            "best_val_ndcg": float(best_val),
+            "use_dual": use_dual,
+            "head_type": "polytree",
+        }
+        cleanup_torch_cache()
+        return self
+
     def fit_text_e2e(
         self,
         train_q_texts: list[str],
@@ -338,6 +754,8 @@ class HTMemEngine:
     ) -> "HTMemEngine":
         if self.index.doc_keys_np is None or self.index.depth != 2:
             raise RuntimeError("fit_text_e2e requires a built depth=2 index")
+        if self.cfg.head_type not in ("polytree", "cross_attn"):
+            raise ValueError(f"Unknown head_type: {self.cfg.head_type}")
         torch.manual_seed(self.cfg.seed)
         np.random.seed(self.cfg.seed)
         rng = np.random.default_rng(self.cfg.seed)
@@ -415,6 +833,35 @@ class HTMemEngine:
                 cleanup_torch_cache()
                 return self
 
+        if self.cfg.head_type == "polytree":
+            return self._fit_text_polytree(
+                train_q_texts=train_q_texts,
+                train_pos_lists=train_pos_lists,
+                h_pre_tr=h_pre_tr,
+                ids_tr=ids_tr,
+                mask_tr=mask_tr,
+                cls_tr_frozen=cls_tr_frozen,
+                h_pre_val=h_pre_val,
+                ids_val=ids_val,
+                mask_val=mask_val,
+                val_qids=val_qids,
+                doc_ids=doc_ids,
+                val_qrels=val_qrels,
+                train_q_sparse=train_q_sparse,
+                val_q_sparse=val_q_sparse,
+                use_dual=use_dual,
+                frozen_val_ndcg=frozen_val_ndcg,
+                beam_branches=beam_branches,
+                beam_leaves=beam_leaves,
+                epochs=epochs,
+                batch_size=batch_size,
+                lr_lora=lr_lora,
+                lr_tree=lr_tree,
+                weight_decay=weight_decay,
+                anchor_weight=anchor_weight,
+                rng=rng,
+            )
+
         self.tree_device = self.device
         self.text_model = ContentAddressedTextTreeModule(
             dim=self.index.dim,
@@ -453,14 +900,14 @@ class HTMemEngine:
             hard_negs_sp = _mine_sparse_hard_negatives(tr_q_sp, self.index.doc_sparse_csr, train_pos_lists, top_k=48)
             tr_sp_stats_t = torch.from_numpy(compute_sparse_query_stats(tr_q_sp))
             tr_sp_branch_t = torch.from_numpy(
-                (tr_q_sp @ self.index.branch_sparse_protos_csr.T).toarray().astype(np.float32)
+                (tr_q_sp @ self.index.branch_sparse_protos_csr.T.tocsr()).toarray().astype(np.float32)
             )
             if (
                 self.cfg.use_sparse_leaf_rescue
                 and self.index.leaf_sparse_protos_csr is not None
                 and len(train_q_texts) * self.index.n_leaves_total <= 20_000_000
             ):
-                tr_sp_leaf_np = (tr_q_sp @ self.index.leaf_sparse_protos_csr.T).toarray().astype(np.float32)
+                tr_sp_leaf_np = (tr_q_sp @ self.index.leaf_sparse_protos_csr.T.tocsr()).toarray().astype(np.float32)
 
         nb = self.index.n_branches_actual
         max_l = self.index.max_leaves_per_branch
@@ -829,9 +1276,186 @@ class HTMemEngine:
             "frozen_val_ndcg": frozen_val_ndcg,
             "best_val_ndcg": float(best_val),
             "use_dual": use_dual,
+            "head_type": "cross_attn",
         }
         cleanup_torch_cache()
         return self
+
+    @torch.no_grad()
+    def _score_polytree_encoded(
+        self,
+        h_tok: torch.Tensor,
+        cls_norm: torch.Tensor,
+        raw_mask: torch.Tensor,
+        beam_branches: int,
+        beam_leaves: int,
+        top_k: int = 100,
+        q_sparse_csr: sparse.csr_matrix | None = None,
+        gate_trace: list[dict[str, float]] | None = None,
+    ) -> tuple[list[np.ndarray], list[np.ndarray], float]:
+        tdev = self.tree_device
+        if self.text_model.root_protos.device != tdev:
+            self.text_model.to(tdev)
+        self.text_model.eval()
+        h_tok_t = h_tok.to(tdev)
+        cls_t = F.normalize(cls_norm.to(tdev), p=2, dim=-1)
+        mask_t = raw_mask.to(tdev)
+        t_idx = self.index.get_device_tensors(tdev)
+        eff_prefix = self.lora_encoder.prefix_tokens if self.lora_encoder is not None else 0
+        cmask = build_content_mask(mask_t, prefix_tokens=eff_prefix)
+        y_q = self.text_model.encode_views(cls_t, h_tok_t, cmask)
+        r_logits_dn = self.text_model.compute_root_logits(cls_t, y_q)
+
+        bsz = int(cls_t.shape[0])
+        kb = min(beam_branches, self.index.n_branches_actual)
+        max_l = self.index.max_leaves_per_branch
+        b_leaf_glob = torch.from_numpy(self.index.branch_leaf_global_np.astype(np.int64)).to(tdev)
+        r_bonus = float(self.cfg.poly_route_bonus)
+
+        use_dual = bool(
+            self.index.has_sparse
+            and self.text_model.modality_gate is not None
+            and q_sparse_csr is not None
+        )
+        q_sp = q_sparse_csr.tocsr() if use_dual else None
+        sp_stats_t = torch.from_numpy(compute_sparse_query_stats(q_sp)).to(tdev) if use_dual else None
+
+        staged_ids = self.index.get_staged_doc_ids()
+        st_keys = torch.from_numpy(self.index.doc_keys_np[staged_ids]).to(tdev) if len(staged_ids) > 0 else None
+
+        out_ids_list: list[np.ndarray] = []
+        out_sc_list: list[np.ndarray] = []
+        vis_sum = 0.0
+
+        for bi in range(bsz):
+            r_b = r_logits_dn[bi]
+            q_cols = np.empty(0, dtype=np.int32)
+            q_buf = None
+            a_r_val = 0.0
+            a_s_val = 0.0
+
+            if use_dual:
+                sq, eq = int(q_sp.indptr[bi]), int(q_sp.indptr[bi + 1])
+                q_cols = q_sp.indices[sq:eq]
+                q_vals = q_sp.data[sq:eq].astype(np.float32, copy=False)
+                q_buf = self.index._fill_q_buf(q_cols, q_vals)
+
+            try:
+                if use_dual and len(q_cols) > 0:
+                    sp_b_np = self.index.score_sparse_branches_from_buf(q_buf)
+                    sp_b_t = torch.from_numpy(sp_b_np).to(tdev)
+                    ar_t, as_t, _ = self.text_model.compute_modality_alphas(
+                        cls_t[bi : bi + 1],
+                        sp_stats_t[bi : bi + 1],
+                        r_b.unsqueeze(0),
+                        sp_b_t.unsqueeze(0),
+                        freeze_delta=False,
+                    )
+                    a_r_val = float(ar_t[0].item())
+                    a_s_val = float(as_t[0].item())
+                    if gate_trace is not None:
+                        gate_trace.append({"alpha_route": a_r_val, "alpha_score": a_s_val})
+                    if self.cfg.use_sparse_branch_rescue:
+                        r_comb = (1.0 - a_r_val) * zscore_t(r_b, dim=0) + a_r_val * zscore_t(sp_b_t, dim=0)
+                        top_b = torch.topk(r_comb, k=kb).indices
+                    else:
+                        r_comb = zscore_t(r_b, dim=0)
+                        top_b = torch.topk(r_b, k=kb).indices
+                else:
+                    if gate_trace is not None:
+                        gate_trace.append({"alpha_route": 0.0, "alpha_score": 0.0})
+                    r_comb = r_b
+                    top_b = torch.topk(r_b, k=kb).indices
+
+                l_logits_dn = self.text_model.compute_leaf_logits_selected(top_b, y_q[bi], cls_t[bi])
+                valid_sel = self.text_model.leaf_valid_mask[top_b]
+
+                if (
+                    use_dual
+                    and self.cfg.use_sparse_leaf_rescue
+                    and self.index.leaf_sparse_protos_csr is not None
+                    and len(q_cols) > 0
+                ):
+                    sp_l_np = self.index.score_sparse_branch_leaves_from_buf(top_b.detach().cpu().numpy(), q_buf)
+                    sp_l_t = torch.from_numpy(sp_l_np).to(tdev)
+                    l_comb_v = (1.0 - a_r_val) * zscore_t(l_logits_dn[valid_sel], dim=0) + a_r_val * zscore_t(
+                        sp_l_t[valid_sel], dim=0
+                    )
+                    l_comb = torch.full_like(l_logits_dn, -1e9)
+                    l_comb[valid_sel] = l_comb_v
+                    comb_route = (r_bonus * r_comb[top_b].unsqueeze(1) + l_comb) if r_bonus > 0.0 else l_comb
+                else:
+                    comb_route = (
+                        (r_bonus * r_b[top_b].unsqueeze(1) + l_logits_dn) if r_bonus > 0.0 else l_logits_dn
+                    )
+                comb_route = comb_route.masked_fill(~valid_sel, -1e9)
+
+                n_vl = int(valid_sel.sum().item())
+                kl = min(beam_leaves, n_vl) if beam_leaves > 0 else n_vl
+                top_pos = torch.topk(comb_route.reshape(-1), k=kl).indices
+                sel_b_pos = top_pos // max_l
+                sel_loc_l = top_pos % max_l
+                sel_b_ids = top_b[sel_b_pos]
+                sel_g_ids = b_leaf_glob[sel_b_ids, sel_loc_l]
+
+                lk = t_idx["leaf_keys"].index_select(0, sel_g_ids)
+                ld = t_idx["leaf_doc_ids"].index_select(0, sel_g_ids)
+                lm = t_idx["leaf_slot_mask"].index_select(0, sel_g_ids)
+                dn_sc = self.text_model.score_single_cands(y_q[bi], lk.reshape(-1, self.text_model.dim)).view(kl, -1)
+                vis_sum += float(lm.sum().item())
+
+                if st_keys is not None:
+                    st_dn = self.text_model.score_single_cands(y_q[bi], st_keys)
+                    vis_sum += float(len(staged_ids))
+                else:
+                    st_dn = None
+
+                if use_dual and len(q_cols) > 0:
+                    sp_sc_np = self.index.score_sparse_leaves_from_buf(sel_g_ids.detach().cpu().numpy(), q_buf)
+                    sp_sc_t = torch.from_numpy(sp_sc_np).to(tdev)
+                    if st_dn is not None:
+                        st_sp_np = self.index.score_sparse_doc_ids_from_buf(staged_ids.tolist(), q_buf)
+                        st_sp = torch.from_numpy(st_sp_np).to(tdev)
+                        all_dn = torch.cat([dn_sc[lm], st_dn], dim=0)
+                        all_sp = torch.cat([sp_sc_t[lm], st_sp], dim=0)
+                        flat_sc = (1.0 - a_s_val) * zscore_t(all_dn, dim=0) + a_s_val * zscore_t(all_sp, dim=0)
+                        flat_id = torch.cat([ld[lm], torch.from_numpy(staged_ids).to(tdev)], dim=0)
+                    else:
+                        flat_sc = (1.0 - a_s_val) * zscore_t(dn_sc[lm], dim=0) + a_s_val * zscore_t(sp_sc_t[lm], dim=0)
+                        flat_id = ld[lm]
+                else:
+                    if st_dn is not None:
+                        flat_sc = torch.cat([dn_sc.masked_fill(~lm, -1e9).reshape(-1), st_dn], dim=0)
+                        flat_id = torch.cat([ld.reshape(-1), torch.from_numpy(staged_ids).to(tdev)], dim=0)
+                    else:
+                        flat_sc = dn_sc.masked_fill(~lm, -1e9).reshape(-1)
+                        flat_id = ld.reshape(-1)
+
+                k_fetch = min(len(flat_sc), max(top_k * 3, 128))
+                tv, tp = torch.topk(flat_sc, k=k_fetch)
+                cand_ids = flat_id[tp].cpu().numpy()
+                cand_vals = tv.cpu().numpy()
+
+                seen: set[int] = set()
+                u_ids = []
+                u_sc = []
+                for di, sv in zip(cand_ids, cand_vals):
+                    di_int = int(di)
+                    if di_int < 0 or di_int in seen:
+                        continue
+                    seen.add(di_int)
+                    u_ids.append(di_int)
+                    u_sc.append(float(sv))
+                    if len(u_ids) >= top_k:
+                        break
+                out_ids_list.append(np.asarray(u_ids, dtype=np.int32))
+                out_sc_list.append(np.asarray(u_sc, dtype=np.float32))
+            finally:
+                if use_dual:
+                    self.index._clear_q_buf(q_cols)
+
+        active_pct = 100.0 * (vis_sum / max(1, bsz)) / max(1, self.index.n_docs)
+        return out_ids_list, out_sc_list, active_pct
 
     @torch.no_grad()
     def _score_text_encoded(
@@ -845,6 +1469,17 @@ class HTMemEngine:
         q_sparse_csr: sparse.csr_matrix | None = None,
         gate_trace: list[dict[str, float]] | None = None,
     ) -> tuple[list[np.ndarray], list[np.ndarray], float]:
+        if isinstance(self.text_model, MultiViewTreeHead):
+            return self._score_polytree_encoded(
+                h_tok=h_tok,
+                cls_norm=cls_norm,
+                raw_mask=raw_mask,
+                beam_branches=beam_branches,
+                beam_leaves=beam_leaves,
+                top_k=top_k,
+                q_sparse_csr=q_sparse_csr,
+                gate_trace=gate_trace,
+            )
         tdev = self.tree_device
         if self.text_model.root_protos.device != tdev:
             self.text_model.to(tdev)
@@ -1181,12 +1816,19 @@ class HTMemEngine:
         return ids[0], sc[0], act_p
 
     def save(self, path: str):
+        if isinstance(self.text_model, MultiViewTreeHead):
+            head_type_saved = "polytree"
+        elif self.text_model is not None:
+            head_type_saved = "cross_attn"
+        else:
+            head_type_saved = self.cfg.head_type
         payload = {
             "config": self.cfg.__dict__,
             "mode": self.mode,
             "fit_info": self.fit_info,
             "index": self.index.state_dict(),
             "text_model": self.text_model.state_dict() if self.text_model is not None else None,
+            "head_type": head_type_saved,
             "lora_state": self.lora_encoder.lora_state_dict() if self.lora_encoder is not None else None,
             "has_modality_gate": bool(self.text_model is not None and self.text_model.modality_gate is not None),
         }
@@ -1239,28 +1881,56 @@ class HTMemEngine:
 
         if payload["text_model"] is not None:
             has_gate = bool(payload.get("has_modality_gate", False))
-            engine.text_model = ContentAddressedTextTreeModule(
-                dim=engine.index.dim,
-                root_protos=engine.index.root_protos_np,
-                root_proto_mask=engine.index.root_proto_mask_np,
-                branch_summary=engine.index.branch_summary_np,
-                leaf_centroids=engine.index.branch_leaf_centroids_np,
-                leaf_valid_mask=engine.index.branch_leaf_valid_np,
-                root_hidden=cfg.root_hidden,
-                attn_dim=cfg.attn_dim,
-                attn_heads=cfg.attn_heads,
-                tok_proj_rank=cfg.tok_proj_rank,
-                use_token_attn=cfg.use_token_attn,
-                use_leaf_token_routing=cfg.use_leaf_token_routing,
-                use_leaf_token_attn=cfg.use_leaf_token_attn,
-                use_dynamic_proto=cfg.use_dynamic_proto,
-                dropout=cfg.lora_dropout,
-                use_modality_gate=has_gate,
-                use_adaptive_gate=cfg.use_adaptive_modality_gate,
-                gate_hidden=cfg.gate_hidden,
-                gate_dropout=cfg.gate_dropout,
-            ).to(engine.device)
-            engine.text_model.load_state_dict(payload["text_model"])
+            tm_sd = payload["text_model"]
+            saved_head_type = payload.get(
+                "head_type",
+                "polytree" if "codes" in tm_sd else "cross_attn",
+            )
+            if saved_head_type == "polytree":
+                n_views_saved = int(tm_sd["codes"].shape[0]) if "codes" in tm_sd else cfg.n_poly_views
+                attn_dim_saved = int(tm_sd["w_q.weight"].shape[0]) if "w_q.weight" in tm_sd else cfg.poly_attn_dim
+                engine.text_model = MultiViewTreeHead(
+                    dim=engine.index.dim,
+                    root_protos=engine.index.root_protos_np,
+                    root_proto_mask=engine.index.root_proto_mask_np,
+                    branch_summary=engine.index.branch_summary_np,
+                    leaf_centroids=engine.index.branch_leaf_centroids_np,
+                    leaf_valid_mask=engine.index.branch_leaf_valid_np,
+                    n_views=n_views_saved,
+                    attn_dim=attn_dim_saved,
+                    n_heads=cfg.poly_attn_heads,
+                    dropout=cfg.lora_dropout,
+                    out_max_norm=cfg.poly_out_max_norm,
+                    delta_max_norm=cfg.poly_delta_max_norm,
+                    use_route_cls_blend=cfg.poly_use_route_cls_blend,
+                    use_modality_gate=has_gate,
+                    use_adaptive_gate=cfg.use_adaptive_modality_gate,
+                    gate_hidden=cfg.gate_hidden,
+                    gate_dropout=cfg.gate_dropout,
+                ).to(engine.device)
+            else:
+                engine.text_model = ContentAddressedTextTreeModule(
+                    dim=engine.index.dim,
+                    root_protos=engine.index.root_protos_np,
+                    root_proto_mask=engine.index.root_proto_mask_np,
+                    branch_summary=engine.index.branch_summary_np,
+                    leaf_centroids=engine.index.branch_leaf_centroids_np,
+                    leaf_valid_mask=engine.index.branch_leaf_valid_np,
+                    root_hidden=cfg.root_hidden,
+                    attn_dim=cfg.attn_dim,
+                    attn_heads=cfg.attn_heads,
+                    tok_proj_rank=cfg.tok_proj_rank,
+                    use_token_attn=cfg.use_token_attn,
+                    use_leaf_token_routing=cfg.use_leaf_token_routing,
+                    use_leaf_token_attn=cfg.use_leaf_token_attn,
+                    use_dynamic_proto=cfg.use_dynamic_proto,
+                    dropout=cfg.lora_dropout,
+                    use_modality_gate=has_gate,
+                    use_adaptive_gate=cfg.use_adaptive_modality_gate,
+                    gate_hidden=cfg.gate_hidden,
+                    gate_dropout=cfg.gate_dropout,
+                ).to(engine.device)
+            engine.text_model.load_state_dict(tm_sd)
             engine.text_model.eval()
         elif engine.lora_encoder is not None and engine.mode == "cold_saturated":
             engine.lora_encoder.freeze_all_lora()
