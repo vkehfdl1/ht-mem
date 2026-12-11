@@ -119,6 +119,7 @@ flowchart TD
 ---
 
 ## Documentation & Research Archive
+- [docs/ko/README.md](docs/ko/README.md) — **한국어 통합 해설 · 설계도 · Related Work · 검토 문서 (`01`–`06`, `v4.2.1` + Track 17 Fair Audit 반영)**: 스토리라인 요약(`01`), 논문 섹션별 상세 해석(`02`), 용어사전·Q&A·리뷰 점검(`03`), 핵심 의문·자료구조 비교·학술성 진단(`04`), 추가 실험 설계·로드맵(`05`), 4블록 설계도·DB 동결/수정 시너지·선행연구 수식 비교(`06`)
 - [docs/DESIGN_DECISIONS_AND_ABANDONED.md](docs/DESIGN_DECISIONS_AND_ABANDONED.md) — Core `v4.2` architectural decisions, platform guards, and 14 approaches tested & explicitly removed/bounded
 - [docs/ICML_NOVELTY_SURVEY_192_PAPERS.md](docs/ICML_NOVELTY_SURVEY_192_PAPERS.md) — 192-paper web-verified literature survey & ICML novelty audit
 - [docs/TRACK5_TREE_GEOMETRY_AND_KMEANS.md](docs/TRACK5_TREE_GEOMETRY_AND_KMEANS.md) — Balanced K-Means (`L=32`), Free-Slot Leaf Fill, Coherence-Gated Dynamic Branch Creation
