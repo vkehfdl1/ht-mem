@@ -4,6 +4,10 @@ HT-MEM adapts queries while keeping document embeddings fixed. Its tree and HNSW
 
 **[Track 21: theory, reproduction and limitations](docs/TRACK21_FROZEN_CAPACITY_AND_SCREENING.md) · [Manuscript](paper/main.pdf) · [Per-query results](docs/results/track21/)**
 
+**[Track 22: learned blocks, transfer and 1M/10M measurements](docs/TRACK22_BENCHMARKS.md) · [Raw results](docs/results/track22/) · [Historical inventory](docs/TRACK22_HISTORICAL_INVENTORY.md)**
+
+`PolyScreen.search_grouped` bounds the softmax mass of two groups of views. It preserved all 18,174 ordered top tens in the four-domain audit. A fixed budget of 16 using both group means also matched; using one mean missed 8,782 of 9,087 constructed two-intent lists. SciFact adaptation hurt all three external domains. The reconstructed HERB data exposed tied keys with different document IDs, limiting the historical Rust parity claim.
+
 On LIMIT-small, 270 of 1,000 pairs were separable with a flat affine query on fixed 4D BGE projections, versus 999 with eight independent blocks. Designed 4D keys supported all pairs. This is a label-aware capacity audit. Numerical score rank does not establish a sign-rank barrier.
 
 For dense PolyTree scores, `ht_mem.poly_screen.PolyScreen` uses a mean scan and a one-sided bound to preserve exhaustive top-k in real arithmetic. On SciFact and NFCorpus it preserved every ordered top ten over 623 queries and three seeds. Fixed16 matched too. See Track 21 for the counterexample, cost and the training checkpoint fix. Earlier `LEAKAGE=0` flags describe split checks, not pretraining or selection independence. The historical reports below retain their original version-specific measurements.

@@ -63,8 +63,8 @@
 
 \begin{abstract}
 When document embeddings are frozen, a retrieval error can reflect an impossible ranking, a learned scoring error, or a missed candidate. We separate these effects in \textsc{HT-MEM}, a tree-trained query adapter.
-On \textsc{LIMIT-small}, constructed four-dimensional keys support all 1,000 target pairs. With fixed four-dimensional projections of BGE keys, a flat affine oracle separates only 270; eight independent blocks separate 999. This gap concerns the chosen keys, not a sign-rank lower bound.
-For a learned multi-view head we derive a one-sided softmax bound. A single mean-query scan then identifies a sufficient set for exact dense top-$k$ reranking in real arithmetic. Across three seeds on SciFact and NFCorpus, screening preserved all 1,869 ordered top-ten lists, rescoring 10.63 and 157.53 documents on average. A fixed shortlist of 16 also matched every list but can fail on constructed inputs. The certificate limits multi-view work, not memory traffic or latency.
+With fixed four-dimensional BGE projections on \textsc{LIMIT-small}, independent affine blocks separate 999 of 1,000 target pairs versus 270 for a flat oracle. A shared block network increases training success from 19.5\% to 83.8\%, yet both models recover only 0.17\% of unseen pairs. Text overlap alone recovers all of them.
+We bound softmax mass using dispersion within groups of query views. A shortlist of 16 mean-score candidates matched exhaustive top-ten rankings on 9,087 natural query-seed observations but missed 8,782 of 9,087 constructed two-intent lists. At ten million keys, grouped screening preserved all 12 constructed rankings in 315 ms median versus 956 ms for exhaustive scoring. A two-mean shortlist also matched in 297 ms. Screening offers a real-arithmetic guarantee, not universal speed or relevance gains.
 \end{abstract}
 
 \section{Introduction}
@@ -92,7 +92,7 @@ Our contributions establish a unified operating map:
 \begin{enumerate}[leftmargin=*,itemsep=0.4pt,topsep=1pt]
   \item \textbf{Capacity and candidate loss.} We distinguish free block coefficients from shared neural heads and test feasibility on fixed keys (\cref{sec:capacity}). For the actual dense pooling rule, \cref{thm:screen} converts view dispersion into a sufficient shortlist with no learned threshold.
   \item \textbf{Two approximate paths.} Tree routing reaches $0.2939$ dual nDCG@10 on \textsc{HERB 3A}. An HNSW companion reuses the learned views, reaching $0.5474$ on the selected 200k HotpotQA subset. Both can omit candidates before scoring (\cref{sec:exp_patha,sec:exp_scale}).
-  \item \textbf{Matched-weight controls.} We compare exhaustive scoring, the mean alone, fixed and certified shortlists, and tree pruning on the same six trained models (\cref{sec:screenaudit}). Relevance and agreement with exhaustive search are measured separately.
+  \item \textbf{Transfer and screening.} We compare matched scorers on unseen pairs and domains, and derive a grouped screening certificate for dispersed views (\cref{sec:screenaudit,sec:transfer22,sec:group22}). Relevance and agreement with exhaustive search are measured separately.
 \end{enumerate}
 
 \section{Related Work}
@@ -436,6 +436,14 @@ Live E2E Rust serving of a \texttt{v5.0 PolyTree-32} \texttt{.htmem/} bundle (\t
 \subsection{Can a single scan recover the full ranking?}
 With fixed PolyTree weights, \cref{thm:screen} reproduced the exhaustive top ten on every test query in three runs per dataset. It reduced mean multi-view candidates from 5,183 to 10.63 on SciFact and from 3,633 to 157.53 on NFCorpus after one mean scan. A fixed 16 also sufficed empirically. The latter dataset required up to 3,572 candidates for the guarantee (\cref{sec:screenaudit}). The mean alone changed 141 ordered lists yet showed little relevance loss: ranking fidelity and relevance are distinct objectives.
 
+\subsection{When one mean loses the ranking}
+Consider two tight groups of views pointing in different directions. A document aligned to only one group can score poorly against their mean, yet win after softmax pooling. In this case global dispersion can force exhaustive reranking. Within each group $g$, the partition sum divided by $m_g\exp(\beta\mu_g)$ lies between 1 and $\cosh(\beta R_g)$, where $m_g,\mu_g,R_g$ are its size, mean score and radius. This bounds the mass assigned to each group. Combining these bounds with \cref{thm:screen} gives an interval whose width vanishes quadratically in the within-group radii even if the centers stay apart (\cref{sec:group22}).
+
+We combined halves of two real queries' view sets to test this failure mode. On 9,087 such lists the single-mean shortlist missed 8,782; the grouped screen missed none, rescoring 11.47 documents on average. A fixed shortlist using both centers also matched every list. At ten million Wikipedia keys the grouped screen took 315 ms median on 12 pairs versus 956 ms exhaustive and 297 ms for the two-center shortlist. These are constructed inputs with a known grouping. The advantage over the two-center heuristic is certified inclusion, not a measured speedup.
+
+\paragraph{Can a learned head exploit feasible rankings?}
+On four-dimensional \textsc{LIMIT-small} keys the eight-block oracle separates every held-out pair. A shared network learned 83.75\% of training pairs but only one of 600 held-out trials. Projecting a separate lexical network's scores onto the same affine blocks preserved 586 of 600 pairs; the unprojected IDF control already solved all 600. Thus even a large oracle gap need not translate into a better retriever (\cref{sec:transfer22}).
+
 \section{Limitations, Operating Map \& Conclusion}
 \label{sec:conclusion}
 
@@ -475,7 +483,7 @@ Five boundaries delimit \textsc{HT-MEM v5.0}:
 (2) \textbf{View dispersion:} \texttt{CrossAttn} leads on \textsc{LIMIT-full} at $d{=}128$, while flat models lead at $d{=}384$. The observed score ranks do not explain the causal effect of changing dimension;
 (3) \textbf{Scale \& domain bounds:} 2-level \texttt{PolyTree-32} loses recall at $200\text{k}$ ($\text{candR}\ 0.655$--$0.775$) and trails \textsc{Std Poly-32} on \textsc{LegalBench} ($0.6997$ vs.\ $0.7104$) and \textsc{Sym-All12} on Pure \textsc{HippoCamp} ($0.6352$ vs.\ $0.6584$)---cured by \texttt{HNSW-Poly32} or Dual \textsc{SPLADE}---while $6$-layer \textsc{QLoRA 664K + HNSW} ties \texttt{HNSW-Poly32} on $200\text{k}$ \textsc{HotpotQA} \textsc{nDCG@10} ($p{=}0.176$) and leads \textsc{AllGold@10} ($p{=}0.0026$);
 (4) \textbf{CPU \textsc{SPLADE} \& \texttt{bs=32} Metal:} without GPU/NPU offload, \texttt{KURE-Sparse-nano} ($72$--$332\text{ms}$ M4 / $135$--$863\text{ms}$ Xeon) dominates Dual/Hybrid CPU E2E (vs.\ Pure-Dense $5.3$--$5.8\text{ms}$ M4 / $17\text{ms}$ Xeon), and PyTorch MPS leads \texttt{bs=32} ($2.22$ vs.\ $3.92\text{ms}$);
-(5) \textbf{Saturation \& $>1\text{M}$ scale:} in-domain backbones need no tuning, zero-LLM cold-start requires a hygiene gate (Appendix~\ref{app:zerollm}), and $>1\text{M}$ sharding remains future work.
+(5) \textbf{Scale and shift:} scoring large matrices does not establish relevance at that scale. All three SciFact-trained models trailed frozen BGE on each external corpus (\cref{sec:transfer22}).
 
 \paragraph{Unified Operating Map \& Conclusion.}
 \textsc{HT-MEM v5.0} unifies frozen single-vector retrieval around one balanced leaf substrate (\texttt{IntraNeg8} + \texttt{leaf\_local} \textsc{SPLADE}), two bounded $O(1)$ heads, and two zero-retrain serving backends (\cref{tab:operating_map}).
@@ -501,7 +509,7 @@ Extreme NLI$\to$QA shift & \textsc{QLoRA 664K + HNSW} & Ties nDCG, leads \textsc
 }
 \vspace{-0.10in}
 \end{table}
-The operating map summarizes measured configurations, not universal corpus-size thresholds. The 1M build is not a 1M learned-head evaluation. Free blocks can express more rankings on a fixed matrix, yet neither a larger numerical rank nor an unchanged subtree implies better retrieval. When dense ranking fidelity is required and a linear scan is affordable, the screen gives an explicit condition for omitting candidates. For sublinear access, routing error remains an empirical trade-off.
+The operating map summarizes measured configurations, not universal corpus-size thresholds. The historical 1M index build and our 10M ranking test leave large-scale relevance open. Free blocks can express more rankings on a fixed matrix, yet neither a larger numerical rank nor an unchanged subtree implies better retrieval. When dense ranking fidelity is required and a linear scan is affordable, screening gives an explicit condition for omitting candidates. For sublinear access, routing error remains an empirical trade-off.
 
 \clearpage
 \section*{Impact Statement}
@@ -656,6 +664,116 @@ Screen candidates: 95th percentile / maximum & 13 / 16 & 874.2 / 3,572\\
 \end{tabular}
 \end{center}
 All 8,185,077 score comparisons respected the envelope to $10^{-10}$. Fixed16 used fewer reranking calls on average on NFCorpus. The screen's mean there ranged from 45.38 to 347.37 across seeds. Neither relevance superiority over Fixed16 nor a wall-time advantage follows. The tree reads fewer keys; comparing its nDCG measures a particular pruning trade-off at unequal cost. Scripts, pinned snapshots and query-level margins and metrics are in the Track 21 supplement.
+
+\section{From free coefficients to learned scores}
+\label{sec:transfer22}
+
+\paragraph{Do shared weights learn the oracle?}
+For query CLS vector $q$ and normalized block sum $c_b$, the new head predicts
+\[
+  (u_b,\tau_b)=W_o\left(\mathrm{GELU}(W_q\mathrm{LN}(q))\odot
+  (1+\tanh(W_c c_b))\right).
+\]
+The $W$'s denote learned affine maps (hidden width 128). Score each frozen key by $u_b^\top v_j+\tau_b$, adding the anchor $q^\top v_j$ only for equal input and key dimensions. The flat control uses a single block with the same parameter count. No block ID is learned. This is an experimental unbounded head, outside \cref{lem:lip}. It evaluates all blocks.
+
+We use a new split of the 1,000 unique \textsc{LIMIT-small} pairs (800 fit, 200 held out; permutation seed 42). Each model uses the same three partitions as the oracle in \cref{sec:capacity} or the corresponding flat control, with 384-dimensional query features. Train for 50 epochs with AdamW (0.002), batch 64 and cross entropy on both positives at temperature 0.1. The fraction of queries with a strict gap between gold and non-gold scores is averaged over three seeds. This is stricter than recall@2.
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Key dimension & Fit: flat / eight blocks & Test: flat / eight blocks & Test oracle: flat / eight blocks\\
+\midrule
+4 & .1946 / .8375 & .0017 / .0017 & .260 / 1.000\\
+8 & .6508 / .9604 & .0000 / .0000 & .905 / 1.000\\
+16 & .9838 / .9963 & .0000 / .0017 & 1.000 / 1.000\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $d=4$ the eight-block head recovers 83.75\% of training pairs but only one of 600 held-out query-seed pairs. Even if the desired scores are feasible, the text-to-coefficient mapping can be the bottleneck.
+
+\paragraph{An exploratory control with extra information.}
+After observing this gap we added document text. A shared MLP (six inputs, 16 hidden units, GELU, scalar output) scores overlaps of word unigrams, bigrams and trigrams, both counts and sums of corpus IDF. Train for 100 full-batch steps with AdamW (0.03) on the same fit split. For evidence vector $e_b$ in a block, let $A_b=[V_b,\mathbf1]$. The least-squares affine coefficients $A_b^\dagger e_b$ reproduce $e_b$ exactly if $A_b$ has full row rank. More generally, if the second-to-third gap in $e$ exceeds $2\max_b\|(I-A_bA_b^\dagger)e_b\|_\infty$, no outside score can cross the pair boundary: each side moves by at most that maximum.
+
+For $d=4$ the flat projection recovers 16, 13 and 13 of 200 test pairs; eight blocks recover 193, 196 and 197. At $d=8$ eight blocks recover and certify all 600 query-seed pairs. However, both the raw neural evidence and a simple sum of IDF overlaps already recover every pair. This shows when a block representation can retain an existing signal. It neither makes the evidence free nor improves on lexical retrieval. These test results are exploratory given the follow-up design.
+
+\paragraph{Cross-domain transfer.}
+Using SciFact as the only supervised source, we exclude normalized test texts from the training pool across four BEIR domains (807 training queries remain). No target labels enter optimization. We train the flat and 32-block affine heads for five epochs (batch 64, temperature 0.04), using balanced spherical $k$-means on each corpus independently, and train PolyTree as in \cref{sec:screenaudit} for three epochs. Final checkpoints are transferred unchanged. ArguAna excludes same-ID hits; five missing target documents receive zero credit. Columns report nDCG@10. The last column uses paired, seed-averaged query resampling as in \cref{sec:screenaudit}.
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+Dataset & Frozen & Flat & Block & PolyTree full & Block minus flat, 95\% interval\\
+\midrule
+SciFact (source) & .7005 & .7546 & .7576 & .8033 & [$-.00055$, .00653]\\
+NFCorpus & .3461 & .1823 & .1849 & .3380 & [.00049, .00461]\\
+SciDocs & .2035 & .0704 & .0706 & .1897 & [$-.00082$, .00118]\\
+ArguAna & .5753 & .2884 & .2871 & .5502 & [$-.00340$, .00068]\\
+\bottomrule
+\end{tabular}
+\end{center}
+No adapted model beats frozen BGE out of domain. The small difference between the two trained affine heads on NFCorpus is dwarfed by both losses to the frozen control. These intervals are marginal, not multiplicity adjusted. The experiment says nothing about adaptation using new target supervision.
+
+\section{A two-group certificate for dispersed views}
+\label{sec:group22}
+
+For two sets of views indexed by $g=1,2$, let $m_g$ denote group size and $\mu_g$ the mean score for the current document. Compute $R_g,W_g$ using \cref{thm:screen} within each group. Let $X_g$ be a uniformly chosen score in the group minus its mean. Write $D=\beta(\mu_1-\mu_2)+\log(m_1/m_2)$, $\sigma$ for the logistic function, and
+\[
+ p_-=\sigma(D-\log\cosh(\beta R_2)),\qquad
+ p_+=\sigma(D+\log\cosh(\beta R_1)).
+\]
+\begin{theorem}[Group mass interval]
+The dense pooled score lies in $[L,U]$, where
+\[
+ L=\min_{p\in\{p_-,p_+\}}[p\mu_1+(1-p)\mu_2],\qquad
+ U=\max_{p\in\{p_-,p_+\}}[p(\mu_1+W_1)+(1-p)(\mu_2+W_2)].
+\]
+Discarding a document only when $U$ falls strictly below the $k$th largest $L$ preserves the ordered top $k$ after exact reranking and consistent tie breaking.
+\end{theorem}
+\begin{proof}
+The within-group partition sum is $m_g e^{\beta\mu_g}\mathbb E e^{\beta X_g}$. Jensen gives $\mathbb E e^{\beta X_g}\ge1$. The secant of the exponential between $-R_g$ and $R_g$ majorizes it, giving $\mathbb E e^{\beta X_g}\le\cosh(\beta R_g)$ by centering, also true for $R_g=0$. Taking the log ratio of the two sums bounds the first group's softmax mass between $p_-$ and $p_+$. The full score is a convex combination of the two conditional scores. Each lies in $[\mu_g,\mu_g+W_g]$ by \cref{thm:screen}; extrema of the affine combinations occur at endpoints. At least $k$ scores attain the lower cutoff and no discarded score can tie them.
+\end{proof}
+For fixed $\beta$, $W_g=O(R_g^2)$ and $p_+-p_-\le\sum_g\log\cosh(\beta R_g)/4$ by the logistic derivative bound. The interval width is thus quadratic in the within-group radii even if the group centers stay far apart. With coincident views inside each group it is zero. The proof requires no learned clustering but the grouping determines the amount of work. With arbitrary order, the two halves need not be coherent.
+
+\paragraph{A held-out query stress test.}
+For each of the 3,029 test queries in \cref{sec:transfer22}, we evaluate its natural 32 views and a constructed pair, combining its first 16 views with the last 16 from the query half a sorted ID list away (integer floor, circular shift). The pair's judgments use maximum grade over the union. Same-ID exclusions are applied before ranking, or by overfetching the number excluded and filtering afterward. The paired observations are dependent and do not measure a naturally occurring frequency of multi-intent queries.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Queries over three seeds & Fixed16 misses & One-group candidates & Two-group candidates & Two-group maximum\\
+\midrule
+Natural (9,087) & 0 & 10.91 & 10.87 & 19\\
+Paired (9,087) & 8,782 & 13,397.32 & 11.47 & 24\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both screens preserved all ordered lists. If the tenth mean score exceeds the seventeenth by more than $W$, Fixed16 must contain the winners by \cref{thm:screen}. This holds on 9,078 natural observations and no pairs. Violation of this sufficient condition is not a prediction of failure. On paired SciDocs queries, full scoring gives .1511 nDCG@10 versus .1209 for Fixed16. A stronger fixed control applies softmax pooling to the two group means before selecting 16 candidates. It also reproduced all lists in this experiment. This control shares the same grouping information as the certificate. It has no worst-case guarantee: repeating both opposing views of the counterexample in \cref{sec:screenaudit} within each half makes the two means identical.
+
+\paragraph{Ranking cost at one and ten million keys.}
+We use the first one and ten distinct million-row shards of the public \texttt{olmer/wiki\_bge\_small\_en\_embeddings} collection (revision \texttt{729e917}, SHA-256 digests in the supplement). We convert stored 384-dimensional float32 vectors to float64 and map the files read-only for scoring. Inputs are the first 12 SciDocs test queries in sorted ID order (seed 42) and their constructed pairs. This measures ranking fidelity on real vectors, not Wikipedia relevance: these queries have no judgments against the new keys.
+
+We use one Apple M4 Max with 64 GiB of shared memory and four CPU threads, batch size one. Times exclude training, query encoding and index preparation. Each screen keeps ten local winners per shard before the final merge. An item outside a shard's top ten already has ten predecessors globally. Both fixed methods select 16 globally. Reranking uses chunks of at most 16,384 keys. In a single process, we warm each method once, then rotate their order after each input. All observations are retained, including page faults. The table gives median and empirical 95th percentile in ms; a separate process per method measures peak resident memory (decimal GB, including mappings and runtime).
+
+\begin{center}
+\begin{tabular}{llrrrr}
+\toprule
+Keys & Method & Natural ms & Paired ms & Paired rescored & Peak GB\\
+\midrule
+1M & Full & 90 / 94 & 90 / 91 & 1,000,000 & 4.67\\
+& Fixed16 & 15 / 16 & 15 / 16 & 16 & 4.68\\
+& Two-mean 16 & 29 / 30 & 28 / 30 & 16 & ---\\
+& One group & 14 / 15 & 135 / 139 & 1,000,000 & 4.78\\
+& Two groups & 31 / 32 & 31 / 32 & 12.08 & 4.76\\
+\midrule
+10M & Full & 901 / 1,043 & 956 / 1,166 & 10,000,000 & 30.80\\
+& Fixed16 & 144 / 156 & 148 / 187 & 16 & 32.63\\
+& Two-mean 16 & 290 / 333 & 297 / 322 & 16 & ---\\
+& One group & 151 / 249 & 1,361 / 1,493 & 10,000,000 & 32.43\\
+& Two groups & 315 / 380 & 315 / 524 & 115.83 & 32.05\\
+\bottomrule
+\end{tabular}
+\end{center}
+Only single-mean Fixed16 missed any lists: all 12 pairs at each scale. At 10M the two-group bound cut median paired time by a factor of 3.03 against full scoring. It cost 6.3\% more than the two-mean shortlist, whose peak memory was not measured separately. The single-group screen was faster on natural inputs. Neither screen avoids reading the 30.72 GB key matrix. Times are sensitive to memory pressure: during the initial separate-process 10M run, full scoring ranged from 0.91 to 84.96 seconds while other jobs ran. We added the interleaved comparison after seeing that variation. With only 12 samples per condition, these are descriptive measurements, not production latency guarantees.
 
 \section{Datasets, Parameter Scaling, Unified Sym-LoRA \& Extended Audits}
 \label{app:params}
@@ -853,6 +971,9 @@ Continual Mode (Stage~3 $= 38.5\text{k}$) & Branches & S3 Leaves & Insert S3 & $
 \section{Pure-Rust \texttt{v0.5.0} Serving Parity \& Default Hyperparameters}
 \label{app:rust}
 
+\paragraph{Reproduction boundary.}
+The historical measurements in \cref{tab:rust_parity} depend on the inputs. A separate replay reproduced all ten operator comparisons and 265/265 raw-text PolyTree rankings on CPU and Metal. On reconstructed shared indexes, dense and dual top tens matched for MultiHop, LegalBench and FiQA, but only 174/211 and 184/211 lists matched on HERB. The respective absolute nDCG differences were .00145 and .00047. An additional neural test with random token states matched 172/200 HERB lists. All 243 differing rank positions across these tests exchanged distinct IDs with identical dense keys and, where applicable, identical sparse keys. Tied keys can carry different relevance grades. Equality of scores alone does not establish equality of rankings.
+
 Offline PyTorch training exports a self-contained portable \texttt{.htmem/} bundle containing \texttt{manifest.json} (\texttt{head\_type: "polytree"} or \texttt{"cross\_attn"}), binary \texttt{index.htmm} (packed balanced tree, optional raw sparse CSR, and $O(1)$ neural weights), external \texttt{doc\_ids.json}, and an algebraically LoRA-merged HuggingFace \texttt{query\_encoder/model.safetensors} ($W_{\text{merged}} = W + \frac{\alpha}{r}BA$, zero LoRA inference overhead).
 A four-crate pure-Rust workspace (\texttt{ht-mem-core}, zero-ML-dep \texttt{ht-mem}, optional \texttt{ht-mem-candle} with fused-QKV BERT on CPU/Accelerate/Metal/CUDA, and \texttt{ht-mem-cli}) executes indexing, \texttt{e-means}, SIMD leaf scoring, and raw-text serving for \emph{both} \texttt{PolyTree-32} and \texttt{CrossAttn} with zero Python or C++/FAISS dependency.
 
@@ -866,7 +987,7 @@ A four-crate pure-Rust workspace (\texttt{ht-mem-core}, zero-ML-dep \texttt{ht-m
 
 \begin{table}[ht!]
 \centering
-\caption{Python vs.\ Pure-Rust \texttt{ht-mem v0.5.0} exact parity and wall-clock benchmarks on Apple M4 Max across core operators, 4 real corpora ($2{,}158$ queries), and live end-to-end raw-text \texttt{.htmem/} bundles ($265$ queries) for both \texttt{v5.0 PolyTree-32} and \texttt{v4.2 CrossAttn}.}
+\caption{Historical Python and Rust measurements on Apple M4 Max across four corpora ($2{,}158$ queries) and raw-text bundles ($265$ queries). The reconstructed HERB replay differs on tied keys.}
 \label{tab:rust_parity}
 \small
 \resizebox{\textwidth}{!}{%
