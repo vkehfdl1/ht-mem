@@ -1,0 +1,1096 @@
+{
+  "base_commit": "e87c9c7",
+  "epistemic_note": "Aggregate checks verify internal arithmetic of archived files only; they do not establish that training reproduces archived numbers.",
+  "coverage": {
+    "git_ls_tree_e87c9c7_count": 70,
+    "git_ls_files_count": 70,
+    "mapped_count": 70,
+    "exact_match": true,
+    "branch_only_results_count": 8
+  },
+  "runnability_counts_e87c9c7": {
+    "runnable_original_external_data": 2,
+    "archived_only": 9,
+    "reconstruction": 49,
+    "runnable_original": 10
+  },
+  "e87c9c7_files": [
+    {
+      "family": "Parity & Serving (v4.2 E2E Bundle)",
+      "datasets_splits": "MultiHop-RAG (609 docs, 265 test queries; fit/val via 85/15 split in runner)",
+      "seeds": "42 (in runner config; omitted from JSON)",
+      "scoring": "nDCG@10, MRR@10, Recall@10, AllGold@10, top1/exact-top10 parity, max score diff, latency/QPS, JSONL stream",
+      "runner_provenance": "benchmarks/verify_e2e_bundle_parity.py + ht-mem-cli search-bundle (requires external --data-root with bench_loaders.py and track2_e2e_lora/cache/multihop_rag_bge_small.npz)",
+      "runnability": "runnable_original_external_data",
+      "path": "docs/results/e2e_bundle_parity_and_bench.json",
+      "bytes": 5815,
+      "added_commit": "c922277 2026-12-08"
+    },
+    {
+      "family": "Parity & Serving (v4.2 Rust Operator & Real Corpora)",
+      "datasets_splits": "Stage 1: synthetic 640x64 (50q); Stage 2: MultiHop-RAG EG2, LegalBench EG2, HERB 38.5k BGE, FiQA BGE, 100k depth-3 scale",
+      "seeds": "Stage 1: 101/202 (in script); Stage 2: 42 (in external loaders)",
+      "scoring": "top1_match_pct, exact_topk_id_match_pct, mean_topk_set_overlap_pct, max_score_diff, nDCG@10, latency/speedup",
+      "runner_provenance": "benchmarks/verify_rust_vs_python.py + ht-mem-cli (Stage 1 self-contained; Stage 2 requires external --bench-root with track15/track11/track9 loaders)",
+      "runnability": "runnable_original_external_data",
+      "path": "docs/results/rust_v42_parity_and_bench.json",
+      "bytes": 13740,
+      "added_commit": "1f29fc5 2026-12-08"
+    },
+    {
+      "family": "Track 10 (Zero-Query LLM Synthetic Self-Training)",
+      "datasets_splits": "MultiHop-RAG (609d), NFCorpus (3,633d), HERB 38.5k (3A/3B) \u2014 synthetic zero-query + few-shot bridge",
+      "seeds": "42 (documented in TRACK10_ZERO_QUERY_SELF_TRAINING.md)",
+      "scoring": "nDCG@5/10/20/100, MRR@10, Recall@5/10/20/100, AllGold@10, synth filter pass rates",
+      "runner_provenance": "Unversioned external scripts named in doc: run_part1_generate_synth.py, run_part2_multihop_nfcorpus.py, run_part2b_fixed_schedule.py, run_part3_herb38k.py, run_part3b_herb_uniform_and_cold_scalpel.py, run_part4_fewshot_bridge.py, synth_generator.py (not in git; generated LLM synthetic queries not archived)",
+      "runnability": "archived_only",
+      "path": "docs/results/track10_zero_query_selftrain/results_track10_zero_query.json",
+      "bytes": 202832,
+      "added_commit": "65e7d08 2026-12-07"
+    },
+    {
+      "family": "Track 11 (Domain-Specific Benchmarks)",
+      "datasets_splits": "NFCorpus (3,633d, 2568/322/323), CoSQA, LegalBench-RAG, FiQA",
+      "seeds": "42 (documented in TRACK11_DOMAIN_BENCHMARKS.md)",
+      "scoring": "Frozen backbone nDCG@10 saturation audit, KURE-Sparse nDCG@10, leakage_audit",
+      "runner_provenance": "Unversioned external scripts named in doc: run_track11.py, domain_datasets.py (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track11_domain_benchmarks/audit_saturation.json",
+      "bytes": 3900,
+      "added_commit": "de7c00d 2026-12-07"
+    },
+    {
+      "family": "Track 11 (Domain-Specific Benchmarks)",
+      "datasets_splits": "NFCorpus (3,633d), LegalBench-RAG (18,278d), CoSQA, FiQA (57,638d) \u2014 EG2 main, BGE secondary, few-shot",
+      "seeds": "42 (documented)",
+      "scoring": "nDCG@5/10/20/100, MRR@10, Recall@5/10/20/100, saturation_audit",
+      "runner_provenance": "Unversioned external scripts named in doc: run_track11.py, domain_datasets.py, models_v41.py (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track11_domain_benchmarks/results_track11_domains.json",
+      "bytes": 102576,
+      "added_commit": "de7c00d 2026-12-07"
+    },
+    {
+      "family": "Track 12 (Symmetric Full-Reindex LoRA Showdown)",
+      "datasets_splits": "MultiHop-RAG val pilot (132 val queries, bge-small)",
+      "seeds": "42 (in JSON)",
+      "scoring": "val nDCG@10 hyperparameter selection (Top3 vs All12)",
+      "runner_provenance": "Unversioned external script named in doc: run_pilot_val_tuning.py (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track12_symmetric_lora_showdown/pilot_val_tuning.json",
+      "bytes": 8697,
+      "added_commit": "0c74e87 2026-12-07"
+    },
+    {
+      "family": "Track 12 (Symmetric Full-Reindex LoRA Showdown)",
+      "datasets_splits": "MultiHop-RAG (609d, 750/132/265), HippoCamp (1,532d), HERB 3A, HERB 3B (bge-small)",
+      "seeds": "42 (in JSON)",
+      "scoring": "nDCG@5/10/20/100, MRR@10, Recall@5/10/20/100, AllGold@10, re-embed time",
+      "runner_provenance": "Unversioned external scripts named in doc: run_part_a_bge_showdown.py, bge_symmetric_lora.py (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track12_symmetric_lora_showdown/results_part_a_bge.json",
+      "bytes": 33951,
+      "added_commit": "0c74e87 2026-12-07"
+    },
+    {
+      "family": "Track 12 (Symmetric Full-Reindex LoRA Showdown)",
+      "datasets_splits": "MultiHop-RAG (609d, 750/132/265), HippoCamp (1,532d) (EmbeddingGemma-2 271M)",
+      "seeds": "42 (in JSON)",
+      "scoring": "nDCG@5/10/20/100, MRR@10, Recall@5/10/20/100, AllGold@10, re-embed time",
+      "runner_provenance": "Unversioned external scripts named in doc: run_part_b_gemma2_showdown.py, gemma2_symmetric_lora.py (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track12_symmetric_lora_showdown/results_part_b_gemma2.json",
+      "bytes": 24038,
+      "added_commit": "0c74e87 2026-12-07"
+    },
+    {
+      "family": "Track 12 (Symmetric Full-Reindex LoRA Showdown)",
+      "datasets_splits": "MultiHop-RAG (609d, 750/132/265, bge-small synergy runs)",
+      "seeds": "42 (in JSON)",
+      "scoring": "nDCG@5/10/20/100, MRR@10, Recall@5/10/20/100, AllGold@10",
+      "runner_provenance": "Unversioned external script named in doc: run_part_c_synergy.py (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track12_symmetric_lora_showdown/results_part_c_synergy.json",
+      "bytes": 10879,
+      "added_commit": "0c74e87 2026-12-07"
+    },
+    {
+      "family": "Track 12 (Symmetric Full-Reindex LoRA Showdown \u2014 Combined)",
+      "datasets_splits": "Exact aggregation of pilot_val_tuning + part_a_bge + part_b_gemma2 + part_c_synergy",
+      "seeds": "42 (in JSON)",
+      "scoring": "Same as 4 component Track 12 JSONs",
+      "runner_provenance": "Unversioned Track 12 aggregator over the 4 part JSONs (exact equality verified)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track12_symmetric_lora_showdown/results_track12_showdown.json",
+      "bytes": 82576,
+      "added_commit": "0c74e87 2026-12-07"
+    },
+    {
+      "family": "Track 13 (LLM-Free Pure-Document Cold-Start Self-Training)",
+      "datasets_splits": "MultiHop-RAG (gemma2/bge), LegalBench-RAG (gemma2), CoSQA (gemma2), HERB 38.5k (bge) + few-shot bridge",
+      "seeds": "42 (in JSON protocol)",
+      "scoring": "nDCG@5/10/20/100, MRR@10, Recall@5/10/20/100, AllGold@10, informative_frac hygiene gate",
+      "runner_provenance": "Unversioned external scripts named in doc: run_part1_p0_and_day0.py, run_part2_fewshot_bridge.py, pure_doc_crops.py, compile_results.py (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track13_pure_doc_coldstart/results_track13_pure_doc.json",
+      "bytes": 285798,
+      "added_commit": "7ad27d7 2026-12-08"
+    },
+    {
+      "family": "Track 14 (ICML Competitors 5-Seed)",
+      "datasets_splits": "MultiHop-RAG (bge/gemma2; 609d, 750/132/265), HERB 3A (bge; 38,540d, 514/90/211)",
+      "seeds": "[42, 43, 44, 45, 46] (in JSON meta)",
+      "scoring": "nDCG@10, MRR@10, Recall@10, Recall@20, AllGold@10 (5-seed mean/std ddof=1 + paired bootstrap)",
+      "runner_provenance": "Unversioned external scripts named in doc: run_part_b_5seed_competitors.py, t14_baselines.py, t14_common.py (not in git; ReTreever helper in benchmarks/retreever_baseline.py)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track14_limit_and_icml_scale/results_track14_5seed_competitors.json",
+      "bytes": 106382,
+      "added_commit": "1d2f913 2026-12-08"
+    },
+    {
+      "family": "Track 14 (LIMIT Rank-Barrier Experiment)",
+      "datasets_splits": "orionweller/LIMIT-small (46d) and LIMIT-full (50,000d), 150 test queries, bge-small & gemma2",
+      "seeds": "42 (in JSON meta)",
+      "scoring": "nDCG@10, MRR@10, Recall@2/5/10/20/100, AllGold@10",
+      "runner_provenance": "Unversioned external script named in doc: run_part_a_limit.py (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track14_limit_and_icml_scale/results_track14_limit.json",
+      "bytes": 294672,
+      "added_commit": "1d2f913 2026-12-08"
+    },
+    {
+      "family": "Track 14 (MS MARCO 300k Scale vs FAISS)",
+      "datasets_splits": "MS MARCO 300k subset (n_docs=300,000, fit=2000, val=300, dev=1000, DL19=43, bge-small)",
+      "seeds": "42 (in JSON meta)",
+      "scoring": "nDCG@10, MRR@10, Recall@10/20/100, AllGold@10, RAM MB, build_s, latency, significance",
+      "runner_provenance": "Unversioned external script named in doc: run_part_c_msmarco_scale.py (not in git; ran on Slurm gpu01 RTX PRO 6000)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track14_limit_and_icml_scale/results_track14_msmarco_scale.json",
+      "bytes": 20048,
+      "added_commit": "1d2f913 2026-12-08"
+    },
+    {
+      "family": "Track 15 (Meta FAIR e-means API & Root Micro-Benchmark)",
+      "datasets_splits": "MultiHop-RAG EG2, LegalBench EG2, HERB 38.5k BGE, FiQA BGE (root-level CPU 4t M4 Max)",
+      "seeds": "42 (documented in TRACK15_EMEANS_BENCHMARK.md; omitted from JSON)",
+      "scoring": "faiss_version API probe, root clustering time_s, MSE, balance/fill stats",
+      "runner_provenance": "Unversioned external script named in doc: run_part_0_api_micro.py, emeans_partitioners.py (doc links to docs/results/track15_emeans_benchmark/*.py are dead \u2014 scripts not committed)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track15_emeans_benchmark/results_part_0_api_micro.json",
+      "bytes": 14239,
+      "added_commit": "cbb932f 2026-12-08"
+    },
+    {
+      "family": "Track 15 (e-means vs Balanced K-Means on RAG Corpora)",
+      "datasets_splits": "Cold: MultiHop EG2, LegalBench EG2, HERB 38.5k BGE, FiQA BGE; TextE2E: MultiHop EG2, LegalBench EG2, HERB 3A/3B BGE",
+      "seeds": "42 (in JSON meta)",
+      "scoring": "nDCG@5/10/20/100, MRR@10, Recall@5/10/20/100, AllGold@10, build_s, fill/balance",
+      "runner_provenance": "Unversioned external script named in doc: run_part_a_rag_corpora.py (not in git; also imported by benchmarks/verify_rust_vs_python.py Stage 2!)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track15_emeans_benchmark/results_part_a_rag_corpora.json",
+      "bytes": 181359,
+      "added_commit": "cbb932f 2026-12-08"
+    },
+    {
+      "family": "Track 15 (e-means 300k & 1M MS MARCO Scale on gpu01)",
+      "datasets_splits": "MS MARCO 300k & 1M (dev=1000, DL19=43), flat k=36/1024 + depth-3 + tiered builder verification",
+      "seeds": "42 (in JSON meta)",
+      "scoring": "nDCG@10/20/100, MRR@10, Recall@10/20/100, AllGold@10, GPU/CPU clustering time, MSE",
+      "runner_provenance": "Unversioned external scripts named in doc: run_part_b_scale_gpu01.py, run_part_b_tiered_verify.py (not in git; RTX PRO 6000 Blackwell)",
+      "runnability": "archived_only",
+      "path": "docs/results/track15_emeans_benchmark/results_part_b_scale_gpu01.json",
+      "bytes": 144526,
+      "added_commit": "cbb932f 2026-12-08"
+    },
+    {
+      "family": "Track 16 (ICML Strengthening \u2014 LIMIT Pure-Dense Beam Sweep)",
+      "datasets_splits": "LIMIT-full (50,000d) & LIMIT-small (46d), 150 test queries, bge-small pure-dense",
+      "seeds": "42 (in JSON meta)",
+      "scoring": "nDCG@10, MRR@10, Recall@2/5/10/20/100, AllGold@10, active %, bootstrap n_boot",
+      "runner_provenance": "Unversioned external Track 16 Slurm script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track16_icml_strengthening/results_exp1_limit_beam_sweep.json",
+      "bytes": 281125,
+      "added_commit": "dfa4b11 2026-12-08"
+    },
+    {
+      "family": "Track 16 (ICML Strengthening \u2014 HERB T1->T2->T3 Continual Stream)",
+      "datasets_splits": "HERB 3-stage continual stream (17,956 -> 38,540 docs, zero retrain after T1, bge-small pure-dense)",
+      "seeds": "[42, 43, 44, 45, 46] (in JSON meta)",
+      "scoring": "nDCG@10, MRR@10, Recall@10, Recall@20 (5-seed mean/std ddof=1 + stage-3 significance)",
+      "runner_provenance": "Unversioned external Track 16 Slurm script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track16_icml_strengthening/results_exp2_herb_continual_stream.json",
+      "bytes": 48058,
+      "added_commit": "dfa4b11 2026-12-08"
+    },
+    {
+      "family": "Track 16 (ICML Strengthening \u2014 v4.2 5-Seed Unification)",
+      "datasets_splits": "HERB 3A (38,540d, 514/90/211), MultiHop-RAG (609d, 750/132/265), bge-small",
+      "seeds": "[42, 43, 44, 45, 46] (in JSON meta)",
+      "scoring": "nDCG@10, MRR@10, Recall@10, Recall@20, AllGold@10 (5-seed mean/std ddof=1 + bootstrap)",
+      "runner_provenance": "Unversioned external Track 16 Slurm script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track16_icml_strengthening/results_exp3_v42_5seed_unification.json",
+      "bytes": 76344,
+      "added_commit": "dfa4b11 2026-12-08"
+    },
+    {
+      "family": "Track 17 (Fair Killer-Baseline Audit v4.2.1)",
+      "datasets_splits": "HERB 3A (38,540d, 514/90/211), MultiHop-RAG (609d, 750/132/265), bge-small",
+      "seeds": "[42, 43, 44, 45, 46] (in JSON meta)",
+      "scoring": "nDCG@10, MRR@10, Recall@10, Recall@20, AllGold@10, CPU 4t bs=1 latency (5-seed ddof=1 + bootstrap)",
+      "runner_provenance": "Unversioned external Track 17 fair-audit script (not in git; distinct from branch-only benchmarks/run_track17_phase1.py on origin/exp/track17-academic-validation)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track17_fair_audit/results_suite_a_5seed_killer_baselines.json",
+      "bytes": 121438,
+      "added_commit": "9ca9202 2026-12-10"
+    },
+    {
+      "family": "Track 17 (Fair Killer-Baseline Audit v4.2.1)",
+      "datasets_splits": "HERB T1->T2->T3 continual stream (17,956 -> 38,540 docs, bge-small pure-dense)",
+      "seeds": "[42, 43, 44, 45, 46] (in JSON meta)",
+      "scoring": "nDCG@10, MRR@10, Recall@10, Recall@20, drift, CPU 4t latency (5-seed ddof=1 + significance)",
+      "runner_provenance": "Unversioned external Track 17 fair-audit script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track17_fair_audit/results_suite_b_continual_fair.json",
+      "bytes": 65087,
+      "added_commit": "9ca9202 2026-12-10"
+    },
+    {
+      "family": "Track 17 (Fair Killer-Baseline Audit v4.2.1)",
+      "datasets_splits": "MultiHop-RAG (609d), HippoCamp (1,532d), HERB 3A, HERB 3B (bge-small)",
+      "seeds": "[42, 43, 44] (in JSON meta)",
+      "scoring": "nDCG@10, MRR@10, Recall@10, Recall@20, AllGold@10 (3-seed ddof=1)",
+      "runner_provenance": "Unversioned external Track 17 fair-audit script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track17_fair_audit/results_suite_c_symlora_v421.json",
+      "bytes": 22095,
+      "added_commit": "9ca9202 2026-12-10"
+    },
+    {
+      "family": "Track 17 (Fair Killer-Baseline Audit v4.2.1)",
+      "datasets_splits": "NFCorpus (3,633d), LegalBench-RAG (18,278d), CoSQA, CoSQA-dedup-unique, FiQA (57,638d), EG2 + KURE",
+      "seeds": "42 (in JSON meta)",
+      "scoring": "nDCG@10, MRR@10, Recall@2/5/10/20/100, AllGold@10, CPU 4t bs=1 latency",
+      "runner_provenance": "Unversioned external Track 17 fair-audit script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track17_fair_audit/results_suite_d_domains_fair.json",
+      "bytes": 103552,
+      "added_commit": "9ca9202 2026-12-10"
+    },
+    {
+      "family": "Track 17 (Fair Killer-Baseline Audit v4.2.1)",
+      "datasets_splits": "LIMIT-full (50,000d, 150 test queries), d=128 & d=384, split_seed=42, bge-small pure-dense unmasked",
+      "seeds": "[42, 43, 44] (split_seed=42, in JSON meta)",
+      "scoring": "nDCG@10, MRR@10, Recall@2, Recall@10 (3-seed ddof=1)",
+      "runner_provenance": "Unversioned external Track 17 fair-audit script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track17_fair_audit/results_suite_e_limit_3seed_unmasked.json",
+      "bytes": 65362,
+      "added_commit": "9ca9202 2026-12-10"
+    },
+    {
+      "family": "Track 19A (Unified v5.0 PolyTree-32 + HNSW-Poly32)",
+      "datasets_splits": "HERB T1->T2->T3 continual stream (17,956 -> 38,540 docs, bge-small, zero retrain after T1)",
+      "seeds": "[42, 43, 44, 45, 46] (in JSON meta)",
+      "scoring": "nDCG@10, MRR@10, Recall@10, Recall@20, drift, latency (5-seed ddof=1 + stage-3 significance)",
+      "runner_provenance": "Unversioned external Track 19A script (not in git; v5.0 PolyTree-32 + HNSWMultiViewIndex live in src/ht_mem/)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track19_v50_unified/results_t19a_continual_5seed.json",
+      "bytes": 249697,
+      "added_commit": "e4426a8 2026-12-11"
+    },
+    {
+      "family": "Track 19A (Unified v5.0 PolyTree-32 + HNSW-Poly32)",
+      "datasets_splits": "HERB 3A (38,540d, 514/90/211), MultiHop-RAG (609d, 750/132/265), bge-small",
+      "seeds": "[42, 43, 44, 45, 46] (in JSON meta)",
+      "scoring": "nDCG@10, MRR@10, Recall@10, Recall@20, AllGold@10, latency (5-seed ddof=1 + bootstrap)",
+      "runner_provenance": "Unversioned external Track 19A script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track19_v50_unified/results_t19a_herb3a_multihop_5seed.json",
+      "bytes": 487132,
+      "added_commit": "e4426a8 2026-12-11"
+    },
+    {
+      "family": "Track 19A (Unified v5.0 Rust E2E PolyTree-32 Bundle Parity)",
+      "datasets_splits": "MultiHop-RAG (609d, 265 test queries, bge-small, PolyTree-32 head)",
+      "seeds": "42 (in JSON meta)",
+      "scoring": "nDCG@10, MRR@10, Recall@10, AllGold@10, top1/exact-top10 parity, max_score_diff, CPU/Metal latency & QPS, JSONL stream",
+      "runner_provenance": "Unversioned Track 19A PolyTree variant of benchmarks/verify_e2e_bundle_parity.py + ht-mem-cli v0.5.0 (note: committed verify_e2e_bundle_parity.py defaults to v4.2 config/8 epochs without PolyTree metadata schema)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track19_v50_unified/results_t19a_rust_e2e_polytree.json",
+      "bytes": 10271,
+      "added_commit": "e4426a8 2026-12-11"
+    },
+    {
+      "family": "Track 19A (Unified v5.0 PolyTree-32 + HNSW-Poly32)",
+      "datasets_splits": "MultiHop-RAG (609d), HippoCamp (1,532d), HERB 3A, HERB 3B (bge-small)",
+      "seeds": "[42, 43, 44] (in JSON meta)",
+      "scoring": "nDCG@10, MRR@10, Recall@10, Recall@20, AllGold@10 (3-seed ddof=1)",
+      "runner_provenance": "Unversioned external Track 19A script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track19_v50_unified/results_t19a_symlora_3seed.json",
+      "bytes": 101578,
+      "added_commit": "e4426a8 2026-12-11"
+    },
+    {
+      "family": "Track 19B (Unified v5.0 Specialist Domains)",
+      "datasets_splits": "NFCorpus (3,633d), CoSQA-dedup-unique, FiQA (57,638d), EG2 + KURE",
+      "seeds": "42 (in JSON meta)",
+      "scoring": "nDCG@10, MRR@10, Recall@2/5/10/20/100, AllGold@10, CPU 4t bs=1 latency",
+      "runner_provenance": "Unversioned external Track 19B Slurm script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track19_v50_unified/results_t19b_domains_fair.json",
+      "bytes": 140369,
+      "added_commit": "e4426a8 2026-12-11"
+    },
+    {
+      "family": "Track 19B (Unified v5.0 LegalBench-RAG 3-Seed)",
+      "datasets_splits": "LegalBench-RAG (18,278d, fit=3621, val=517, test=1034, EG2 + KURE)",
+      "seeds": "[42, 43, 44] (in JSON meta)",
+      "scoring": "nDCG@10, MRR@10, Recall@2/5/10/20/100, AllGold@10 (raw per_seed + 3-seed ddof=1 + significance)",
+      "runner_provenance": "Unversioned external Track 19B Slurm script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track19_v50_unified/results_t19b_legalbench_3seed.json",
+      "bytes": 262604,
+      "added_commit": "e4426a8 2026-12-11"
+    },
+    {
+      "family": "Track 19B (Unified v5.0 LIMIT-full d=128 3-Seed)",
+      "datasets_splits": "LIMIT-full (50,000d, 150 test queries, d=128, split_seed=42, bge-small pure-dense)",
+      "seeds": "[42, 43, 44] (split_seed=42, in JSON meta)",
+      "scoring": "nDCG@10, MRR@10, Recall@2, Recall@10, beam sweep + HNSW-Poly32 (3-seed ddof=1)",
+      "runner_provenance": "Unversioned external Track 19B Slurm script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track19_v50_unified/results_t19b_limit128_3seed.json",
+      "bytes": 44631,
+      "added_commit": "e4426a8 2026-12-11"
+    },
+    {
+      "family": "Track 19B (Unified v5.0 HotpotQA 200k Scale Crossover)",
+      "datasets_splits": "BeIR/HotpotQA 200k subset (200,000d, fit=3000, val=400, test=1000, sup-simcse-bert-base-uncased 768d)",
+      "seeds": "[42, 43, 44] (in JSON meta)",
+      "scoring": "nDCG@10, MRR@10, Recall@2/5/10/20/100, AllGold@10, latency (raw per_seed + 3-seed ddof=1 + significance)",
+      "runner_provenance": "Unversioned external Track 19B Slurm script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track19_v50_unified/results_t19b_scale200k_crossover.json",
+      "bytes": 355172,
+      "added_commit": "e4426a8 2026-12-11"
+    },
+    {
+      "family": "Track 1 (v4.0 1M Scaling)",
+      "datasets_splits": "Real 38.5k HERB / 115.8k real corpus + synthetic manifold up to 1,000,000 docs (384d)",
+      "seeds": "42 (documented in HT_MEM_BENCHMARK_REPORT.md; omitted from JSON)",
+      "scoring": "median_nn_cos, build_s, RAM MB, active %, CPU 1q latency, recall@10 vs full scan",
+      "runner_provenance": "Unversioned external Track 1 script (not in git; partial FiQA L=3 overlap in benchmarks/run_v4_benchmark.py)",
+      "runnability": "archived_only",
+      "path": "docs/results/track1_1m_scaling.json",
+      "bytes": 8501,
+      "added_commit": "f1ab3dd 2026-12-07"
+    },
+    {
+      "family": "Track 1 (v4.0 Zero-Label Cold Tree)",
+      "datasets_splits": "MultiHop-RAG, HippoCamp, HERB 38.5k, BEIR SciFact (val/test splits per HT_MEM_BENCHMARK_REPORT.md)",
+      "seeds": "42 (documented; omitted from JSON)",
+      "scoring": "nDCG@5/10/20/100, MRR@10, Recall@5/10/20/100, AllGold@10, active %, latency",
+      "runner_provenance": "Unversioned external Track 1 script (not in git; covers removed Hopfield/exact-delta v4.0 ablations)",
+      "runnability": "archived_only",
+      "path": "docs/results/track1_zero_label_v4.json",
+      "bytes": 16344,
+      "added_commit": "f1ab3dd 2026-12-07"
+    },
+    {
+      "family": "Track 21 (Frozen-Key Capacity LP Audit)",
+      "datasets_splits": "orionweller/LIMIT-small rev 956e57a6 (46 docs, 1,000 queries; BGE-small rev 5c38ec7c PCA d=4,8,16)",
+      "seeds": "[42, 43, 44] (bisection permutations b=2,4,8)",
+      "scoring": "Per-query LP feasibility margins (circle4_gap + 30 flat/bisected columns)",
+      "runner_provenance": "benchmarks/limit_capacity.py (pinned HF dataset & model revisions)",
+      "runnability": "runnable_original",
+      "path": "docs/results/track21/limit.csv",
+      "bytes": 580092,
+      "added_commit": "3256776 2026-12-12"
+    },
+    {
+      "family": "Track 21 (Frozen-Key Capacity LP Audit)",
+      "datasets_splits": "orionweller/LIMIT-small rev 956e57a6 (46 docs, 1,000 queries)",
+      "seeds": "[42, 43, 44]",
+      "scoring": "min_circle_gap, strictly_realizable counts (>1e-7) over 31 columns (exact aggregate of limit.csv)",
+      "runner_provenance": "benchmarks/limit_capacity.py (pinned HF dataset & model revisions)",
+      "runnability": "runnable_original",
+      "path": "docs/results/track21/limit.json",
+      "bytes": 954,
+      "added_commit": "3256776 2026-12-12"
+    },
+    {
+      "family": "Track 21 (Certified PolyScreen BEIR Audit)",
+      "datasets_splits": "BeIR/nfcorpus rev b5026a0e + qrels rev a451b3b2 (3,633 docs, 2,586 train, 4 removed, 323 test)",
+      "seeds": "42",
+      "scoring": "Per-query radius, width, max_lift, candidates, radius_candidates, tree_active_pct, full/screen/mean/fixed16/tree nDCG@10 + exact + overlap",
+      "runner_provenance": "benchmarks/run_track21.py (pinned HF dataset & model revisions)",
+      "runnability": "runnable_original",
+      "path": "docs/results/track21/nfcorpus-42.csv",
+      "bytes": 63482,
+      "added_commit": "976f300 2026-12-12"
+    },
+    {
+      "family": "Track 21 (Certified PolyScreen BEIR Audit)",
+      "datasets_splits": "BeIR/nfcorpus rev b5026a0e + qrels rev a451b3b2 (3,633 docs, 2,586 train, 4 removed, 323 test)",
+      "seeds": "43",
+      "scoring": "Per-query PolyScreen bound & ranking audit metrics",
+      "runner_provenance": "benchmarks/run_track21.py (pinned HF dataset & model revisions)",
+      "runnability": "runnable_original",
+      "path": "docs/results/track21/nfcorpus-43.csv",
+      "bytes": 63766,
+      "added_commit": "976f300 2026-12-12"
+    },
+    {
+      "family": "Track 21 (Certified PolyScreen BEIR Audit)",
+      "datasets_splits": "BeIR/nfcorpus rev b5026a0e + qrels rev a451b3b2 (3,633 docs, 2,586 train, 4 removed, 323 test)",
+      "seeds": "44",
+      "scoring": "Per-query PolyScreen bound & ranking audit metrics",
+      "runner_provenance": "benchmarks/run_track21.py (pinned HF dataset & model revisions)",
+      "runnability": "runnable_original",
+      "path": "docs/results/track21/nfcorpus-44.csv",
+      "bytes": 63546,
+      "added_commit": "976f300 2026-12-12"
+    },
+    {
+      "family": "Track 21 (Certified PolyScreen BEIR Audit)",
+      "datasets_splits": "BeIR/nfcorpus rev b5026a0e + qrels rev a451b3b2 (3,633 docs, 2,586 train, 4 removed, 323 test)",
+      "seeds": "[42, 43, 44] (bootstrap rng seed 2026)",
+      "scoring": "3-seed means, p95/max candidates, paired bootstrap 95% CIs (exact aggregate of nfcorpus-{42,43,44}.csv)",
+      "runner_provenance": "benchmarks/run_track21.py (pinned HF dataset & model revisions)",
+      "runnability": "runnable_original",
+      "path": "docs/results/track21/nfcorpus.json",
+      "bytes": 1522,
+      "added_commit": "976f300 2026-12-12"
+    },
+    {
+      "family": "Track 21 (Certified PolyScreen BEIR Audit)",
+      "datasets_splits": "BeIR/scifact rev b3b53356 + qrels rev 2938d17d (5,183 docs, 807 train, 2 removed, 300 test)",
+      "seeds": "42",
+      "scoring": "Per-query radius, width, max_lift, candidates, radius_candidates, tree_active_pct, full/screen/mean/fixed16/tree nDCG@10 + exact + overlap",
+      "runner_provenance": "benchmarks/run_track21.py (pinned HF dataset & model revisions)",
+      "runnability": "runnable_original",
+      "path": "docs/results/track21/scifact-42.csv",
+      "bytes": 47720,
+      "added_commit": "976f300 2026-12-12"
+    },
+    {
+      "family": "Track 21 (Certified PolyScreen BEIR Audit)",
+      "datasets_splits": "BeIR/scifact rev b3b53356 + qrels rev 2938d17d (5,183 docs, 807 train, 2 removed, 300 test)",
+      "seeds": "43",
+      "scoring": "Per-query PolyScreen bound & ranking audit metrics",
+      "runner_provenance": "benchmarks/run_track21.py (pinned HF dataset & model revisions)",
+      "runnability": "runnable_original",
+      "path": "docs/results/track21/scifact-43.csv",
+      "bytes": 47686,
+      "added_commit": "976f300 2026-12-12"
+    },
+    {
+      "family": "Track 21 (Certified PolyScreen BEIR Audit)",
+      "datasets_splits": "BeIR/scifact rev b3b53356 + qrels rev 2938d17d (5,183 docs, 807 train, 2 removed, 300 test)",
+      "seeds": "44",
+      "scoring": "Per-query PolyScreen bound & ranking audit metrics",
+      "runner_provenance": "benchmarks/run_track21.py (pinned HF dataset & model revisions)",
+      "runnability": "runnable_original",
+      "path": "docs/results/track21/scifact-44.csv",
+      "bytes": 48182,
+      "added_commit": "976f300 2026-12-12"
+    },
+    {
+      "family": "Track 21 (Certified PolyScreen BEIR Audit)",
+      "datasets_splits": "BeIR/scifact rev b3b53356 + qrels rev 2938d17d (5,183 docs, 807 train, 2 removed, 300 test)",
+      "seeds": "[42, 43, 44] (bootstrap rng seed 2026)",
+      "scoring": "3-seed means, p95/max candidates, paired bootstrap 95% CIs (exact aggregate of scifact-{42,43,44}.csv)",
+      "runner_provenance": "benchmarks/run_track21.py (pinned HF dataset & model revisions)",
+      "runnability": "runnable_original",
+      "path": "docs/results/track21/scifact.json",
+      "bytes": 1472,
+      "added_commit": "976f300 2026-12-12"
+    },
+    {
+      "family": "Track 2 (v3/v4.0 TextE2E Component Ablations)",
+      "datasets_splits": "MultiHop-RAG, HippoCamp, HERB 3A (cross-product), HERB 3B (intra-corpus)",
+      "seeds": "42 (documented; omitted from JSON)",
+      "scoring": "nDCG@5/10/20/100, MRR@10, Recall@5/10/20/100, AllGold@10",
+      "runner_provenance": "Unversioned external Track 2 script (not in git; benchmarks/run_v4_benchmark.py reproduces subset with external --data-root)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track2_ablations.json",
+      "bytes": 11160,
+      "added_commit": "f1ab3dd 2026-12-07"
+    },
+    {
+      "family": "Track 2 (v3 Final TextE2E 1h/2h)",
+      "datasets_splits": "MultiHop-RAG, HippoCamp, HERB 3A, HERB 3B",
+      "seeds": "42 (documented; omitted from JSON)",
+      "scoring": "nDCG@5/10/20/100, MRR@10, Recall@5/10/20/100, AllGold@10",
+      "runner_provenance": "Unversioned external Track 2 v3 script (not in git; legacy v3 head naming)",
+      "runnability": "archived_only",
+      "path": "docs/results/track2_texte2e_v3_final.json",
+      "bytes": 5682,
+      "added_commit": "f1ab3dd 2026-12-07"
+    },
+    {
+      "family": "Track 3 (v3 VectorE2E / Hopfield / Exact-Delta Ablation Log)",
+      "datasets_splits": "MultiHop-RAG (609d, 750/132/265), HippoCamp (1,532d, 346/60/174), HERB 3B (38,540d, 485/85/245), SciFact (5,183d, 686/121/300)",
+      "seeds": "42 (documented in HT_MEM_BENCHMARK_REPORT.md)",
+      "scoring": "nDCG@10, MRR@10, Recall@10/20, AllGold@10, active %, latency",
+      "runner_provenance": "Unversioned external Track 3 script (removed VectorE2E/Hopfield/exact-delta prototypes; commit dec1269 removed code)",
+      "runnability": "archived_only",
+      "path": "docs/results/track3_v3_ablation.txt",
+      "bytes": 9214,
+      "added_commit": "f1ab3dd 2026-12-07"
+    },
+    {
+      "family": "Track 4 (Sparse/Hybrid KURE-Sparse-nano HERB seed 77)",
+      "datasets_splits": "HERB 38.5k (intra-corpus split, seed 77)",
+      "seeds": "77 (in filename/doc; omitted from JSON)",
+      "scoring": "nDCG@10, MRR@10, Recall@10, Recall@20",
+      "runner_provenance": "Unversioned external Track 4 script (not in git; SparseHTMem/HybridHTMemEngine exist in src/ht_mem/sparse_ht_mem.py)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track4_kure_herb_seed77.json",
+      "bytes": 4034,
+      "added_commit": "f1ab3dd 2026-12-07"
+    },
+    {
+      "family": "Track 4 (Sparse/Hybrid KURE-Sparse-nano 4 Corpora)",
+      "datasets_splits": "MultiHop-RAG, HippoCamp, HERB 3A/3B, SciFact",
+      "seeds": "42 (documented; omitted from JSON)",
+      "scoring": "nDCG@10, MRR@10, Recall@10, Recall@20, AllGold@10",
+      "runner_provenance": "Unversioned external Track 4 script (not in git; SparseHTMem/HybridHTMemEngine exist in src/ht_mem/sparse_ht_mem.py)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track4_kure_sparse_all4.json",
+      "bytes": 18722,
+      "added_commit": "f1ab3dd 2026-12-07"
+    },
+    {
+      "family": "Track 4 (Sparse/Hybrid SPLADE-v3 4 Corpora)",
+      "datasets_splits": "MultiHop-RAG, HippoCamp, HERB 3A/3B, SciFact",
+      "seeds": "42 (documented; omitted from JSON)",
+      "scoring": "nDCG@10, MRR@10, Recall@10, Recall@20, AllGold@10",
+      "runner_provenance": "Unversioned external Track 4 script (not in git; requires gated naver/splade-v3 + SparseHTMem)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track4_spladev3_all4.json",
+      "bytes": 16018,
+      "added_commit": "f1ab3dd 2026-12-07"
+    },
+    {
+      "family": "Track 5 (Tree Geometry & K-Means Pathology)",
+      "datasets_splits": "MultiHop-RAG (609d), HippoCamp (1,532d), SciFact (5,183d), HERB intra (38.5k), FiQA (57.6k)",
+      "seeds": "42 (documented in TRACK5_TREE_GEOMETRY_AND_KMEANS.md)",
+      "scoring": "nDCG@5/10/20/100, MRR@10, Recall@5/10/20/100, AllGold@10, tree health, failure decomposition",
+      "runner_provenance": "Unversioned external Track 5 script (not in git; docs/TRACK5_TREE_GEOMETRY_AND_KMEANS.md notes scripts lived alongside results outside repo)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track5_kmeans_geometry/part_a_failure_decomp.json",
+      "bytes": 70569,
+      "added_commit": "1e4e75d 2026-12-07"
+    },
+    {
+      "family": "Track 5 (Tree Geometry & K-Means Pathology)",
+      "datasets_splits": "SciFact (5,183d), HERB intra (38.5k), FiQA (57.6k)",
+      "seeds": "42 (documented)",
+      "scoring": "nDCG@5/10/20/100, MRR@10, Recall@5/10/20/100, AllGold@10, active %, latency",
+      "runner_provenance": "Unversioned external Track 5 script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track5_kmeans_geometry/part_b_cold_sweep.json",
+      "bytes": 91027,
+      "added_commit": "1e4e75d 2026-12-07"
+    },
+    {
+      "family": "Track 5 (Tree Geometry & K-Means Pathology)",
+      "datasets_splits": "SciFact (5,183d), HERB intra (38.5k)",
+      "seeds": "42 (documented)",
+      "scoring": "nDCG@5/10/20/100, MRR@10, Recall@5/10/20/100, AllGold@10",
+      "runner_provenance": "Unversioned external Track 5 script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track5_kmeans_geometry/part_b_e2e_geometry.json",
+      "bytes": 116106,
+      "added_commit": "1e4e75d 2026-12-07"
+    },
+    {
+      "family": "Track 5 (Tree Geometry & K-Means Pathology)",
+      "datasets_splits": "FiQA (57,638 docs)",
+      "seeds": "42 (documented)",
+      "scoring": "nDCG@5/10/20/100, MRR@10, Recall@5/10/20/100, AllGold@10, fill_ratio_pct, overlap_factor",
+      "runner_provenance": "Unversioned external Track 5 script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track5_kmeans_geometry/part_c_fiqa_soft_bal.json",
+      "bytes": 32837,
+      "added_commit": "1e4e75d 2026-12-07"
+    },
+    {
+      "family": "Track 5 (Tree Geometry & K-Means Pathology)",
+      "datasets_splits": "SciFact L48, HERB L48/L96, FiQA L48/L96",
+      "seeds": "42 (documented)",
+      "scoring": "nDCG@5/10/20/100, MRR@10, Recall@5/10/20/100, AllGold@10 (cold & E2E)",
+      "runner_provenance": "Unversioned external Track 5 script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track5_kmeans_geometry/part_c_fix1_fix2.json",
+      "bytes": 418791,
+      "added_commit": "1e4e75d 2026-12-07"
+    },
+    {
+      "family": "Track 5 (Tree Geometry & K-Means Pathology)",
+      "datasets_splits": "HERB 22 old products -> 8 new products (product_sequential & fully_shuffled streams)",
+      "seeds": "42 (documented)",
+      "scoring": "nDCG@5/10/20/100, MRR@10, Recall@5/10/20/100, AllGold@10, ann_at_10_pct, drift/decomp",
+      "runner_provenance": "Unversioned external Track 5 script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track5_kmeans_geometry/part_c_fix3_drift.json",
+      "bytes": 107969,
+      "added_commit": "1e4e75d 2026-12-07"
+    },
+    {
+      "family": "Track 6 (EmbeddingGemma-2 & Hardware Profile)",
+      "datasets_splits": "MultiHop-RAG (609d, 750/132/265), HippoCamp (1,532d, 346/60/174), SciFact (5,183d)",
+      "seeds": "42 (documented in TRACK6_EMBEDDINGGEMMA2_AND_HARDWARE.md)",
+      "scoring": "nDCG@10, MRR@10, Recall@10/20/100, AllGold@10, bf16 vs fp32 cosine & nDCG parity",
+      "runner_provenance": "Unversioned external scripts named in doc: run_part_a_inspect_and_cache.py, data_gemma2.py, gemma2_backbone.py (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track6_embeddinggemma2_texte2e/results_part_a.json",
+      "bytes": 7124,
+      "added_commit": "8469ba0 2026-12-07"
+    },
+    {
+      "family": "Track 6 (EmbeddingGemma-2 & Hardware Profile)",
+      "datasets_splits": "MultiHop-RAG (609d, 750/132/265), HippoCamp (1,532d), SciFact (5,183d)",
+      "seeds": "42 (documented)",
+      "scoring": "nDCG@5/10/20/100, MRR@10, Recall@5/10/20/100, AllGold@10 (L2 r12, fp32 vs bf16, ablations)",
+      "runner_provenance": "Unversioned external scripts named in doc: run_part_b_benchmarks.py, texte2e_runner.py (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track6_embeddinggemma2_texte2e/results_part_b.json",
+      "bytes": 29344,
+      "added_commit": "8469ba0 2026-12-07"
+    },
+    {
+      "family": "Track 6 (EmbeddingGemma-2 & Hardware Profile)",
+      "datasets_splits": "MultiHop-RAG (750 fit), SciFact (5,183d) hardware profiling on Apple M4 Max MPS/CPU",
+      "seeds": "42 (documented)",
+      "scoring": "RAM/RSS/MPS GB, indexing docs/s, prefix cache MB, training step ms, serving tok/enc/tree ms, checkpoint sizes",
+      "runner_provenance": "Unversioned external script named in doc: run_part_c_hardware_profile.py (not in git; hardware-specific M4 Max MPS profile)",
+      "runnability": "archived_only",
+      "path": "docs/results/track6_embeddinggemma2_texte2e/results_part_c.json",
+      "bytes": 18345,
+      "added_commit": "8469ba0 2026-12-07"
+    },
+    {
+      "family": "Track 7 (Unified Single-Tree Dense + SPLADE Hybrid)",
+      "datasets_splits": "MultiHop-RAG, HippoCamp, HERB 3A/3B, SciFact",
+      "seeds": "42 (documented in TRACK7_JOINT_SINGLE_TREE_HYBRID.md)",
+      "scoring": "nDCG@10, MRR@10, Recall@10, Recall@20, AllGold@10, learned alpha_score",
+      "runner_provenance": "Unversioned external Track 7 script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track7_joint_hybrid_tree/results_track7_all4.json",
+      "bytes": 34283,
+      "added_commit": "830e74e 2026-12-07"
+    },
+    {
+      "family": "Track 7 (Unified Single-Tree Dense + SPLADE Hybrid)",
+      "datasets_splits": "MultiHop-RAG, HippoCamp, HERB 3A/3B, SciFact (coupled dense+sparse clustering beta=0.20 ablation)",
+      "seeds": "42 (documented)",
+      "scoring": "nDCG@10, MRR@10, Recall@10, Recall@20, AllGold@10",
+      "runner_provenance": "Unversioned external Track 7 script (not in git; coupled clustering beta>0 rejected in DESIGN_DECISIONS_AND_ABANDONED.md)",
+      "runnability": "archived_only",
+      "path": "docs/results/track7_joint_hybrid_tree/results_track7_beta020.json",
+      "bytes": 22481,
+      "added_commit": "830e74e 2026-12-07"
+    },
+    {
+      "family": "Track 7 (Unified Single-Tree Dense + SPLADE Hybrid)",
+      "datasets_splits": "HERB 38.5k (rank-256 probe)",
+      "seeds": "42 (documented)",
+      "scoring": "nDCG@10, MRR@10, Recall@10, Recall@20",
+      "runner_provenance": "Unversioned external Track 7 script (not in git)",
+      "runnability": "archived_only",
+      "path": "docs/results/track7_joint_hybrid_tree/test_herb_r256.json",
+      "bytes": 5625,
+      "added_commit": "830e74e 2026-12-07"
+    },
+    {
+      "family": "Track 9 (v4.1 Dual-Modal O(1) Single-Tree Core)",
+      "datasets_splits": "MultiHop-RAG (bge/gemma2), HippoCamp (bge/gemma2), HERB 3A (bge), HERB 3B (bge)",
+      "seeds": "42 (3B uses seed 77 per doc)",
+      "scoring": "nDCG@5/10/20/100, MRR@10, Recall@5/10/20/100, AllGold@10, naive vs balanced stats, cold dual scalpel modes",
+      "runner_provenance": "Unversioned external Track 9 script (not in git; core operators live in src/ht_mem/)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track9_v41_core/results_cold_scalpel_diag.json",
+      "bytes": 48912,
+      "added_commit": "8324c7e 2026-12-07"
+    },
+    {
+      "family": "Track 9 (v4.1 Dual-Modal O(1) Single-Tree Core)",
+      "datasets_splits": "HERB 3A Cross-Product 0%-overlap (38,540d, fit=514, val=90, test=211, bge-small + KURE)",
+      "seeds": "42 (documented in TRACK9_V41_DUAL_MODAL_O1.md)",
+      "scoring": "nDCG@5/10/20/100, MRR@10, Recall@5/10/20/100, AllGold@10, RAM MB, latency",
+      "runner_provenance": "Unversioned external Track 9 script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track9_v41_core/results_herb_3a_bge.json",
+      "bytes": 26212,
+      "added_commit": "8324c7e 2026-12-07"
+    },
+    {
+      "family": "Track 9 (v4.1 Dual-Modal O(1) Single-Tree Core)",
+      "datasets_splits": "HERB 3B Intra-Corpus 30-Prods (38,540d, fit=485, val=85, test=245, bge-small + KURE)",
+      "seeds": "77 (documented in TRACK9_V41_DUAL_MODAL_O1.md sec. 6)",
+      "scoring": "nDCG@5/10/20/100, MRR@10, Recall@5/10/20/100, AllGold@10, RAM MB, latency",
+      "runner_provenance": "Unversioned external Track 9 script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track9_v41_core/results_herb_3b_bge.json",
+      "bytes": 26207,
+      "added_commit": "8324c7e 2026-12-07"
+    },
+    {
+      "family": "Track 9 (v4.1 Dual-Modal O(1) Single-Tree Core)",
+      "datasets_splits": "HippoCamp (1,532d, fit=346, val=60, test=174, bge-small + KURE)",
+      "seeds": "42 (documented)",
+      "scoring": "nDCG@5/10/20/100, MRR@10, Recall@5/10/20/100, AllGold@10, RAM MB, latency",
+      "runner_provenance": "Unversioned external Track 9 script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track9_v41_core/results_hippocamp_bge.json",
+      "bytes": 26222,
+      "added_commit": "8324c7e 2026-12-07"
+    },
+    {
+      "family": "Track 9 (v4.1 Dual-Modal O(1) Single-Tree Core)",
+      "datasets_splits": "HippoCamp (1,532d, fit=346, val=60, test=174, EG2-271M + KURE)",
+      "seeds": "42 (documented)",
+      "scoring": "nDCG@5/10/20/100, MRR@10, Recall@5/10/20/100, AllGold@10, RAM MB, latency",
+      "runner_provenance": "Unversioned external Track 9 script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track9_v41_core/results_hippocamp_gemma2.json",
+      "bytes": 26146,
+      "added_commit": "8324c7e 2026-12-07"
+    },
+    {
+      "family": "Track 9 (v4.1 Dual-Modal O(1) Single-Tree Core)",
+      "datasets_splits": "MultiHop-RAG (609d, fit=750, val=132, test=265, bge-small + KURE)",
+      "seeds": "42 (documented)",
+      "scoring": "nDCG@5/10/20/100, MRR@10, Recall@5/10/20/100, AllGold@10, RAM MB, latency",
+      "runner_provenance": "Unversioned external Track 9 script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track9_v41_core/results_multihop_bge.json",
+      "bytes": 26158,
+      "added_commit": "8324c7e 2026-12-07"
+    },
+    {
+      "family": "Track 9 (v4.1 Dual-Modal O(1) Single-Tree Core)",
+      "datasets_splits": "MultiHop-RAG (609d, fit=750, val=132, test=265, EG2-271M + KURE)",
+      "seeds": "42 (documented)",
+      "scoring": "nDCG@5/10/20/100, MRR@10, Recall@5/10/20/100, AllGold@10, RAM MB, latency",
+      "runner_provenance": "Unversioned external Track 9 script (not in git)",
+      "runnability": "reconstruction",
+      "path": "docs/results/track9_v41_core/results_multihop_gemma2.json",
+      "bytes": 26184,
+      "added_commit": "8324c7e 2026-12-07"
+    }
+  ],
+  "branch_only_results": [
+    {
+      "branch": "origin/exp/track17-academic-validation",
+      "commit": "2f19b80",
+      "path": "docs/results/track17_academic_validation/results_exp1_2x2_ablation.json",
+      "runner": "origin/exp/track17-academic-validation:benchmarks/run_track17_phase1.py",
+      "doc": "origin/exp/track17-academic-validation:docs/TRACK17_ACADEMIC_VALIDATION.md",
+      "runnability": "runnable_original_other_branch",
+      "notes": "5-seed [42..46] 2x2 component ablation; std uses ddof=0"
+    },
+    {
+      "branch": "origin/exp/track17-academic-validation",
+      "commit": "2f19b80",
+      "path": "docs/results/track17_academic_validation/results_exp2_fair_dual_hybrid.json",
+      "runner": "origin/exp/track17-academic-validation:benchmarks/run_track17_phase1.py",
+      "doc": "origin/exp/track17-academic-validation:docs/TRACK17_ACADEMIC_VALIDATION.md",
+      "runnability": "runnable_original_other_branch",
+      "notes": "5-seed [42..46] fair learned dual-hybrid; std uses ddof=0"
+    },
+    {
+      "branch": "origin/exp/track17-academic-validation",
+      "commit": "2f19b80",
+      "path": "docs/results/track17_academic_validation/results_exp3_intrusion_and_retreever_audit.json",
+      "runner": "origin/exp/track17-academic-validation:benchmarks/run_track17_phase1.py",
+      "doc": "origin/exp/track17-academic-validation:docs/TRACK17_ACADEMIC_VALIDATION.md",
+      "runnability": "runnable_original_other_branch",
+      "notes": "5-seed [42..46] T1 beam intrusion & ReTreever-CA audit"
+    },
+    {
+      "branch": "origin/exp/track18-qspg-softcell",
+      "commit": "35c85b6",
+      "path": "docs/results/track18_qspg_softcell/qspg_v2_fiqa.json",
+      "runner": "origin/exp/track18-qspg-softcell:benchmarks/exp_qspg_softcell.py",
+      "doc": "origin/exp/track18-qspg-softcell:docs/TRACK18_QSPG_SOFTCELL_BENCHMARK.md",
+      "runnability": "runnable_original_other_branch",
+      "notes": "Seed 42 QSPG + Soft-Cell ablation on BEIR FiQA"
+    },
+    {
+      "branch": "origin/exp/track18-qspg-softcell",
+      "commit": "35c85b6",
+      "path": "docs/results/track18_qspg_softcell/qspg_v2_mh_nf.json",
+      "runner": "origin/exp/track18-qspg-softcell:benchmarks/exp_qspg_softcell.py",
+      "doc": "origin/exp/track18-qspg-softcell:docs/TRACK18_QSPG_SOFTCELL_BENCHMARK.md",
+      "runnability": "runnable_original_other_branch",
+      "notes": "Seed 42 QSPG + Soft-Cell ablation on MultiHop-RAG & NFCorpus"
+    },
+    {
+      "branch": "origin/feat/icml-academic-storyline",
+      "commit": "c4eb714",
+      "path": "docs/results/track18_icml_mechanistic/results_same_tree_herb3a.json",
+      "runner": "Unversioned external Track 18 mechanistic script (not committed on branch)",
+      "doc": "origin/feat/icml-academic-storyline:paper/main.tex",
+      "runnability": "archived_only",
+      "notes": "5-seed same-tree ablation on HERB 3A; std uses ddof=1"
+    },
+    {
+      "branch": "origin/feat/icml-academic-storyline",
+      "commit": "c4eb714",
+      "path": "docs/results/track18_icml_mechanistic/results_same_tree_multihop.json",
+      "runner": "Unversioned external Track 18 mechanistic script (not committed on branch)",
+      "doc": "origin/feat/icml-academic-storyline:paper/main.tex",
+      "runnability": "archived_only",
+      "notes": "5-seed same-tree ablation on MultiHop-RAG; std uses ddof=1"
+    },
+    {
+      "branch": "origin/feat/icml-academic-storyline",
+      "commit": "c4eb714",
+      "path": "docs/results/track18_icml_mechanistic/results_w1_and_scaling.json",
+      "runner": "Unversioned external Track 18 mechanistic script (not committed on branch)",
+      "doc": "origin/feat/icml-academic-storyline:paper/main.tex",
+      "runnability": "archived_only",
+      "notes": "Empirical W1 rank audit & CPU 4t d=384 scaling latency"
+    }
+  ],
+  "aggregate_checks": [
+    {
+      "check": "track21/limit.csv -> limit.json",
+      "passed": true,
+      "rows": 1000,
+      "columns_checked": 31,
+      "min_circle_gap_err": 0.0,
+      "mismatches": 0
+    },
+    {
+      "check": "track21/nfcorpus-{42,43,44}.csv -> nfcorpus.json",
+      "passed": true,
+      "rows_per_seed": [
+        323,
+        323,
+        323
+      ],
+      "max_mean_err": 0.0,
+      "p95_err": 0.0,
+      "max_candidates_err": 0.0,
+      "ci95_err": 0.0
+    },
+    {
+      "check": "track21/scifact-{42,43,44}.csv -> scifact.json",
+      "passed": true,
+      "rows_per_seed": [
+        300,
+        300,
+        300
+      ],
+      "max_mean_err": 0.0,
+      "p95_err": 0.0,
+      "max_candidates_err": 0.0,
+      "ci95_err": 0.0
+    },
+    {
+      "check": "track12 results_track12_showdown.json == 4 part JSONs",
+      "passed": true,
+      "part_equality": {
+        "pilot_val_tuning": true,
+        "part_a_bge_small": true,
+        "part_b_gemma2": true,
+        "part_c_synergy": true
+      }
+    },
+    {
+      "check": "track11 audit_saturation.json == results_track11_domains.json[saturation_audit]",
+      "passed": true
+    },
+    {
+      "check": "parity deltas in e2e_bundle_parity_and_bench.json",
+      "passed": true,
+      "fields_checked": 16,
+      "max_err": 0.0
+    },
+    {
+      "check": "parity deltas in results_t19a_rust_e2e_polytree.json",
+      "passed": true,
+      "fields_checked": 23,
+      "max_err": 0.0
+    },
+    {
+      "check": "raw per_seed.methods -> summary.per_seed in results_t19b_legalbench_3seed.json",
+      "passed": true,
+      "blocks_checked": 162,
+      "max_err": 4.999232446034618e-05,
+      "outliers": 0
+    },
+    {
+      "check": "raw per_seed.methods -> summary.per_seed in results_t19b_scale200k_crossover.json",
+      "passed": true,
+      "blocks_checked": 174,
+      "max_err": 4.999999999988347e-05,
+      "outliers": 0
+    },
+    {
+      "check": "per_seed mean/std in results_track14_5seed_competitors.json",
+      "passed": true,
+      "blocks_checked": 190,
+      "ddof": "ddof=1",
+      "max_mean_err": 7.999999999996898e-05,
+      "max_std_err": 6.998452016093335e-05,
+      "outliers": 0
+    },
+    {
+      "check": "per_seed mean/std in results_exp2_herb_continual_stream.json",
+      "passed": true,
+      "blocks_checked": 24,
+      "ddof": "ddof=1",
+      "max_mean_err": 4.0000000000040004e-05,
+      "max_std_err": 4.4164625189590384e-05,
+      "outliers": 0
+    },
+    {
+      "check": "per_seed mean/std in results_exp3_v42_5seed_unification.json",
+      "passed": true,
+      "blocks_checked": 100,
+      "ddof": "ddof=1",
+      "max_mean_err": 6.0000000000060005e-05,
+      "max_std_err": 7.691167322913459e-05,
+      "outliers": 0
+    },
+    {
+      "check": "per_seed mean/std in results_suite_a_5seed_killer_baselines.json",
+      "passed": true,
+      "blocks_checked": 160,
+      "ddof": "ddof=1",
+      "max_mean_err": 7.999999999996898e-05,
+      "max_std_err": 6.6777211819565e-05,
+      "outliers": 0
+    },
+    {
+      "check": "per_seed mean/std in results_suite_b_continual_fair.json",
+      "passed": true,
+      "blocks_checked": 30,
+      "ddof": "ddof=1",
+      "max_mean_err": 6.0000000000004494e-05,
+      "max_std_err": 4.797337863373871e-05,
+      "outliers": 0
+    },
+    {
+      "check": "per_seed mean/std in results_suite_c_symlora_v421.json",
+      "passed": true,
+      "blocks_checked": 45,
+      "ddof": "ddof=1",
+      "max_mean_err": 6.66666666666732e-05,
+      "max_std_err": 6.536877628515736e-05,
+      "outliers": 0
+    },
+    {
+      "check": "per_seed mean/std in results_suite_e_limit_3seed_unmasked.json",
+      "passed": true,
+      "blocks_checked": 64,
+      "ddof": "ddof=1",
+      "max_mean_err": 6.666666666668708e-05,
+      "max_std_err": 6.824680357049931e-05,
+      "outliers": 0
+    },
+    {
+      "check": "per_seed mean/std in results_t19a_continual_5seed.json",
+      "passed": true,
+      "blocks_checked": 54,
+      "ddof": "ddof=1",
+      "max_mean_err": 6.0000000000004494e-05,
+      "max_std_err": 6.0045871318340285e-05,
+      "outliers": 0
+    },
+    {
+      "check": "per_seed mean/std in results_t19a_herb3a_multihop_5seed.json",
+      "passed": true,
+      "blocks_checked": 310,
+      "ddof": "ddof=1",
+      "max_mean_err": 7.999999999996898e-05,
+      "max_std_err": 7.240463438001193e-05,
+      "outliers": 0
+    },
+    {
+      "check": "per_seed mean/std in results_t19a_symlora_3seed.json",
+      "passed": true,
+      "blocks_checked": 215,
+      "ddof": "ddof=1",
+      "max_mean_err": 6.666666666677035e-05,
+      "max_std_err": 8.56968747473489e-05,
+      "outliers": 0
+    },
+    {
+      "check": "per_seed mean/std in results_t19b_legalbench_3seed.json",
+      "passed": true,
+      "blocks_checked": 162,
+      "ddof": "ddof=1",
+      "max_mean_err": 6.666666666677035e-05,
+      "max_std_err": 9.288843816334085e-05,
+      "outliers": 0
+    },
+    {
+      "check": "per_seed mean/std in results_t19b_limit128_3seed.json",
+      "passed": true,
+      "blocks_checked": 48,
+      "ddof": "ddof=1",
+      "max_mean_err": 6.66666666666732e-05,
+      "max_std_err": 6.824680357049931e-05,
+      "outliers": 0
+    },
+    {
+      "check": "per_seed mean/std in results_t19b_scale200k_crossover.json",
+      "passed": true,
+      "blocks_checked": 174,
+      "ddof": "ddof=1",
+      "max_mean_err": 6.666666666665932e-05,
+      "max_std_err": 7.806213156043513e-05,
+      "outliers": 0
+    },
+    {
+      "check": "branch-only per_seed mean/std in results_exp1_2x2_ablation.json",
+      "passed": true,
+      "branch": "origin/exp/track17-academic-validation",
+      "blocks_checked": 216,
+      "ddof": "ddof=0",
+      "max_mean_err": 6.0000000000060005e-05,
+      "max_std_err": 6.746221247209408e-05,
+      "outliers": 0
+    },
+    {
+      "check": "branch-only per_seed mean/std in results_exp2_fair_dual_hybrid.json",
+      "passed": true,
+      "branch": "origin/exp/track17-academic-validation",
+      "blocks_checked": 120,
+      "ddof": "ddof=0",
+      "max_mean_err": 6.0000000000060005e-05,
+      "max_std_err": 6.348132579690128e-05,
+      "outliers": 0
+    },
+    {
+      "check": "branch-only per_seed mean/std in results_same_tree_herb3a.json",
+      "passed": true,
+      "branch": "origin/feat/icml-academic-storyline",
+      "blocks_checked": 25,
+      "ddof": "ddof=1",
+      "max_mean_err": 6.0000000000004494e-05,
+      "max_std_err": 4.302968916998669e-05,
+      "outliers": 0
+    },
+    {
+      "check": "branch-only per_seed mean/std in results_same_tree_multihop.json",
+      "passed": true,
+      "branch": "origin/feat/icml-academic-storyline",
+      "blocks_checked": 25,
+      "ddof": "ddof=1",
+      "max_mean_err": 5.999999999994898e-05,
+      "max_std_err": 5.9061938102513215e-05,
+      "outliers": 0
+    }
+  ]
+}
