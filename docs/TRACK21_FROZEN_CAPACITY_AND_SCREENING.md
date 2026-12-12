@@ -19,7 +19,7 @@ The scripts pin Hub snapshots and write to [results/track21](results/track21/). 
 
 ## Why numerical rank is insufficient
 
-The old unmasked score matrix has 150 rows. Rank 150 rules out that **matrix** as a 128-dimensional dot product; it says nothing about the minimum rank that gives the same binary decisions. In particular a pair can be picked by a degree-two trigonometric polynomial, regardless of corpus size. See [Wang et al.](https://arxiv.org/abs/2601.05385) for the general dimension result and [Weller et al.](https://arxiv.org/abs/2508.21038) for the benchmark.
+The old unmasked score matrix has 150 rows. Rank 150 rules out that **matrix** as a 128-dimensional dot product; it says nothing about the minimum rank that gives the same binary decisions. In particular a pair can be picked by a degree-two trigonometric polynomial, regardless of corpus size. See [Wang et al.](https://arxiv.org/abs/2601.20844) for the general dimension result and [Weller et al.](https://arxiv.org/abs/2508.21038) for the benchmark.
 
 On the 46 documents of [LIMIT-small](https://huggingface.co/datasets/orionweller/LIMIT-small), the constructed 4D unit keys give a strictly positive top-two gap on 1,000/1,000 queries (minimum 0.00003002). The oracle uses the two judged IDs to construct its query, and substitutes keys; it is not an encoder.
 
