@@ -500,6 +500,8 @@ class TestHTMemEngine(unittest.TestCase):
             assert_zero_leakage(["q1"], ["Hello World"], ["q1"], ["Different Text"])
         with self.assertRaises(AssertionError):
             assert_zero_leakage(["q1"], ["  hello world "], ["q2"], ["Hello World"])
+        with self.assertRaises(AssertionError):
+            assert_zero_leakage(["a"], ["Same"], ["b"], ["Other"], ["c"], [" same "])
 
     def test_v42_auto_tiered_emeans_partitioners_and_fallback(self):
         embs, _ = _make_clustered_corpus(n_docs=320, dim=48, n_clusters=8, seed=91)
@@ -1007,6 +1009,18 @@ class TestHTMemEngine(unittest.TestCase):
         doc_ids = [f"d{i}" for i in range(120)]
         tr_qs = [f"train q {i}" for i in range(36)]
         tr_pos = [[i, (i + 6) % 120] for i in range(36)]
+        for head in ("polytree", "cross_attn"):
+            with self.subTest(no_validation=head), patch(
+                "ht_mem.engine.TopKLoRAEncoder",
+                side_effect=lambda *a, **kw: _MockLoRAEncoder(embs_small, 48),
+            ):
+                model = HTMemEngine(
+                    HTMemConfig(n_branches=6, max_leaf_docs=24, head_type=head, device="cpu")
+                ).fit_index(embs_small)
+                model.fit_text_e2e(tr_qs, tr_pos, epochs=1, batch_size=12)
+                self.assertGreater(model.lora_encoder.lora_b.norm().item(), 0.0)
+                self.assertIsNone(model.fit_info["best_val_ndcg"])
+
         val_qs = [f"val q {i}" for i in range(36, 52)]
         val_qids = [f"vq{i}" for i in range(16)]
         val_qrels = {f"vq{i}": {f"d{36 + i}": 1} for i in range(16)}

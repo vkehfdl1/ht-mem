@@ -477,7 +477,8 @@ class HTMemEngine:
         opt = torch.optim.AdamW(param_groups, weight_decay=weight_decay)
         sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, epochs))
 
-        best_val = -1.0
+        best_val = None
+        checkpoint = None
         if h_pre_val is not None and val_qids is not None and doc_ids is not None and val_qrels is not None:
             best_val = self._eval_text_val(
                 h_pre_val,
@@ -490,8 +491,7 @@ class HTMemEngine:
                 beam_leaves,
                 val_q_sparse=val_q_sparse if use_dual else None,
             )
-        best_lora = self.lora_encoder.lora_state_dict()
-        best_tree = copy.deepcopy(self.text_model.state_dict())
+            checkpoint = self.lora_encoder.lora_state_dict(), copy.deepcopy(self.text_model.state_dict())
 
         n_hard_cfg = max(self.cfg.n_hard_neg, 10)
         for ep in range(epochs):
@@ -711,20 +711,20 @@ class HTMemEngine:
                     beam_leaves,
                     val_q_sparse=val_q_sparse if use_dual else None,
                 )
-                if v_ndcg > best_val:
+                if best_val is not None and v_ndcg > best_val:
                     best_val = v_ndcg
-                    best_lora = self.lora_encoder.lora_state_dict()
-                    best_tree = copy.deepcopy(self.text_model.state_dict())
+                    checkpoint = self.lora_encoder.lora_state_dict(), copy.deepcopy(self.text_model.state_dict())
 
-        self.lora_encoder.load_lora_state_dict(best_lora)
-        self.text_model.load_state_dict(best_tree)
+        if checkpoint is not None:
+            self.lora_encoder.load_lora_state_dict(checkpoint[0])
+            self.text_model.load_state_dict(checkpoint[1])
         self.lora_encoder.set_lora_train_mode(False)
         self.text_model.eval()
         self.mode = "dual_text_e2e" if use_dual else "text_e2e"
         self.fit_info = {
             "skipped_saturated": False,
             "frozen_val_ndcg": frozen_val_ndcg,
-            "best_val_ndcg": float(best_val),
+            "best_val_ndcg": best_val,
             "use_dual": use_dual,
             "head_type": "polytree",
         }
@@ -947,7 +947,8 @@ class HTMemEngine:
         opt = torch.optim.AdamW(param_groups, weight_decay=weight_decay)
         sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, epochs))
 
-        best_val = -1.0
+        best_val = None
+        checkpoint = None
         if h_pre_val is not None and val_qids is not None and doc_ids is not None and val_qrels is not None:
             best_val = self._eval_text_val(
                 h_pre_val,
@@ -960,8 +961,7 @@ class HTMemEngine:
                 beam_leaves,
                 val_q_sparse=val_q_sparse if use_dual else None,
             )
-        best_lora = self.lora_encoder.lora_state_dict()
-        best_tree = copy.deepcopy(self.text_model.state_dict())
+            checkpoint = self.lora_encoder.lora_state_dict(), copy.deepcopy(self.text_model.state_dict())
 
         for ep in range(epochs):
             self.lora_encoder.set_lora_train_mode(True)
@@ -1261,20 +1261,20 @@ class HTMemEngine:
                     beam_leaves,
                     val_q_sparse=val_q_sparse if use_dual else None,
                 )
-                if v_ndcg > best_val:
+                if best_val is not None and v_ndcg > best_val:
                     best_val = v_ndcg
-                    best_lora = self.lora_encoder.lora_state_dict()
-                    best_tree = copy.deepcopy(self.text_model.state_dict())
+                    checkpoint = self.lora_encoder.lora_state_dict(), copy.deepcopy(self.text_model.state_dict())
 
-        self.lora_encoder.load_lora_state_dict(best_lora)
-        self.text_model.load_state_dict(best_tree)
+        if checkpoint is not None:
+            self.lora_encoder.load_lora_state_dict(checkpoint[0])
+            self.text_model.load_state_dict(checkpoint[1])
         self.lora_encoder.set_lora_train_mode(False)
         self.text_model.eval()
         self.mode = "dual_text_e2e" if use_dual else "text_e2e"
         self.fit_info = {
             "skipped_saturated": False,
             "frozen_val_ndcg": frozen_val_ndcg,
-            "best_val_ndcg": float(best_val),
+            "best_val_ndcg": best_val,
             "use_dual": use_dual,
             "head_type": "cross_attn",
         }
