@@ -71,9 +71,15 @@ def compare(engine: HTMemEngine, domain: Domain, seed: int) -> list[Row]:
             refs = [q] if mode == "natural" else [q, domain.qids[j]]
             exclude = [doc_index[r] for r in refs if r in doc_index]
             result = screen.search(query, 10 + len(exclude))
+            grouped = screen.search_grouped(query, 10 + len(exclude))
             ids = [int(d) for d in result.ids if int(d) not in exclude][:10]
+            grouped_ids = [int(d) for d in grouped.ids if int(d) not in exclude][:10]
+            proxy = head.score_single_cands(
+                query.reshape(2, 16, -1).mean(dim=1), screen.keys
+            )
             means[exclude] = -torch.inf
             truth[exclude] = -torch.inf
+            proxy[exclude] = -torch.inf
             gold: dict[str, int] = {}
             for ref in refs:
                 for d, grade in domain.data.test[ref].items():
@@ -83,8 +89,10 @@ def compare(engine: HTMemEngine, domain: Domain, seed: int) -> list[Row]:
             order = means.argsort(descending=True, stable=True)
             pool = order[:16].sort().values
             fixed = pool[truth[pool].argsort(descending=True, stable=True)[:10]]
-            if ids != exact:
-                raise ArithmeticError((q, mode, ids, exact))
+            p16 = proxy.argsort(descending=True, stable=True)[:16].sort().values
+            proxy_ids = p16[truth[p16].argsort(descending=True, stable=True)[:10]]
+            if ids != exact or grouped_ids != exact:
+                raise ArithmeticError((q, mode, ids, grouped_ids, exact))
             row: Row = {
                 "qid": q,
                 "seed": seed,
@@ -92,6 +100,9 @@ def compare(engine: HTMemEngine, domain: Domain, seed: int) -> list[Row]:
                 "second": refs[-1] if mode == "paired" else "",
                 "width": result.width,
                 "candidates": result.candidates,
+                "group_candidates": grouped.candidates,
+                "proxy16_exact": int(proxy_ids.tolist() == exact),
+                "group_exact": int(grouped_ids == exact),
                 "mean_gap": float(means[order[9]] - means[order[16]]),
                 "fixed_exact": int(fixed.tolist() == exact),
                 "screen_exact": 1,
@@ -99,7 +110,11 @@ def compare(engine: HTMemEngine, domain: Domain, seed: int) -> list[Row]:
             }
             if float(row["mean_gap"]) > result.width + 1e-10 and not row["fixed_exact"]:
                 raise ArithmeticError("Gap certificate violated")
-            for arm, ranked in (("full", ids), ("fixed", fixed.tolist())):
+            for arm, ranked in (
+                ("full", ids),
+                ("fixed", fixed.tolist()),
+                ("proxy16", proxy_ids.tolist()),
+            ):
                 row[arm] = evaluate_rankings(
                     {q: [domain.doc_ids[d] for d in ranked]}, {q: gold}, ks=(10,)
                 )["nDCG@10"]
