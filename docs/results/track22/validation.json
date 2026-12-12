@@ -1,0 +1,321 @@
+{
+  "v4_suites": {
+    "multihop_rag": {
+      "n_docs": 609,
+      "train": {
+        "n_queries": 882,
+        "total_positives": 2319,
+        "mean_positives": 2.629
+      },
+      "test": {
+        "n_queries": 265,
+        "total_positives": 700,
+        "mean_positives": 2.642
+      },
+      "doc_embs": {
+        "shape": [
+          609,
+          384
+        ],
+        "dtype": "float32",
+        "norm_min": 0.9999998807907104,
+        "norm_max": 1.0000001192092896
+      },
+      "tr_embs": {
+        "shape": [
+          882,
+          384
+        ],
+        "dtype": "float32",
+        "norm_min": 0.9999999403953552,
+        "norm_max": 1.0000001192092896
+      },
+      "te_embs": {
+        "shape": [
+          265,
+          384
+        ],
+        "dtype": "float32",
+        "norm_min": 0.9999999403953552,
+        "norm_max": 1.0000001192092896
+      },
+      "full_scan_ndcg10": 0.6066
+    },
+    "hippocamp": {
+      "n_docs": 1497,
+      "train": {
+        "n_queries": 406,
+        "total_positives": 1796,
+        "mean_positives": 4.424
+      },
+      "test": {
+        "n_queries": 174,
+        "total_positives": 693,
+        "mean_positives": 3.983
+      },
+      "doc_embs": {
+        "shape": [
+          1497,
+          384
+        ],
+        "dtype": "float32",
+        "norm_min": 0.9999998807907104,
+        "norm_max": 1.0000001192092896
+      },
+      "tr_embs": {
+        "shape": [
+          406,
+          384
+        ],
+        "dtype": "float32",
+        "norm_min": 0.9999999403953552,
+        "norm_max": 1.0000001192092896
+      },
+      "te_embs": {
+        "shape": [
+          174,
+          384
+        ],
+        "dtype": "float32",
+        "norm_min": 0.9999999403953552,
+        "norm_max": 1.0000001192092896
+      },
+      "full_scan_ndcg10": 0.5473
+    },
+    "herb_38k": {
+      "n_docs": 38540,
+      "train": {
+        "n_queries": 604,
+        "total_positives": 43746,
+        "mean_positives": 72.427
+      },
+      "test": {
+        "n_queries": 211,
+        "total_positives": 14165,
+        "mean_positives": 67.133
+      },
+      "doc_embs": {
+        "shape": [
+          38540,
+          384
+        ],
+        "dtype": "float32",
+        "norm_min": 0.9999998807907104,
+        "norm_max": 1.0000001192092896
+      },
+      "tr_embs": {
+        "shape": [
+          604,
+          384
+        ],
+        "dtype": "float32",
+        "norm_min": 0.9999999403953552,
+        "norm_max": 1.0000001192092896
+      },
+      "te_embs": {
+        "shape": [
+          211,
+          384
+        ],
+        "dtype": "float32",
+        "norm_min": 0.9999999403953552,
+        "norm_max": 1.0000001192092896
+      },
+      "full_scan_ndcg10": 0.2084
+    },
+    "fiqa_packed": {
+      "doc_embs": {
+        "shape": [
+          57638,
+          384
+        ],
+        "dtype": "float32",
+        "norm_min": 0.9999998807907104,
+        "norm_max": 1.0000001192092896
+      },
+      "test_q_embs": {
+        "shape": [
+          648,
+          384
+        ],
+        "dtype": "float32",
+        "norm_min": 0.9999999403953552,
+        "norm_max": 1.0000001192092896
+      }
+    }
+  },
+  "parity_suites": {
+    "multihop_eg2": {
+      "n_docs": 609,
+      "test": {
+        "n_queries": 265,
+        "total_positives": 700,
+        "mean_positives": 2.642
+      },
+      "doc_embs": {
+        "shape": [
+          609,
+          768
+        ],
+        "dtype": "float32",
+        "norm_min": 0.9999998807907104,
+        "norm_max": 1.0000001192092896
+      },
+      "te_embs": {
+        "shape": [
+          265,
+          768
+        ],
+        "dtype": "float32",
+        "norm_min": 0.9999998807907104,
+        "norm_max": 1.0000001192092896
+      },
+      "doc_sparse": {
+        "shape": [
+          609,
+          36282
+        ],
+        "nnz": 311808,
+        "mean_nnz": 512.0
+      },
+      "te_sparse": {
+        "shape": [
+          265,
+          36282
+        ],
+        "nnz": 46715,
+        "mean_nnz": 176.28
+      },
+      "full_scan_dense_ndcg10": 0.6336
+    },
+    "legalbench_eg2": {
+      "n_docs": 18278,
+      "test": {
+        "n_queries": 1034,
+        "total_positives": 1692,
+        "mean_positives": 1.636
+      },
+      "doc_embs": {
+        "shape": [
+          18278,
+          768
+        ],
+        "dtype": "float32",
+        "norm_min": 0.9999998807907104,
+        "norm_max": 1.0000001192092896
+      },
+      "te_embs": {
+        "shape": [
+          1034,
+          768
+        ],
+        "dtype": "float32",
+        "norm_min": 0.9999998807907104,
+        "norm_max": 1.0000001192092896
+      },
+      "doc_sparse": {
+        "shape": [
+          18278,
+          36282
+        ],
+        "nnz": 9358336,
+        "mean_nnz": 512.0
+      },
+      "te_sparse": {
+        "shape": [
+          1034,
+          36282
+        ],
+        "nnz": 160931,
+        "mean_nnz": 155.64
+      },
+      "full_scan_dense_ndcg10": 0.4322
+    },
+    "herb_38k_bge": {
+      "n_docs": 38540,
+      "test": {
+        "n_queries": 211,
+        "total_positives": 14165,
+        "mean_positives": 67.133
+      },
+      "doc_embs": {
+        "shape": [
+          38540,
+          384
+        ],
+        "dtype": "float32",
+        "norm_min": 0.9999998807907104,
+        "norm_max": 1.0000001192092896
+      },
+      "te_embs": {
+        "shape": [
+          211,
+          384
+        ],
+        "dtype": "float32",
+        "norm_min": 0.9999999403953552,
+        "norm_max": 1.0000001192092896
+      },
+      "doc_sparse": {
+        "shape": [
+          38540,
+          36282
+        ],
+        "nnz": 19732444,
+        "mean_nnz": 512.0
+      },
+      "te_sparse": {
+        "shape": [
+          211,
+          36282
+        ],
+        "nnz": 34763,
+        "mean_nnz": 164.75
+      },
+      "full_scan_dense_ndcg10": 0.2084
+    },
+    "fiqa_bge": {
+      "n_docs": 57638,
+      "test": {
+        "n_queries": 648,
+        "total_positives": 1706,
+        "mean_positives": 2.633
+      },
+      "doc_embs": {
+        "shape": [
+          57638,
+          384
+        ],
+        "dtype": "float32",
+        "norm_min": 0.9999998807907104,
+        "norm_max": 1.0000001192092896
+      },
+      "te_embs": {
+        "shape": [
+          648,
+          384
+        ],
+        "dtype": "float32",
+        "norm_min": 0.9999999403953552,
+        "norm_max": 1.0000001192092896
+      },
+      "doc_sparse": {
+        "shape": [
+          57638,
+          36282
+        ],
+        "nnz": 29507879,
+        "mean_nnz": 511.95
+      },
+      "te_sparse": {
+        "shape": [
+          648,
+          36282
+        ],
+        "nnz": 112704,
+        "mean_nnz": 173.93
+      },
+      "full_scan_dense_ndcg10": 0.4035
+    }
+  }
+}
