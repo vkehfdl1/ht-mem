@@ -1,0 +1,62 @@
+{
+  "dataset": "scifact",
+  "revisions": [
+    "b3b5335604bf5ee3c4447671af975ea25143d4f5",
+    "2938d17dc3b09882fdb8c12bbbe2e2dc0e75a029"
+  ],
+  "model": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "documents": 5183,
+  "train": 807,
+  "removed": 2,
+  "test": 300,
+  "document_device": "mps",
+  "versions": {
+    "torch": "2.15.0",
+    "numpy": "2.5.5",
+    "transformers": "4.57.6",
+    "pyarrow": "26.0.1"
+  },
+  "seconds": 44.33,
+  "results": {
+    "radius": 0.022021110210415473,
+    "width": 0.0014877782799179043,
+    "max_lift": 0.00011153903883805857,
+    "candidates": 10.626666666666667,
+    "radius_candidates": 25.084444444444443,
+    "tree_active_pct": 4.832872424807598,
+    "full": 0.8032964371788281,
+    "full_exact": 1.0,
+    "full_overlap": 1.0,
+    "screen": 0.8032964371788281,
+    "screen_exact": 1.0,
+    "screen_overlap": 1.0,
+    "mean": 0.8032964371788281,
+    "mean_exact": 0.9911111111111112,
+    "mean_overlap": 0.9997777777777778,
+    "fixed16": 0.8032964371788281,
+    "fixed16_exact": 1.0,
+    "fixed16_overlap": 1.0,
+    "tree": 0.7033742614036391,
+    "tree_exact": 0.24666666666666667,
+    "tree_overlap": 0.789888888888889,
+    "p95_candidates": 13.0,
+    "max_candidates": 16.0,
+    "full_minus_mean_ci95": [
+      0.0,
+      0.0
+    ],
+    "full_minus_fixed16_ci95": [
+      0.0,
+      0.0
+    ],
+    "full_minus_tree_ci95": [
+      0.07444407146773496,
+      0.12665269784857427
+    ]
+  }
+}
