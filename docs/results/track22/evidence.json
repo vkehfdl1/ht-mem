@@ -1,0 +1,122 @@
+{
+  "42/ngram": {
+    "strict_pairs": 200,
+    "certified": 18,
+    "max_error": 12.352997433234112
+  },
+  "42/neural": {
+    "strict_pairs": 200,
+    "certified": 200,
+    "max_error": 0.0
+  },
+  "42/flat-4": {
+    "strict_pairs": 16,
+    "certified": 0,
+    "max_error": 21.62279394635212
+  },
+  "42/b8-4": {
+    "strict_pairs": 193,
+    "certified": 168,
+    "max_error": 13.008781143702052
+  },
+  "42/flat-8": {
+    "strict_pairs": 71,
+    "certified": 0,
+    "max_error": 20.73229373819909
+  },
+  "42/b8-8": {
+    "strict_pairs": 200,
+    "certified": 200,
+    "max_error": 9.947598300641403e-14
+  },
+  "42/flat-16": {
+    "strict_pairs": 173,
+    "certified": 4,
+    "max_error": 17.75347468757213
+  },
+  "42/b8-16": {
+    "strict_pairs": 200,
+    "certified": 200,
+    "max_error": 2.842170943040401e-14
+  },
+  "43/ngram": {
+    "strict_pairs": 200,
+    "certified": 0,
+    "max_error": 22.93408742217973
+  },
+  "43/neural": {
+    "strict_pairs": 200,
+    "certified": 200,
+    "max_error": 0.0
+  },
+  "43/flat-4": {
+    "strict_pairs": 13,
+    "certified": 0,
+    "max_error": 30.91387920603844
+  },
+  "43/b8-4": {
+    "strict_pairs": 196,
+    "certified": 175,
+    "max_error": 15.643232690092024
+  },
+  "43/flat-8": {
+    "strict_pairs": 69,
+    "certified": 0,
+    "max_error": 29.974685251937643
+  },
+  "43/b8-8": {
+    "strict_pairs": 200,
+    "certified": 200,
+    "max_error": 1.9406698470447736e-13
+  },
+  "43/flat-16": {
+    "strict_pairs": 163,
+    "certified": 4,
+    "max_error": 27.58596358001703
+  },
+  "43/b8-16": {
+    "strict_pairs": 200,
+    "certified": 200,
+    "max_error": 3.241851231905457e-14
+  },
+  "44/ngram": {
+    "strict_pairs": 200,
+    "certified": 0,
+    "max_error": 17.651538955338154
+  },
+  "44/neural": {
+    "strict_pairs": 200,
+    "certified": 200,
+    "max_error": 0.0
+  },
+  "44/flat-4": {
+    "strict_pairs": 13,
+    "certified": 0,
+    "max_error": 27.528138439985405
+  },
+  "44/b8-4": {
+    "strict_pairs": 197,
+    "certified": 166,
+    "max_error": 16.362389953414603
+  },
+  "44/flat-8": {
+    "strict_pairs": 69,
+    "certified": 0,
+    "max_error": 26.6140180900102
+  },
+  "44/b8-8": {
+    "strict_pairs": 200,
+    "certified": 200,
+    "max_error": 4.1744385725905886e-14
+  },
+  "44/flat-16": {
+    "strict_pairs": 168,
+    "certified": 4,
+    "max_error": 24.212918698869498
+  },
+  "44/b8-16": {
+    "strict_pairs": 200,
+    "certified": 200,
+    "max_error": 4.618527782440651e-14
+  }
+}
