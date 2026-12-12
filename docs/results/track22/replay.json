@@ -1,0 +1,141 @@
+{
+  "reference": "e87c9c7",
+  "track21": {
+    "limit.csv": {
+      "queries": 1000,
+      "max_absolute_error": 0.0,
+      "sha256": "029ef6fcabb8e37bbb4a74ac26cf2f5336adb191b3a7a769f4e44635d00cad0b",
+      "byte_equal": true
+    },
+    "limit.json": {
+      "matches_except_runtime": true,
+      "seconds": null
+    },
+    "nfcorpus-42.csv": {
+      "queries": 323,
+      "max_absolute_error": 0.0,
+      "sha256": "4abe053f548d410ff4948e48d6985bbbaa3c6bbd065f0fbe9c93b9193c721ea3",
+      "byte_equal": true
+    },
+    "nfcorpus-43.csv": {
+      "queries": 323,
+      "max_absolute_error": 0.0,
+      "sha256": "93f3fe733d31df3b83d2a5dfc8a2e00f913c3fbba20d122d9f2a0a708acdbfaa",
+      "byte_equal": true
+    },
+    "nfcorpus-44.csv": {
+      "queries": 323,
+      "max_absolute_error": 0.0,
+      "sha256": "e569fb9839a15be92c0667bebda37daa1c10cd2b256c77f1fd3fbf70ab2c73e6",
+      "byte_equal": true
+    },
+    "nfcorpus.json": {
+      "matches_except_runtime": true,
+      "seconds": 140.46
+    },
+    "scifact-42.csv": {
+      "queries": 300,
+      "max_absolute_error": 0.0,
+      "sha256": "87b8b10ae006f6b38140b1fe1c90f0c5224964d01ba04c74ddd7ed294839ea9d",
+      "byte_equal": true
+    },
+    "scifact-43.csv": {
+      "queries": 300,
+      "max_absolute_error": 0.0,
+      "sha256": "fd7d650faf9c5026ad2789642261b7228e7d7d9e199c0ac6611f8fe4ace571c1",
+      "byte_equal": true
+    },
+    "scifact-44.csv": {
+      "queries": 300,
+      "max_absolute_error": 0.0,
+      "sha256": "b0ff8acf48789180ae86a526f4fc7fc098e318ad8165ecc79f91225854ec3203",
+      "byte_equal": true
+    },
+    "scifact.json": {
+      "matches_except_runtime": true,
+      "seconds": 179.66
+    }
+  },
+  "operators": {
+    "cold_dense_d2_a0.00": {
+      "n_queries": 50,
+      "top1_match_pct": 100.0,
+      "exact_topk_id_match_pct": 100.0,
+      "mean_topk_set_overlap_pct": 100.0,
+      "max_score_diff": 1.1920928955078125e-07,
+      "max_matched_id_score_diff": 1.1920928955078125e-07
+    },
+    "cold_dense_d2_a0.35": {
+      "n_queries": 50,
+      "top1_match_pct": 100.0,
+      "exact_topk_id_match_pct": 100.0,
+      "mean_topk_set_overlap_pct": 100.0,
+      "max_score_diff": 1.1920928955078125e-07,
+      "max_matched_id_score_diff": 1.1920928955078125e-07
+    },
+    "cold_dense_d3_a0.00": {
+      "n_queries": 50,
+      "top1_match_pct": 100.0,
+      "exact_topk_id_match_pct": 100.0,
+      "mean_topk_set_overlap_pct": 100.0,
+      "max_score_diff": 1.1920928955078125e-07,
+      "max_matched_id_score_diff": 1.1920928955078125e-07
+    },
+    "cold_dense_d3_a0.35": {
+      "n_queries": 50,
+      "top1_match_pct": 100.0,
+      "exact_topk_id_match_pct": 100.0,
+      "mean_topk_set_overlap_pct": 100.0,
+      "max_score_diff": 1.1920928955078125e-07,
+      "max_matched_id_score_diff": 1.1920928955078125e-07
+    },
+    "cold_dual_none_lr0": {
+      "n_queries": 50,
+      "top1_match_pct": 100.0,
+      "exact_topk_id_match_pct": 100.0,
+      "mean_topk_set_overlap_pct": 100.0,
+      "max_score_diff": 9.5367431640625e-07,
+      "max_matched_id_score_diff": 9.5367431640625e-07
+    },
+    "cold_dual_residual_lr0": {
+      "n_queries": 50,
+      "top1_match_pct": 100.0,
+      "exact_topk_id_match_pct": 100.0,
+      "mean_topk_set_overlap_pct": 100.0,
+      "max_score_diff": 9.5367431640625e-07,
+      "max_matched_id_score_diff": 9.5367431640625e-07
+    },
+    "cold_dual_local_idf_lr0": {
+      "n_queries": 50,
+      "top1_match_pct": 100.0,
+      "exact_topk_id_match_pct": 100.0,
+      "mean_topk_set_overlap_pct": 100.0,
+      "max_score_diff": 9.5367431640625e-07,
+      "max_matched_id_score_diff": 9.5367431640625e-07
+    },
+    "cold_dual_local_idf_lift_lr1": {
+      "n_queries": 50,
+      "top1_match_pct": 100.0,
+      "exact_topk_id_match_pct": 100.0,
+      "mean_topk_set_overlap_pct": 100.0,
+      "max_score_diff": 9.5367431640625e-07,
+      "max_matched_id_score_diff": 9.5367431640625e-07
+    },
+    "neural_texte2e_dense": {
+      "n_queries": 50,
+      "top1_match_pct": 100.0,
+      "exact_topk_id_match_pct": 100.0,
+      "mean_topk_set_overlap_pct": 100.0,
+      "max_score_diff": 1.1920928955078125e-07,
+      "max_matched_id_score_diff": 1.1920928955078125e-07
+    },
+    "neural_texte2e_dual": {
+      "n_queries": 50,
+      "top1_match_pct": 100.0,
+      "exact_topk_id_match_pct": 100.0,
+      "mean_topk_set_overlap_pct": 100.0,
+      "max_score_diff": 9.5367431640625e-07,
+      "max_matched_id_score_diff": 9.5367431640625e-07
+    }
+  }
+}
