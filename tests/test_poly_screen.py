@@ -58,3 +58,25 @@ def test_envelope_covers_every_document_and_preserves_order(
     assert lift.min() >= -1e-12
     assert lift.max() <= result.width + 1e-12
     assert torch.equal(result.ids, full.argsort(descending=True, stable=True)[:10])
+
+
+@pytest.mark.parametrize("m", [3, 8, 31, 32])
+def test_group_screen_handles_unequal_masses_and_signed_differences(m: int) -> None:
+    rng = torch.Generator().manual_seed(m)
+    head = make_head(m, 12)
+    docs = normalize(torch.randn(300, 12, generator=rng, dtype=torch.float64))
+    views = torch.cat([docs[0].repeat((m + 1) // 2, 1), docs[1].repeat(m // 2, 1)])
+    views = normalize(views + 0.01 * torch.randn(m, 12, generator=rng))
+    full = head.score_single_cands(views, docs)
+    result = PolyScreen(head, docs).search_grouped(views, 10)
+    assert result.candidates < len(docs)
+    assert torch.equal(result.ids, full.argsort(descending=True, stable=True)[:10])
+
+
+def test_group_screen_preserves_cross_chunk_ties() -> None:
+    docs = torch.tensor([[0.0, 1.0]]).repeat(16386, 1)
+    docs[-1] = torch.tensor([0.0, -1.0])
+    views = torch.tensor([[0.0, 1.0], [0.0, -1.0]])
+    result = PolyScreen(make_head(2, 2), docs).search_grouped(views, 4)
+    assert result.candidates == len(docs)
+    assert result.ids.tolist() == [0, 1, 2, 3]
