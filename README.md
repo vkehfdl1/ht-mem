@@ -129,9 +129,11 @@ flowchart TD
 ---
 
 ## Documentation & Research Archive
-- [docs/ko/README.md](docs/ko/README.md) — **한국어 통합 해설 · 설계도 · Related Work · 검토 문서 (`01`–`06`, `v4.2.1` + Track 17 Fair Audit 반영)**: 스토리라인 요약(`01`), 논문 섹션별 상세 해석(`02`), 용어사전·Q&A·리뷰 점검(`03`), 핵심 의문·자료구조 비교·학술성 진단(`04`), 추가 실험 설계·로드맵(`05`), 4블록 설계도·DB 동결/수정 시너지·선행연구 수식 비교(`06`)
-- [docs/DESIGN_DECISIONS_AND_ABANDONED.md](docs/DESIGN_DECISIONS_AND_ABANDONED.md) — Core `v4.2` architectural decisions, platform guards, and 14 approaches tested & explicitly removed/bounded
-- [docs/ICML_NOVELTY_SURVEY_192_PAPERS.md](docs/ICML_NOVELTY_SURVEY_192_PAPERS.md) — 192-paper web-verified literature survey & ICML novelty audit
+- [docs/FINAL_CONCLUSION_SIGIR.md](docs/FINAL_CONCLUSION_SIGIR.md) — **최종 연구 결론 및 SIGIR 방향 정리 (Track 1–28 종합)**: 인덱스 기반 저비용 검색 적응(재임베딩 0초, 동일 잎 오답 학습 효과, 이중 서빙) 중심 재정립, Track 21–28 감사 결과 및 SIGIR 추가 실험 로드맵
+- [docs/DESIGN_DECISIONS_AND_ABANDONED.md](docs/DESIGN_DECISIONS_AND_ABANDONED.md) — Core architectural decisions, platform guards, and 19 approaches tested & explicitly removed/bounded (Tracks 1–28)
+- [docs/TRACK21_FROZEN_CAPACITY_AND_SCREENING.md](docs/TRACK21_FROZEN_CAPACITY_AND_SCREENING.md) — Frozen-key feasibility vs. sign-rank audit and `PolyScreen` certified screening
+- [docs/TRACK22_BENCHMARKS.md](docs/TRACK22_BENCHMARKS.md) — 10M-scale latency, two-group screening, 4-domain transfer, and Track 17/18/21 reproduction audits
+- [docs/TRACK22_HISTORICAL_INVENTORY.md](docs/TRACK22_HISTORICAL_INVENTORY.md) — Historical artifact inventory and seed aggregate verification
 - [docs/TRACK5_TREE_GEOMETRY_AND_KMEANS.md](docs/TRACK5_TREE_GEOMETRY_AND_KMEANS.md) — Balanced K-Means (`L=32`), Free-Slot Leaf Fill, Coherence-Gated Dynamic Branch Creation
 - [docs/TRACK6_EMBEDDINGGEMMA2_AND_HARDWARE.md](docs/TRACK6_EMBEDDINGGEMMA2_AND_HARDWARE.md) — `EmbeddingGemma-2` Text-Only `271M` & real hardware/RAM/CPU/GPU sizing profile
 - [docs/TRACK7_JOINT_SINGLE_TREE_HYBRID.md](docs/TRACK7_JOINT_SINGLE_TREE_HYBRID.md) — Decoupled-Geometry Single-Tree Dense+SPLADE discovery
