@@ -1,8 +1,16 @@
-# HT-MEM v4.2: Content-Addressed Hierarchical Tree-Structured Retrieval Memory
+# HT-MEM: Frozen-Key Capacity and Certified Multi-View Screening
 
-> **Problem Statement**: Every user and organization has a distinct corpus where generalized single-vector embeddings hit a hard representational ceiling. **HT-MEM v4.2** is a clean, fast, corpus-specific retrieval architecture that breaks past that ceiling using **few or zero queries**, **without re-indexing frozen document embeddings**, and **with 0% catastrophic forgetting** when new documents or topics arrive.
+HT-MEM adapts queries while keeping document embeddings fixed. Its tree and HNSW paths trade candidate recall for index work. An unchanged old subtree does not guarantee unchanged rankings after insertion.
 
-All reported benchmarks enforce strict **Zero Data Leakage (`LEAKAGE=0`)**: `train ∩ test == ∅` on both query IDs and normalized query texts, pretraining saturation audits (`frozen fit/val/test`), and validation-only checkpoint/hyperparameter calibration.
+**[Track 21: theory, reproduction and limitations](docs/TRACK21_FROZEN_CAPACITY_AND_SCREENING.md) · [Manuscript](paper/main.pdf) · [Per-query results](docs/results/track21/)**
+
+**[Track 22: learned blocks, transfer and 1M/10M measurements](docs/TRACK22_BENCHMARKS.md) · [Raw results](docs/results/track22/) · [Historical inventory](docs/TRACK22_HISTORICAL_INVENTORY.md)**
+
+`PolyScreen.search_grouped` bounds the softmax mass of two groups of views. It preserved all 18,174 ordered top tens in the four-domain audit. A fixed budget of 16 using both group means also matched; using one mean missed 8,782 of 9,087 constructed two-intent lists. SciFact adaptation hurt all three external domains. The reconstructed HERB data exposed tied keys with different document IDs, limiting the historical Rust parity claim.
+
+On LIMIT-small, 270 of 1,000 pairs were separable with a flat affine query on fixed 4D BGE projections, versus 999 with eight independent blocks. Designed 4D keys supported all pairs. This is a label-aware capacity audit. Numerical score rank does not establish a sign-rank barrier.
+
+For dense PolyTree scores, `ht_mem.poly_screen.PolyScreen` uses a mean scan and a one-sided bound to preserve exhaustive top-k in real arithmetic. On SciFact and NFCorpus it preserved every ordered top ten over 623 queries and three seeds. Fixed16 matched too. See Track 21 for the counterexample, cost and the training checkpoint fix. Earlier `LEAKAGE=0` flags describe split checks, not pretraining or selection independence. The historical reports below retain their original version-specific measurements.
 
 > **Track 19 Unified `v5.0` Benchmark (`PolyTree-32` + Zero-Retrain `HNSW-Poly32` Companion + Rust Parity)**: See [docs/TRACK19_UNIFIED_V5_BENCHMARK.md](docs/TRACK19_UNIFIED_V5_BENCHMARK.md) for the complete bug-free evaluation across all 10 benchmarks (`HERB 3A` 5-seed `0.2575` Pure / `0.2939` Dual, `HERB T1->T2->T3` 5-seed `0.3189` Pure / `0.3505` Dual, `MultiHop-RAG` `0.8761 / 0.9011`, `Sym-LoRA` 3/4 Pure & 4/4 Dual wins + `0.9010` synergy, `LegalBench` 3-seed `0.7119`, `FiQA` `0.4251`, `CoSQA-Unique` `0.8193`, `NFCorpus` `0.3807`, unmasked `LIMIT d=128` `cross_attn` vs `polytree` rank separation, `200k` non-saturated `HotpotQA` scale crossover, and `265/265` 100% E2E Rust Metal parity).
 >
@@ -99,8 +107,8 @@ flowchart TD
   - **`MultiHop-RAG (EG2)`**: `0.6s` 2-doc sentence concatenation (`P2 + Res25`) reaches **`0.7384` (`AllGold 0.6189`)**, beating 8-minute `Qwen2.5-1.5B` LLM-Synth (`0.7203`) on Day 0 (`+1.81%p`) AND at `10 / 25 / 50` real-query warm-start (`0.7398 / 0.7583 / 0.7715` vs `Qwen 0.6792 / 0.7527 / 0.7686`).
   - **Corpus Hygiene Guard (`0.0s`)**: `compute_informative_fraction(doc_texts) < 0.50` automatically flags stub-heavy corpora (e.g., `HERB` `12.7%` rich docs) and stays on `0.0s P0` instead of training on unrepresentative rich subsets.
 
-### 6. Official `LIMIT` Theorem 1 Proof, Fair 5-Seed ICML Competitors & `300k / 1M` Real `MS MARCO` (`Tracks 14 & 15`, RTX PRO 6000)
-- **Official `LIMIT` (Weller et al., ICLR 2026 — Theorem 1)**: At `d=8` (`LIMIT-small`), flat single-vector hits `R@2 = 0.5550 (hard_rank=8)` while `HT-MEM` over the identical frozen `V_8` reaches **`R@2 = 0.9975 (+44.25%p, hard_rank=45 [5.6× d], eff_rank=33.18)`**. On `LIMIT-full` (`50k` docs), breaks through at `d=64/128` (`15×` Poly / `4.4×` LoRA, `hard_rank=150 > d`) and achieves **#1 frozen-index `R@2`** at full dim (`0.1000` BGE / `0.1067` EG2 at `2.0%` active).
+### 6. Historical `LIMIT` scores, 5-seed competitors and MS MARCO scaling
+- **LIMIT:** The earlier `d=8` comparison (`0.5550` vs `0.9975` recall@2) used free queries without a held-out split. It does not measure trained generalization or an optimal flat ceiling. Track 21 tests feasibility directly.
 - **5-Seed Unseen-Product Rigor (`HERB 3A`, 0% overlap, `p=0.0001` paired bootstrap `n=10,000` — Theorem 2)**: `ReTreever-CA (ICML 2026)` collapses `-98%` (`0.3245 → 0.0073 ± 0.0040`) and `Search-Adaptor (ACL 2024)` collapses `-86%` (`0.4065 → 0.0559 ± 0.0014`), while **`HT-MEM Dual` finishes #1 overall (`0.2360 ± 0.0171`, `MRR 0.3816`, `R@20 0.0810`, `2.3%` active, `3.63ms`)**, beating `Poly-Encoder` (`0.2307`) at `43×` fewer scanned docs.
 - **Real `MS MARCO 300k & 1M` Passages vs. C++ `FAISS`**:
   - `300k` (`depth=3`): builds in **`14.34s` (`25.6×` faster than `FAISS HNSWFlat` `367.18s`)** at **`97.1%` fill** (`649 MB`), running in **`2.47ms` (`405 QPS`, `Dev 0.7832`, `DL19 0.6948`)** — `3.0×–14.1×` faster than `FAISS IVFFlat` (`34.8ms`) and `+4.91%p` Dev / `+2.95%p` DL19 above `FAISS IVFPQ`.
@@ -121,9 +129,11 @@ flowchart TD
 ---
 
 ## Documentation & Research Archive
-- [docs/ko/README.md](docs/ko/README.md) — **한국어 통합 해설 · 설계도 · Related Work · 검토 문서 (`01`–`06`, `v4.2.1` + Track 17 Fair Audit 반영)**: 스토리라인 요약(`01`), 논문 섹션별 상세 해석(`02`), 용어사전·Q&A·리뷰 점검(`03`), 핵심 의문·자료구조 비교·학술성 진단(`04`), 추가 실험 설계·로드맵(`05`), 4블록 설계도·DB 동결/수정 시너지·선행연구 수식 비교(`06`)
-- [docs/DESIGN_DECISIONS_AND_ABANDONED.md](docs/DESIGN_DECISIONS_AND_ABANDONED.md) — Core `v4.2` architectural decisions, platform guards, and 14 approaches tested & explicitly removed/bounded
-- [docs/ICML_NOVELTY_SURVEY_192_PAPERS.md](docs/ICML_NOVELTY_SURVEY_192_PAPERS.md) — 192-paper web-verified literature survey & ICML novelty audit
+- [docs/FINAL_CONCLUSION_SIGIR.md](docs/FINAL_CONCLUSION_SIGIR.md) — **최종 연구 결론 및 SIGIR 방향 정리 (Track 1–28 종합)**: 인덱스 기반 저비용 검색 적응(재임베딩 0초, 동일 잎 오답 학습 효과, 이중 서빙) 중심 재정립, Track 21–28 감사 결과 및 SIGIR 추가 실험 로드맵
+- [docs/DESIGN_DECISIONS_AND_ABANDONED.md](docs/DESIGN_DECISIONS_AND_ABANDONED.md) — Core architectural decisions, platform guards, and 19 approaches tested & explicitly removed/bounded (Tracks 1–28)
+- [docs/TRACK21_FROZEN_CAPACITY_AND_SCREENING.md](docs/TRACK21_FROZEN_CAPACITY_AND_SCREENING.md) — Frozen-key feasibility vs. sign-rank audit and `PolyScreen` certified screening
+- [docs/TRACK22_BENCHMARKS.md](docs/TRACK22_BENCHMARKS.md) — 10M-scale latency, two-group screening, 4-domain transfer, and Track 17/18/21 reproduction audits
+- [docs/TRACK22_HISTORICAL_INVENTORY.md](docs/TRACK22_HISTORICAL_INVENTORY.md) — Historical artifact inventory and seed aggregate verification
 - [docs/TRACK5_TREE_GEOMETRY_AND_KMEANS.md](docs/TRACK5_TREE_GEOMETRY_AND_KMEANS.md) — Balanced K-Means (`L=32`), Free-Slot Leaf Fill, Coherence-Gated Dynamic Branch Creation
 - [docs/TRACK6_EMBEDDINGGEMMA2_AND_HARDWARE.md](docs/TRACK6_EMBEDDINGGEMMA2_AND_HARDWARE.md) — `EmbeddingGemma-2` Text-Only `271M` & real hardware/RAM/CPU/GPU sizing profile
 - [docs/TRACK7_JOINT_SINGLE_TREE_HYBRID.md](docs/TRACK7_JOINT_SINGLE_TREE_HYBRID.md) — Decoupled-Geometry Single-Tree Dense+SPLADE discovery

@@ -1,0 +1,5 @@
+[Packed L=3] FiQA 57,638 (N/d=150.1x)    | Build=59.0s | CPU 1q=0.63ms
+[TextE2E-O1] MultiHop-RAG (bge 33M)      | Full=0.6066 -> v4=0.8823 | MRR=0.9355 | R@10=0.9355 | AllGold@10=0.8679 | Act=45.7% | Lat=4.47ms | Params=321.0K | Fit=70.5s
+[TextE2E-O1] HippoCamp (bge 33M)         | Full=0.5473 -> v4=0.6538 | MRR=0.6492 | R@10=0.7477 | AllGold@10=0.6897 | Act=28.4% | Lat=4.53ms | Params=321.0K | Fit=20.2s
+[TextE2E-O1] HERB 3A CrossProd (0% ov)   | Full=0.2092 -> v4=0.4625 | MRR=0.7086 | R@10=0.1213 | Recall@20=0.1635 | Act= 6.7% | Lat=3.61ms | Params=321.0K | Fit=23.0s
+[TextE2E-O1] HERB 3B IntraCorp (30p)     | Full=0.2465 -> v4=0.6251 | MRR=0.9299 | R@10=0.1480 | Recall@20=0.2142 | Act= 6.6% | Lat=2.44ms | Params=321.0K | Fit=18.4s

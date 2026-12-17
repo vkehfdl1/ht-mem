@@ -114,6 +114,8 @@ def assert_zero_leakage(
             raise AssertionError(f"Query text leakage between val and test: {len(va_norm & te_norm)}")
         if tr_ids & va_ids:
             raise AssertionError(f"Query ID overlap between train and val: {len(tr_ids & va_ids)}")
+        if tr_norm & va_norm:
+            raise AssertionError(f"Query text overlap between train and val: {len(tr_norm & va_norm)}")
 
 
 def filter_leak_free(

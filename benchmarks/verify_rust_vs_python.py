@@ -5,9 +5,11 @@ import subprocess
 import sys
 import tempfile
 import time
+from typing import TypedDict
+
 import numpy as np
-from scipy import sparse
 import torch
+from scipy import sparse
 
 from ht_mem import (
     ContentAddressedTextTreeModule,
@@ -23,6 +25,19 @@ from ht_mem import (
 )
 
 
+class RankingComparison(TypedDict):
+    n_queries: int
+    top1_match_pct: float
+    exact_topk_id_match_pct: float
+    mean_topk_set_overlap_pct: float
+    max_score_diff: float
+    max_matched_id_score_diff: float
+
+
+class CorpusComparison(RankingComparison, total=False):
+    differing_ranks: list[dict[str, float]]
+
+
 def _run_rust(rust_bin: str, args: list[str]) -> dict:
     proc = subprocess.run([rust_bin] + args, capture_output=True, text=True, check=True)
     return json.loads(proc.stdout.strip().splitlines()[-1])
@@ -34,13 +49,17 @@ def _compare_results(
     rs_ids_list: list[np.ndarray],
     rs_scs_list: list[np.ndarray],
     top_k: int,
-) -> dict:
+    *,
+    keys: np.ndarray | None = None,
+    sparse_keys: sparse.csr_matrix | None = None,
+) -> CorpusComparison:
     n_q = len(py_ids_list)
     exact_id_q = 0
     top1_match = 0
     total_overlap = 0.0
     max_score_diff = 0.0
     max_rank_matched_score_diff = 0.0
+    differing_ranks: list[dict[str, float]] = []
     for qi in range(n_q):
         pi = [int(x) for x in py_ids_list[qi] if int(x) >= 0][:top_k]
         ps = [float(s) for x, s in zip(py_ids_list[qi], py_scs_list[qi]) if int(x) >= 0][:top_k]
@@ -48,6 +67,22 @@ def _compare_results(
         rs = [float(s) for x, s in zip(rs_ids_list[qi], rs_scs_list[qi]) if int(x) >= 0][:top_k]
         if pi == ri:
             exact_id_q += 1
+        elif keys is not None:
+            for rank, (left, right) in enumerate(zip(pi, ri, strict=True), 1):
+                if left == right:
+                    continue
+                mismatch: dict[str, float] = {
+                    "query": qi,
+                    "rank": rank,
+                    "python_id": left,
+                    "rust_id": right,
+                    "python_score": ps[rank - 1],
+                    "rust_score": rs[rank - 1],
+                    "dense_l2": float(np.linalg.norm(keys[left] - keys[right])),
+                }
+                if sparse_keys is not None:
+                    mismatch["sparse_l2"] = float(np.linalg.norm((sparse_keys[left] - sparse_keys[right]).data))
+                differing_ranks.append(mismatch)
         if pi and ri and pi[0] == ri[0]:
             top1_match += 1
         set_p = set(pi)
@@ -59,7 +94,7 @@ def _compare_results(
         for d_id, s_r in zip(ri, rs):
             if d_id in pmap:
                 max_rank_matched_score_diff = max(max_rank_matched_score_diff, abs(pmap[d_id] - s_r))
-    return {
+    result: CorpusComparison = {
         "n_queries": n_q,
         "top1_match_pct": 100.0 * top1_match / max(1, n_q),
         "exact_topk_id_match_pct": 100.0 * exact_id_q / max(1, n_q),
@@ -67,6 +102,9 @@ def _compare_results(
         "max_score_diff": float(max_score_diff),
         "max_matched_id_score_diff": float(max_rank_matched_score_diff),
     }
+    if keys is not None:
+        result["differing_ranks"] = differing_ranks
+    return result
 
 
 def _make_synth(n_docs: int, dim: int, n_clusters: int, seed: int = 42):
@@ -94,7 +132,7 @@ def _make_synth(n_docs: int, dim: int, n_clusters: int, seed: int = 42):
     return embs, sp_csr
 
 
-def run_stage1_operator_parity(rust_bin: str) -> dict:
+def run_stage1_operator_parity(rust_bin: str) -> dict[str, CorpusComparison]:
     embs, sp_csr = _make_synth(640, 64, 10, seed=101)
     rng = np.random.default_rng(202)
     q_embs = l2_normalize_np(embs[:50] + 0.18 * rng.normal(size=(50, 64)).astype(np.float32))
@@ -527,8 +565,10 @@ def run_stage2_real_corpora(rust_bin: str, bench_root: str) -> dict:
             rs_dn_ids, rs_dn_scs, _ = read_search_results_bin(rs_dn_out)
             rs_du_ids, rs_du_scs, _ = read_search_results_bin(rs_du_out)
 
-            dn_parity = _compare_results(py_dn_ids, py_dn_scs, rs_dn_ids, rs_dn_scs, top_k=10)
-            du_parity = _compare_results(py_du_ids, py_du_scs, rs_du_ids, rs_du_scs, top_k=10)
+            dn_parity = _compare_results(py_dn_ids, py_dn_scs, rs_dn_ids, rs_dn_scs, top_k=10, keys=cb.doc_embs)
+            du_parity = _compare_results(
+                py_du_ids, py_du_scs, rs_du_ids, rs_du_scs, top_k=10, keys=cb.doc_embs, sparse_keys=cb.doc_sparse
+            )
 
             py_dn_m = evaluate_full_metrics(_rankings_from_ids(py_dn_ids, sp.te_qids, cb.doc_ids), sp.te_qrels, ks=(10, 20))
             rs_dn_m = evaluate_full_metrics(_rankings_from_ids(rs_dn_ids, sp.te_qids, cb.doc_ids), sp.te_qrels, ks=(10, 20))
@@ -793,7 +833,9 @@ def run_stage2_real_corpora(rust_bin: str, bench_root: str) -> dict:
                     ],
                 )
                 rs_nn_ids, rs_nn_scs, _ = read_search_results_bin(n_out)
-                nn_par = _compare_results(py_nn_ids, py_nn_scs, rs_nn_ids, rs_nn_scs, top_k=10)
+                nn_par = _compare_results(
+                    py_nn_ids, py_nn_scs, rs_nn_ids, rs_nn_scs, top_k=10, keys=cb.doc_embs, sparse_keys=cb.doc_sparse
+                )
                 out_report["herb_38k_neural_texte2e_dual"] = {
                     "n_queries": n_nb,
                     "seq_len": seq_len,

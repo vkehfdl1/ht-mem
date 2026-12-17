@@ -573,13 +573,9 @@ class MultiViewTreeHead(nn.Module):
         self.leaf_centroids = torch.tensor(leaf_centroids, dtype=torch.float32, device=dev)
         self.leaf_valid_mask = torch.tensor(leaf_valid_mask, dtype=torch.bool, device=dev)
 
-    def encode_views(
-        self,
-        cls_norm: torch.Tensor,
-        h_tok: torch.Tensor,
-        content_mask: torch.Tensor,
-        return_delta_norm: bool = False,
-    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
+    def _view_inputs(
+        self, h_tok: torch.Tensor, content_mask: torch.Tensor
+    ) -> tuple[torch.Tensor, torch.Tensor]:
         bsz, seq_len, _ = h_tok.shape
         h_n = self.tok_norm(h_tok)
         c_n = self.code_norm(self.codes).unsqueeze(0).expand(bsz, -1, -1)
@@ -587,14 +583,51 @@ class MultiViewTreeHead(nn.Module):
         k = self.w_k(h_n).view(bsz, seq_len, self.n_heads, self.head_dim).permute(0, 2, 1, 3)
         v = self.w_v(h_n).view(bsz, seq_len, self.n_heads, self.head_dim).permute(0, 2, 1, 3)
         scores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(self.head_dim)
-        scores = scores.masked_fill(~content_mask.unsqueeze(1).unsqueeze(2), -1e4)
-        attn = self.drop(F.softmax(scores, dim=-1))
-        ctx = torch.matmul(attn, v).permute(0, 2, 1, 3).contiguous().view(bsz, self.n_views, self.attn_dim)
+        return scores.masked_fill(~content_mask.unsqueeze(1).unsqueeze(2), -1e4), v
+
+    def _view_offsets(self, attn: torch.Tensor, v: torch.Tensor) -> torch.Tensor:
+        ctx = torch.matmul(attn, v).permute(0, 2, 1, 3).contiguous().view(len(v), self.n_views, self.attn_dim)
         delta = self.w_o(ctx)
         d_scale = torch.clamp(self.delta_max_norm / delta.norm(dim=-1, keepdim=True).clamp(min=1e-8), max=1.0)
         raw_out = torch.clamp(self.code_scale, 0.0, 2.0) * (delta * d_scale)
         out_scale = torch.clamp(self.out_max_norm / raw_out.norm(dim=-1, keepdim=True).clamp(min=1e-8), max=1.0)
-        bounded = raw_out * out_scale
+        return raw_out * out_scale
+
+    def specialization_loss(
+        self, cls_norm: torch.Tensor, h_tok: torch.Tensor, content_mask: torch.Tensor
+    ) -> torch.Tensor:
+        tokens = content_mask.clone()
+        tokens[:, 0] = False
+        lengths = tokens.sum(1, keepdim=True)
+        slots = torch.arange(self.n_views, device=h_tok.device)
+        ranks = (2 * slots + 1) * lengths // (2 * self.n_views)
+        positions = (tokens.cumsum(1)[:, None] > ranks[:, :, None]).long().argmax(-1)
+        hidden = h_tok.detach()
+        logits, values = self._view_inputs(hidden, content_mask)
+        indices = positions[:, None, :, None].expand(-1, self.n_heads, -1, -1)
+        routing = -logits.log_softmax(-1).gather(-1, indices).mean((1, 2, 3))
+        offsets = self._view_offsets(logits.softmax(-1), values)
+        anchor = F.normalize(cls_norm.detach(), dim=-1)[:, None]
+        views = F.normalize(anchor + offsets, dim=-1)
+        targets = hidden.gather(1, positions[:, :, None].expand(-1, -1, self.dim))
+        targets = targets - targets.mean(1, keepdim=True)
+        targets = targets - (targets * anchor).sum(-1, keepdim=True) * anchor
+        targets = F.normalize(targets, dim=-1)
+        residual = views - 0.25 * targets
+        centered = residual - residual.mean(1, keepdim=True)
+        separation = centered.square().sum(-1).mean(1)
+        active = (lengths[:, 0] > 1).to(separation.dtype)
+        return ((separation + 0.1 * routing) * active).sum() / active.sum().clamp_min(1)
+
+    def encode_views(
+        self,
+        cls_norm: torch.Tensor,
+        h_tok: torch.Tensor,
+        content_mask: torch.Tensor,
+        return_delta_norm: bool = False,
+    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
+        scores, v = self._view_inputs(h_tok, content_mask)
+        bounded = self._view_offsets(self.drop(F.softmax(scores, dim=-1)), v)
         cls_u = F.normalize(cls_norm, p=2, dim=-1)
         y_q = F.normalize(cls_u.unsqueeze(1) + bounded, p=2, dim=-1)
         if return_delta_norm:

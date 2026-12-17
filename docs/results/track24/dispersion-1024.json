@@ -1,0 +1,26 @@
+{
+  "scifact": {
+    "rows": 900,
+    "pair_cosine_median": 1.0000000000000004,
+    "width_median": 4.203997761253095e-15,
+    "boundary_median": 0.0023599454748413906,
+    "set_certified": 900,
+    "order_certified": 898
+  },
+  "nfcorpus": {
+    "rows": 969,
+    "pair_cosine_median": 1.0000000000000009,
+    "width_median": 5.361365585919006e-31,
+    "boundary_median": 0.0017679040430226278,
+    "set_certified": 954,
+    "order_certified": 873
+  },
+  "scidocs": {
+    "rows": 3000,
+    "pair_cosine_median": 1.0000000000000004,
+    "width_median": 4.703666600837132e-15,
+    "boundary_median": 0.0017693222997350877,
+    "set_certified": 2996,
+    "order_certified": 2984
+  }
+}

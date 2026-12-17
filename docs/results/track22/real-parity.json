@@ -1,0 +1,2729 @@
+{
+  "stage1_operator_parity": {
+    "cold_dense_d2_a0.00": {
+      "n_queries": 50,
+      "top1_match_pct": 100.0,
+      "exact_topk_id_match_pct": 100.0,
+      "mean_topk_set_overlap_pct": 100.0,
+      "max_score_diff": 1.1920928955078125e-07,
+      "max_matched_id_score_diff": 1.1920928955078125e-07
+    },
+    "cold_dense_d2_a0.35": {
+      "n_queries": 50,
+      "top1_match_pct": 100.0,
+      "exact_topk_id_match_pct": 100.0,
+      "mean_topk_set_overlap_pct": 100.0,
+      "max_score_diff": 1.1920928955078125e-07,
+      "max_matched_id_score_diff": 1.1920928955078125e-07
+    },
+    "cold_dense_d3_a0.00": {
+      "n_queries": 50,
+      "top1_match_pct": 100.0,
+      "exact_topk_id_match_pct": 100.0,
+      "mean_topk_set_overlap_pct": 100.0,
+      "max_score_diff": 1.1920928955078125e-07,
+      "max_matched_id_score_diff": 1.1920928955078125e-07
+    },
+    "cold_dense_d3_a0.35": {
+      "n_queries": 50,
+      "top1_match_pct": 100.0,
+      "exact_topk_id_match_pct": 100.0,
+      "mean_topk_set_overlap_pct": 100.0,
+      "max_score_diff": 1.1920928955078125e-07,
+      "max_matched_id_score_diff": 1.1920928955078125e-07
+    },
+    "cold_dual_none_lr0": {
+      "n_queries": 50,
+      "top1_match_pct": 100.0,
+      "exact_topk_id_match_pct": 100.0,
+      "mean_topk_set_overlap_pct": 100.0,
+      "max_score_diff": 9.5367431640625e-07,
+      "max_matched_id_score_diff": 9.5367431640625e-07
+    },
+    "cold_dual_residual_lr0": {
+      "n_queries": 50,
+      "top1_match_pct": 100.0,
+      "exact_topk_id_match_pct": 100.0,
+      "mean_topk_set_overlap_pct": 100.0,
+      "max_score_diff": 9.5367431640625e-07,
+      "max_matched_id_score_diff": 9.5367431640625e-07
+    },
+    "cold_dual_local_idf_lr0": {
+      "n_queries": 50,
+      "top1_match_pct": 100.0,
+      "exact_topk_id_match_pct": 100.0,
+      "mean_topk_set_overlap_pct": 100.0,
+      "max_score_diff": 9.5367431640625e-07,
+      "max_matched_id_score_diff": 9.5367431640625e-07
+    },
+    "cold_dual_local_idf_lift_lr1": {
+      "n_queries": 50,
+      "top1_match_pct": 100.0,
+      "exact_topk_id_match_pct": 100.0,
+      "mean_topk_set_overlap_pct": 100.0,
+      "max_score_diff": 9.5367431640625e-07,
+      "max_matched_id_score_diff": 9.5367431640625e-07
+    },
+    "neural_texte2e_dense": {
+      "n_queries": 50,
+      "top1_match_pct": 100.0,
+      "exact_topk_id_match_pct": 100.0,
+      "mean_topk_set_overlap_pct": 100.0,
+      "max_score_diff": 1.1920928955078125e-07,
+      "max_matched_id_score_diff": 1.1920928955078125e-07
+    },
+    "neural_texte2e_dual": {
+      "n_queries": 50,
+      "top1_match_pct": 100.0,
+      "exact_topk_id_match_pct": 100.0,
+      "mean_topk_set_overlap_pct": 100.0,
+      "max_score_diff": 9.5367431640625e-07,
+      "max_matched_id_score_diff": 9.5367431640625e-07
+    }
+  },
+  "stage2_real_corpora": {
+    "multihop_eg2": {
+      "n_docs": 609,
+      "dim": 768,
+      "n_queries": 265,
+      "shared_index_parity": {
+        "dense": {
+          "n_queries": 265,
+          "top1_match_pct": 100.0,
+          "exact_topk_id_match_pct": 100.0,
+          "mean_topk_set_overlap_pct": 100.0,
+          "max_score_diff": 2.384185791015625e-07,
+          "max_matched_id_score_diff": 2.384185791015625e-07,
+          "differing_ranks": []
+        },
+        "dual": {
+          "n_queries": 265,
+          "top1_match_pct": 100.0,
+          "exact_topk_id_match_pct": 100.0,
+          "mean_topk_set_overlap_pct": 100.0,
+          "max_score_diff": 7.867813110351562e-06,
+          "max_matched_id_score_diff": 7.867813110351562e-06,
+          "differing_ranks": []
+        },
+        "py_dense_ndcg10": 0.6314543588851316,
+        "rs_dense_ndcg10": 0.6314543588851316,
+        "dense_ndcg10_abs_diff": 0.0,
+        "py_dual_ndcg10": 0.6532586124529023,
+        "rs_dual_ndcg10": 0.6532586124529023,
+        "dual_ndcg10_abs_diff": 0.0
+      },
+      "latency_and_speedup": {
+        "py_dense_1t_ms": 0.10723002992992131,
+        "rs_dense_1t_ms": 0.021337106918238993,
+        "rs_dense_8t_qps": 284466.1107829116,
+        "dense_1t_speedup_x": 5.025518705080908,
+        "py_dual_1t_ms": 0.3378775168456278,
+        "rs_dual_1t_ms": 0.11146278867924528,
+        "rs_dual_8t_qps": 52749.00266233174,
+        "dual_1t_speedup_x": 3.031303279320712
+      },
+      "fresh_build_comparison": {
+        "py_build_ms": 67.73145799525082,
+        "rs_build_ms": 9.689667,
+        "build_speedup_x": 6.990070762519581,
+        "py_sparse_attach_ms": 27.02754200436175,
+        "rs_sparse_attach_ms": 5.23425,
+        "sparse_attach_speedup_x": 5.163594020989014,
+        "py_root_part": "balanced_kmeans",
+        "rs_root_part": "balanced_kmeans",
+        "py_fill_pct": 91.63851351351352,
+        "rs_fill_pct": 97.253784,
+        "py_ram_mb": 6.254116058349609,
+        "rs_ram_mb": 5.8808823,
+        "rs_branch_gini": 0.11481662,
+        "py_dense_ndcg10": 0.6314543588851316,
+        "rs_fresh_dense_ndcg10": 0.6300862695741508,
+        "py_dual_ndcg10": 0.6532586124529023,
+        "rs_fresh_dual_ndcg10": 0.6539753184905968,
+        "py_dual_r10": 0.7761006289308175,
+        "rs_fresh_dual_r10": 0.7767295597484276
+      }
+    },
+    "legalbench_eg2": {
+      "n_docs": 18278,
+      "dim": 768,
+      "n_queries": 1034,
+      "shared_index_parity": {
+        "dense": {
+          "n_queries": 1034,
+          "top1_match_pct": 100.0,
+          "exact_topk_id_match_pct": 100.0,
+          "mean_topk_set_overlap_pct": 100.0,
+          "max_score_diff": 2.384185791015625e-07,
+          "max_matched_id_score_diff": 2.384185791015625e-07,
+          "differing_ranks": []
+        },
+        "dual": {
+          "n_queries": 1034,
+          "top1_match_pct": 100.0,
+          "exact_topk_id_match_pct": 100.0,
+          "mean_topk_set_overlap_pct": 100.0,
+          "max_score_diff": 1.5020370483398438e-05,
+          "max_matched_id_score_diff": 1.5020370483398438e-05,
+          "differing_ranks": []
+        },
+        "py_dense_ndcg10": 0.4325045423137268,
+        "rs_dense_ndcg10": 0.4325045423137268,
+        "dense_ndcg10_abs_diff": 0.0,
+        "py_dual_ndcg10": 0.432260607499432,
+        "rs_dual_ndcg10": 0.432260607499432,
+        "dual_ndcg10_abs_diff": 0.0
+      },
+      "latency_and_speedup": {
+        "py_dense_1t_ms": 0.220181858748003,
+        "rs_dense_1t_ms": 0.08235779335912315,
+        "rs_dense_8t_qps": 64594.77771837501,
+        "dense_1t_speedup_x": 2.6734793365321807,
+        "py_dual_1t_ms": 0.9625059235219554,
+        "rs_dual_1t_ms": 0.40448304835589943,
+        "rs_dual_8t_qps": 18915.96541507817,
+        "dual_1t_speedup_x": 2.3795952078443072
+      },
+      "fresh_build_comparison": {
+        "py_build_ms": 603.1247909413651,
+        "rs_build_ms": 248.785333,
+        "build_speedup_x": 2.4242779253444375,
+        "py_sparse_attach_ms": 477.55891596898437,
+        "rs_sparse_attach_ms": 84.235333,
+        "sparse_attach_speedup_x": 5.669342055892203,
+        "py_root_part": "emeans_softband:torch_cpu",
+        "rs_root_part": "emeans_softband:rust",
+        "py_fill_pct": 94.28422236503856,
+        "rs_fill_pct": 93.27284,
+        "py_ram_mb": 149.43075561523438,
+        "rs_ram_mb": 153.53506,
+        "rs_branch_gini": 0.24933694,
+        "py_dense_ndcg10": 0.4325045423137268,
+        "rs_fresh_dense_ndcg10": 0.4290928186575562,
+        "py_dual_ndcg10": 0.432260607499432,
+        "rs_fresh_dual_ndcg10": 0.43038330597464414,
+        "py_dual_r10": 0.6769653219121304,
+        "rs_fresh_dual_r10": 0.6708402413189647
+      }
+    },
+    "herb_38k_bge": {
+      "n_docs": 38540,
+      "dim": 384,
+      "n_queries": 211,
+      "shared_index_parity": {
+        "dense": {
+          "n_queries": 211,
+          "top1_match_pct": 96.6824644549763,
+          "exact_topk_id_match_pct": 82.46445497630332,
+          "mean_topk_set_overlap_pct": 99.76303317535547,
+          "max_score_diff": 2.384185791015625e-07,
+          "max_matched_id_score_diff": 2.384185791015625e-07,
+          "differing_ranks": [
+            {
+              "query": 3,
+              "rank": 1,
+              "python_id": 6659,
+              "rust_id": 6634,
+              "python_score": 0.8137842416763306,
+              "rust_score": 0.8137843608856201,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 3,
+              "rank": 2,
+              "python_id": 6634,
+              "rust_id": 6659,
+              "python_score": 0.8137842416763306,
+              "rust_score": 0.8137843608856201,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 4,
+              "rank": 2,
+              "python_id": 6651,
+              "rust_id": 6632,
+              "python_score": 0.8434820771217346,
+              "rust_score": 0.8434820771217346,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 4,
+              "rank": 3,
+              "python_id": 6632,
+              "rust_id": 6651,
+              "python_score": 0.8434820771217346,
+              "rust_score": 0.8434820771217346,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 7,
+              "rank": 6,
+              "python_id": 31917,
+              "rust_id": 31910,
+              "python_score": 0.8515075445175171,
+              "rust_score": 0.8515075445175171,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 7,
+              "rank": 7,
+              "python_id": 31910,
+              "rust_id": 31917,
+              "python_score": 0.8515075445175171,
+              "rust_score": 0.8515075445175171,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 21,
+              "rank": 8,
+              "python_id": 6562,
+              "rust_id": 6550,
+              "python_score": 0.8107683062553406,
+              "rust_score": 0.8107683658599854,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 21,
+              "rank": 9,
+              "python_id": 6550,
+              "rust_id": 6562,
+              "python_score": 0.8107683062553406,
+              "rust_score": 0.8107683658599854,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 27,
+              "rank": 2,
+              "python_id": 7687,
+              "rust_id": 7678,
+              "python_score": 0.8072687387466431,
+              "rust_score": 0.8072686791419983,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 27,
+              "rank": 3,
+              "python_id": 7678,
+              "rust_id": 7687,
+              "python_score": 0.8072687387466431,
+              "rust_score": 0.8072686791419983,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 39,
+              "rank": 6,
+              "python_id": 14766,
+              "rust_id": 14726,
+              "python_score": 0.6918655037879944,
+              "rust_score": 0.6918655037879944,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 39,
+              "rank": 7,
+              "python_id": 14726,
+              "rust_id": 14766,
+              "python_score": 0.6918655037879944,
+              "rust_score": 0.6918655037879944,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 40,
+              "rank": 5,
+              "python_id": 6069,
+              "rust_id": 6049,
+              "python_score": 0.7290492057800293,
+              "rust_score": 0.7290492057800293,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 40,
+              "rank": 6,
+              "python_id": 6049,
+              "rust_id": 6069,
+              "python_score": 0.7290492057800293,
+              "rust_score": 0.7290492057800293,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 47,
+              "rank": 1,
+              "python_id": 31975,
+              "rust_id": 31971,
+              "python_score": 0.8357448577880859,
+              "rust_score": 0.8357448577880859,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 47,
+              "rank": 2,
+              "python_id": 31971,
+              "rust_id": 31975,
+              "python_score": 0.8357448577880859,
+              "rust_score": 0.8357448577880859,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 58,
+              "rank": 5,
+              "python_id": 9797,
+              "rust_id": 9727,
+              "python_score": 0.6985734701156616,
+              "rust_score": 0.6985734701156616,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 58,
+              "rank": 7,
+              "python_id": 9727,
+              "rust_id": 9797,
+              "python_score": 0.6985734701156616,
+              "rust_score": 0.6985734701156616,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 58,
+              "rank": 9,
+              "python_id": 9536,
+              "rust_id": 9477,
+              "python_score": 0.6973515748977661,
+              "rust_score": 0.6973515748977661,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 58,
+              "rank": 10,
+              "python_id": 9477,
+              "rust_id": 9536,
+              "python_score": 0.6973515748977661,
+              "rust_score": 0.6973515748977661,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 62,
+              "rank": 2,
+              "python_id": 31544,
+              "rust_id": 31512,
+              "python_score": 0.7073608040809631,
+              "rust_score": 0.7073608636856079,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 62,
+              "rank": 3,
+              "python_id": 31718,
+              "rust_id": 31544,
+              "python_score": 0.7073608040809631,
+              "rust_score": 0.7073608636856079,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 62,
+              "rank": 5,
+              "python_id": 31512,
+              "rust_id": 31718,
+              "python_score": 0.7073608040809631,
+              "rust_score": 0.7073608636856079,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 70,
+              "rank": 5,
+              "python_id": 31975,
+              "rust_id": 31971,
+              "python_score": 0.8058133125305176,
+              "rust_score": 0.8058133125305176,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 70,
+              "rank": 6,
+              "python_id": 31971,
+              "rust_id": 31975,
+              "python_score": 0.8058133125305176,
+              "rust_score": 0.8058133125305176,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 78,
+              "rank": 2,
+              "python_id": 14696,
+              "rust_id": 14664,
+              "python_score": 0.7176530361175537,
+              "rust_score": 0.7176530361175537,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 78,
+              "rank": 3,
+              "python_id": 14664,
+              "rust_id": 14696,
+              "python_score": 0.7176530361175537,
+              "rust_score": 0.7176530361175537,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 80,
+              "rank": 10,
+              "python_id": 6651,
+              "rust_id": 6632,
+              "python_score": 0.838762640953064,
+              "rust_score": 0.838762640953064,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 98,
+              "rank": 1,
+              "python_id": 25271,
+              "rust_id": 25252,
+              "python_score": 0.8471319079399109,
+              "rust_score": 0.8471320271492004,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 98,
+              "rank": 2,
+              "python_id": 25252,
+              "rust_id": 25271,
+              "python_score": 0.8471319079399109,
+              "rust_score": 0.8471320271492004,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 99,
+              "rank": 3,
+              "python_id": 6069,
+              "rust_id": 6049,
+              "python_score": 0.7435508966445923,
+              "rust_score": 0.7435508966445923,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 99,
+              "rank": 4,
+              "python_id": 6049,
+              "rust_id": 6069,
+              "python_score": 0.7435508966445923,
+              "rust_score": 0.7435508966445923,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 99,
+              "rank": 10,
+              "python_id": 6364,
+              "rust_id": 6346,
+              "python_score": 0.7405327558517456,
+              "rust_score": 0.7405327558517456,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 107,
+              "rank": 9,
+              "python_id": 31544,
+              "rust_id": 31512,
+              "python_score": 0.7155793905258179,
+              "rust_score": 0.7155793905258179,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 107,
+              "rank": 10,
+              "python_id": 31512,
+              "rust_id": 31544,
+              "python_score": 0.7155793905258179,
+              "rust_score": 0.7155793905258179,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 114,
+              "rank": 9,
+              "python_id": 14826,
+              "rust_id": 14808,
+              "python_score": 0.6817575693130493,
+              "rust_score": 0.6817575693130493,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 114,
+              "rank": 10,
+              "python_id": 14808,
+              "rust_id": 14826,
+              "python_score": 0.6817575693130493,
+              "rust_score": 0.6817575693130493,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 124,
+              "rank": 9,
+              "python_id": 24987,
+              "rust_id": 24949,
+              "python_score": 0.7372379302978516,
+              "rust_score": 0.7372379302978516,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 124,
+              "rank": 10,
+              "python_id": 24949,
+              "rust_id": 24987,
+              "python_score": 0.7372379302978516,
+              "rust_score": 0.7372379302978516,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 134,
+              "rank": 9,
+              "python_id": 25271,
+              "rust_id": 25252,
+              "python_score": 0.7558297514915466,
+              "rust_score": 0.7558297514915466,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 134,
+              "rank": 10,
+              "python_id": 25252,
+              "rust_id": 25271,
+              "python_score": 0.7558297514915466,
+              "rust_score": 0.7558297514915466,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 136,
+              "rank": 2,
+              "python_id": 28895,
+              "rust_id": 28696,
+              "python_score": 0.7611526250839233,
+              "rust_score": 0.7611526250839233,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 136,
+              "rank": 3,
+              "python_id": 28696,
+              "rust_id": 28727,
+              "python_score": 0.7611526250839233,
+              "rust_score": 0.7611526250839233,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 136,
+              "rank": 4,
+              "python_id": 28727,
+              "rust_id": 28805,
+              "python_score": 0.7611526250839233,
+              "rust_score": 0.7611526250839233,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 136,
+              "rank": 5,
+              "python_id": 28805,
+              "rust_id": 28849,
+              "python_score": 0.7611526250839233,
+              "rust_score": 0.7611526250839233,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 136,
+              "rank": 6,
+              "python_id": 28849,
+              "rust_id": 28895,
+              "python_score": 0.7611526250839233,
+              "rust_score": 0.7611526250839233,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 147,
+              "rank": 7,
+              "python_id": 6582,
+              "rust_id": 6558,
+              "python_score": 0.8175101280212402,
+              "rust_score": 0.817510187625885,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 147,
+              "rank": 8,
+              "python_id": 6558,
+              "rust_id": 6582,
+              "python_score": 0.8175101280212402,
+              "rust_score": 0.817510187625885,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 158,
+              "rank": 6,
+              "python_id": 24949,
+              "rust_id": 24929,
+              "python_score": 0.7632035613059998,
+              "rust_score": 0.7632035613059998,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 158,
+              "rank": 7,
+              "python_id": 24929,
+              "rust_id": 24949,
+              "python_score": 0.7632035613059998,
+              "rust_score": 0.7632035613059998,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 158,
+              "rank": 9,
+              "python_id": 24898,
+              "rust_id": 24804,
+              "python_score": 0.7618778944015503,
+              "rust_score": 0.7618779540061951,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 163,
+              "rank": 2,
+              "python_id": 31718,
+              "rust_id": 31512,
+              "python_score": 0.7822498083114624,
+              "rust_score": 0.7822498083114624,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 163,
+              "rank": 3,
+              "python_id": 31512,
+              "rust_id": 31544,
+              "python_score": 0.7822498083114624,
+              "rust_score": 0.7822498083114624,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 163,
+              "rank": 4,
+              "python_id": 31544,
+              "rust_id": 31632,
+              "python_score": 0.7822498083114624,
+              "rust_score": 0.7822498083114624,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 163,
+              "rank": 5,
+              "python_id": 31632,
+              "rust_id": 31718,
+              "python_score": 0.7822498083114624,
+              "rust_score": 0.7822498083114624,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 164,
+              "rank": 2,
+              "python_id": 6562,
+              "rust_id": 6550,
+              "python_score": 0.8053638935089111,
+              "rust_score": 0.8053638339042664,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 164,
+              "rank": 3,
+              "python_id": 6550,
+              "rust_id": 6562,
+              "python_score": 0.8053638935089111,
+              "rust_score": 0.8053638339042664,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 167,
+              "rank": 4,
+              "python_id": 30593,
+              "rust_id": 30581,
+              "python_score": 0.8297502994537354,
+              "rust_score": 0.8297503590583801,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 167,
+              "rank": 5,
+              "python_id": 30581,
+              "rust_id": 30593,
+              "python_score": 0.8297502994537354,
+              "rust_score": 0.8297503590583801,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 167,
+              "rank": 6,
+              "python_id": 20206,
+              "rust_id": 20200,
+              "python_score": 0.8270487785339355,
+              "rust_score": 0.8270487785339355,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 167,
+              "rank": 7,
+              "python_id": 20200,
+              "rust_id": 20206,
+              "python_score": 0.8270487785339355,
+              "rust_score": 0.8270487785339355,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 168,
+              "rank": 1,
+              "python_id": 25271,
+              "rust_id": 25252,
+              "python_score": 0.8173713684082031,
+              "rust_score": 0.8173713684082031,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 168,
+              "rank": 2,
+              "python_id": 25252,
+              "rust_id": 25271,
+              "python_score": 0.8173713684082031,
+              "rust_score": 0.8173713684082031,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 170,
+              "rank": 5,
+              "python_id": 28727,
+              "rust_id": 28696,
+              "python_score": 0.746314287185669,
+              "rust_score": 0.7463142275810242,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 170,
+              "rank": 6,
+              "python_id": 28895,
+              "rust_id": 28727,
+              "python_score": 0.746314287185669,
+              "rust_score": 0.7463142275810242,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 170,
+              "rank": 7,
+              "python_id": 28696,
+              "rust_id": 28805,
+              "python_score": 0.746314287185669,
+              "rust_score": 0.7463142275810242,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 170,
+              "rank": 9,
+              "python_id": 28805,
+              "rust_id": 28895,
+              "python_score": 0.746314287185669,
+              "rust_score": 0.7463142275810242,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 171,
+              "rank": 1,
+              "python_id": 18904,
+              "rust_id": 18887,
+              "python_score": 0.8335140943527222,
+              "rust_score": 0.8335140943527222,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 171,
+              "rank": 2,
+              "python_id": 18887,
+              "rust_id": 18904,
+              "python_score": 0.8335140943527222,
+              "rust_score": 0.8335140943527222,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 178,
+              "rank": 2,
+              "python_id": 31917,
+              "rust_id": 31910,
+              "python_score": 0.7845204472541809,
+              "rust_score": 0.7845203876495361,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 178,
+              "rank": 3,
+              "python_id": 31910,
+              "rust_id": 31917,
+              "python_score": 0.7845204472541809,
+              "rust_score": 0.7845203876495361,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 179,
+              "rank": 4,
+              "python_id": 10073,
+              "rust_id": 10064,
+              "python_score": 0.7860325574874878,
+              "rust_score": 0.7860325574874878,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 179,
+              "rank": 5,
+              "python_id": 10064,
+              "rust_id": 10073,
+              "python_score": 0.7860325574874878,
+              "rust_score": 0.7860325574874878,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 184,
+              "rank": 8,
+              "python_id": 6059,
+              "rust_id": 6016,
+              "python_score": 0.7577317953109741,
+              "rust_score": 0.7577318549156189,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 184,
+              "rank": 9,
+              "python_id": 6016,
+              "rust_id": 6059,
+              "python_score": 0.7577317953109741,
+              "rust_score": 0.7577318549156189,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 186,
+              "rank": 1,
+              "python_id": 6578,
+              "rust_id": 6557,
+              "python_score": 0.8248089551925659,
+              "rust_score": 0.8248090147972107,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 186,
+              "rank": 2,
+              "python_id": 6557,
+              "rust_id": 6578,
+              "python_score": 0.8248089551925659,
+              "rust_score": 0.8248090147972107,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 195,
+              "rank": 10,
+              "python_id": 10073,
+              "rust_id": 10064,
+              "python_score": 0.724658727645874,
+              "rust_score": 0.7246588468551636,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 197,
+              "rank": 6,
+              "python_id": 28805,
+              "rust_id": 28727,
+              "python_score": 0.6609317660331726,
+              "rust_score": 0.6609317064285278,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 197,
+              "rank": 7,
+              "python_id": 28895,
+              "rust_id": 28805,
+              "python_score": 0.6609317660331726,
+              "rust_score": 0.6609317064285278,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 197,
+              "rank": 9,
+              "python_id": 28727,
+              "rust_id": 28895,
+              "python_score": 0.6609317660331726,
+              "rust_score": 0.6609317064285278,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 199,
+              "rank": 10,
+              "python_id": 9777,
+              "rust_id": 9727,
+              "python_score": 0.693631112575531,
+              "rust_score": 0.693631112575531,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 204,
+              "rank": 1,
+              "python_id": 34424,
+              "rust_id": 34416,
+              "python_score": 0.8576066493988037,
+              "rust_score": 0.8576065897941589,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 204,
+              "rank": 2,
+              "python_id": 34416,
+              "rust_id": 34424,
+              "python_score": 0.8576066493988037,
+              "rust_score": 0.8576065897941589,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 204,
+              "rank": 6,
+              "python_id": 4911,
+              "rust_id": 4898,
+              "python_score": 0.7926369309425354,
+              "rust_score": 0.7926369309425354,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 204,
+              "rank": 7,
+              "python_id": 4898,
+              "rust_id": 4911,
+              "python_score": 0.7926369309425354,
+              "rust_score": 0.7926369309425354,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 210,
+              "rank": 3,
+              "python_id": 28849,
+              "rust_id": 28696,
+              "python_score": 0.732634425163269,
+              "rust_score": 0.732634425163269,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 210,
+              "rank": 4,
+              "python_id": 28895,
+              "rust_id": 28727,
+              "python_score": 0.732634425163269,
+              "rust_score": 0.732634425163269,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 210,
+              "rank": 5,
+              "python_id": 28696,
+              "rust_id": 28805,
+              "python_score": 0.732634425163269,
+              "rust_score": 0.732634425163269,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 210,
+              "rank": 6,
+              "python_id": 28727,
+              "rust_id": 28849,
+              "python_score": 0.732634425163269,
+              "rust_score": 0.732634425163269,
+              "dense_l2": 0.0
+            },
+            {
+              "query": 210,
+              "rank": 7,
+              "python_id": 28805,
+              "rust_id": 28895,
+              "python_score": 0.732634425163269,
+              "rust_score": 0.732634425163269,
+              "dense_l2": 0.0
+            }
+          ]
+        },
+        "dual": {
+          "n_queries": 211,
+          "top1_match_pct": 97.6303317535545,
+          "exact_topk_id_match_pct": 87.20379146919431,
+          "mean_topk_set_overlap_pct": 99.76303317535545,
+          "max_score_diff": 6.4373016357421875e-06,
+          "max_matched_id_score_diff": 6.4373016357421875e-06,
+          "differing_ranks": [
+            {
+              "query": 1,
+              "rank": 10,
+              "python_id": 28849,
+              "rust_id": 28696,
+              "python_score": 1.917802095413208,
+              "rust_score": 1.917802333831787,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 9,
+              "rank": 8,
+              "python_id": 24949,
+              "rust_id": 24929,
+              "python_score": 1.7003016471862793,
+              "rust_score": 1.7003027200698853,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 9,
+              "rank": 9,
+              "python_id": 24929,
+              "rust_id": 24949,
+              "python_score": 1.7003016471862793,
+              "rust_score": 1.7003027200698853,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 11,
+              "rank": 2,
+              "python_id": 31632,
+              "rust_id": 31512,
+              "python_score": 2.6999592781066895,
+              "rust_score": 2.699960708618164,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 11,
+              "rank": 4,
+              "python_id": 31718,
+              "rust_id": 31632,
+              "python_score": 2.6999592781066895,
+              "rust_score": 2.699960708618164,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 11,
+              "rank": 5,
+              "python_id": 31512,
+              "rust_id": 31718,
+              "python_score": 2.6999592781066895,
+              "rust_score": 2.699960708618164,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 11,
+              "rank": 8,
+              "python_id": 31396,
+              "rust_id": 31376,
+              "python_score": 2.3339104652404785,
+              "rust_score": 2.3339076042175293,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 11,
+              "rank": 9,
+              "python_id": 31376,
+              "rust_id": 31396,
+              "python_score": 2.3339104652404785,
+              "rust_score": 2.3339076042175293,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 21,
+              "rank": 10,
+              "python_id": 6562,
+              "rust_id": 6550,
+              "python_score": 2.402400255203247,
+              "rust_score": 2.4024014472961426,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 39,
+              "rank": 1,
+              "python_id": 14696,
+              "rust_id": 14664,
+              "python_score": 2.0682373046875,
+              "rust_score": 2.06823992729187,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 39,
+              "rank": 2,
+              "python_id": 14664,
+              "rust_id": 14696,
+              "python_score": 2.0682373046875,
+              "rust_score": 2.06823992729187,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 39,
+              "rank": 4,
+              "python_id": 14766,
+              "rust_id": 14726,
+              "python_score": 2.0000171661376953,
+              "rust_score": 2.000014305114746,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 39,
+              "rank": 5,
+              "python_id": 14726,
+              "rust_id": 14766,
+              "python_score": 2.0000171661376953,
+              "rust_score": 2.000014305114746,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 60,
+              "rank": 3,
+              "python_id": 27992,
+              "rust_id": 27983,
+              "python_score": 2.486801862716675,
+              "rust_score": 2.486802577972412,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 60,
+              "rank": 4,
+              "python_id": 27983,
+              "rust_id": 27992,
+              "python_score": 2.486801862716675,
+              "rust_score": 2.486802577972412,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 62,
+              "rank": 1,
+              "python_id": 31718,
+              "rust_id": 31512,
+              "python_score": 2.354259729385376,
+              "rust_score": 2.3542611598968506,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 62,
+              "rank": 2,
+              "python_id": 31632,
+              "rust_id": 31544,
+              "python_score": 2.354259729385376,
+              "rust_score": 2.3542611598968506,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 62,
+              "rank": 3,
+              "python_id": 31544,
+              "rust_id": 31632,
+              "python_score": 2.354259729385376,
+              "rust_score": 2.3542611598968506,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 62,
+              "rank": 4,
+              "python_id": 31512,
+              "rust_id": 31718,
+              "python_score": 2.354259729385376,
+              "rust_score": 2.3542611598968506,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 62,
+              "rank": 9,
+              "python_id": 31376,
+              "rust_id": 31333,
+              "python_score": 2.107712507247925,
+              "rust_score": 2.107713222503662,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 62,
+              "rank": 10,
+              "python_id": 31396,
+              "rust_id": 31376,
+              "python_score": 2.107712507247925,
+              "rust_score": 2.107713222503662,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 72,
+              "rank": 4,
+              "python_id": 7687,
+              "rust_id": 7678,
+              "python_score": 2.5562591552734375,
+              "rust_score": 2.5562591552734375,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 72,
+              "rank": 5,
+              "python_id": 7678,
+              "rust_id": 7687,
+              "python_score": 2.5562591552734375,
+              "rust_score": 2.5562591552734375,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 99,
+              "rank": 10,
+              "python_id": 6283,
+              "rust_id": 6210,
+              "python_score": 1.8055734634399414,
+              "rust_score": 1.8055734634399414,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 107,
+              "rank": 4,
+              "python_id": 31718,
+              "rust_id": 31632,
+              "python_score": 1.7260491847991943,
+              "rust_score": 1.726048231124878,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 107,
+              "rank": 5,
+              "python_id": 31632,
+              "rust_id": 31718,
+              "python_score": 1.7260491847991943,
+              "rust_score": 1.726048231124878,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 114,
+              "rank": 3,
+              "python_id": 14766,
+              "rust_id": 14726,
+              "python_score": 2.392714023590088,
+              "rust_score": 2.392713785171509,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 114,
+              "rank": 4,
+              "python_id": 14726,
+              "rust_id": 14766,
+              "python_score": 2.392714023590088,
+              "rust_score": 2.392713785171509,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 114,
+              "rank": 9,
+              "python_id": 14826,
+              "rust_id": 14808,
+              "python_score": 2.2164242267608643,
+              "rust_score": 2.2164244651794434,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 114,
+              "rank": 10,
+              "python_id": 14808,
+              "rust_id": 14826,
+              "python_score": 2.2164242267608643,
+              "rust_score": 2.2164244651794434,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 124,
+              "rank": 3,
+              "python_id": 24949,
+              "rust_id": 24929,
+              "python_score": 2.472797393798828,
+              "rust_score": 2.472797393798828,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 124,
+              "rank": 4,
+              "python_id": 24929,
+              "rust_id": 24949,
+              "python_score": 2.472797393798828,
+              "rust_score": 2.472797393798828,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 124,
+              "rank": 7,
+              "python_id": 24898,
+              "rust_id": 24826,
+              "python_score": 2.43235182762146,
+              "rust_score": 2.432351589202881,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 124,
+              "rank": 8,
+              "python_id": 24826,
+              "rust_id": 24898,
+              "python_score": 2.43235182762146,
+              "rust_score": 2.432351589202881,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 134,
+              "rank": 4,
+              "python_id": 11277,
+              "rust_id": 11265,
+              "python_score": 2.3871066570281982,
+              "rust_score": 2.3871073722839355,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 134,
+              "rank": 5,
+              "python_id": 11265,
+              "rust_id": 11277,
+              "python_score": 2.3871066570281982,
+              "rust_score": 2.3871073722839355,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 136,
+              "rank": 2,
+              "python_id": 28727,
+              "rust_id": 28696,
+              "python_score": 2.7604408264160156,
+              "rust_score": 2.760439872741699,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 136,
+              "rank": 3,
+              "python_id": 28805,
+              "rust_id": 28727,
+              "python_score": 2.7604408264160156,
+              "rust_score": 2.760439872741699,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 136,
+              "rank": 4,
+              "python_id": 28849,
+              "rust_id": 28805,
+              "python_score": 2.7604408264160156,
+              "rust_score": 2.760439872741699,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 136,
+              "rank": 5,
+              "python_id": 28895,
+              "rust_id": 28849,
+              "python_score": 2.7604408264160156,
+              "rust_score": 2.760439872741699,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 136,
+              "rank": 6,
+              "python_id": 28696,
+              "rust_id": 28895,
+              "python_score": 2.7604408264160156,
+              "rust_score": 2.760439872741699,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 137,
+              "rank": 8,
+              "python_id": 7273,
+              "rust_id": 7262,
+              "python_score": 1.8159263134002686,
+              "rust_score": 1.8159239292144775,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 137,
+              "rank": 9,
+              "python_id": 7262,
+              "rust_id": 7273,
+              "python_score": 1.8159263134002686,
+              "rust_score": 1.8159239292144775,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 142,
+              "rank": 4,
+              "python_id": 29342,
+              "rust_id": 29326,
+              "python_score": 2.3203988075256348,
+              "rust_score": 2.32039737701416,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 142,
+              "rank": 5,
+              "python_id": 29326,
+              "rust_id": 29342,
+              "python_score": 2.3203988075256348,
+              "rust_score": 2.32039737701416,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 163,
+              "rank": 2,
+              "python_id": 31718,
+              "rust_id": 31544,
+              "python_score": 2.6231675148010254,
+              "rust_score": 2.6231689453125,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 163,
+              "rank": 4,
+              "python_id": 31544,
+              "rust_id": 31718,
+              "python_score": 2.6231675148010254,
+              "rust_score": 2.6231689453125,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 163,
+              "rank": 10,
+              "python_id": 31396,
+              "rust_id": 31333,
+              "python_score": 2.196328639984131,
+              "rust_score": 2.1963326930999756,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 167,
+              "rank": 4,
+              "python_id": 30593,
+              "rust_id": 30581,
+              "python_score": 2.6164627075195312,
+              "rust_score": 2.6164636611938477,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 167,
+              "rank": 5,
+              "python_id": 30581,
+              "rust_id": 30593,
+              "python_score": 2.6164627075195312,
+              "rust_score": 2.6164636611938477,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 171,
+              "rank": 1,
+              "python_id": 18861,
+              "rust_id": 18848,
+              "python_score": 3.8366355895996094,
+              "rust_score": 3.8366334438323975,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 171,
+              "rank": 2,
+              "python_id": 18848,
+              "rust_id": 18861,
+              "python_score": 3.8366355895996094,
+              "rust_score": 3.8366334438323975,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 171,
+              "rank": 3,
+              "python_id": 18904,
+              "rust_id": 18887,
+              "python_score": 3.661686420440674,
+              "rust_score": 3.6616878509521484,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 171,
+              "rank": 4,
+              "python_id": 18887,
+              "rust_id": 18904,
+              "python_score": 3.661686420440674,
+              "rust_score": 3.6616878509521484,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 178,
+              "rank": 7,
+              "python_id": 31917,
+              "rust_id": 31910,
+              "python_score": 2.3661727905273438,
+              "rust_score": 2.3661718368530273,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 178,
+              "rank": 8,
+              "python_id": 31910,
+              "rust_id": 31917,
+              "python_score": 2.3661727905273438,
+              "rust_score": 2.3661718368530273,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 179,
+              "rank": 1,
+              "python_id": 10073,
+              "rust_id": 10064,
+              "python_score": 3.177229404449463,
+              "rust_score": 3.177229404449463,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 179,
+              "rank": 2,
+              "python_id": 10064,
+              "rust_id": 10073,
+              "python_score": 3.177229404449463,
+              "rust_score": 3.177229404449463,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 186,
+              "rank": 1,
+              "python_id": 6578,
+              "rust_id": 6557,
+              "python_score": 3.2083873748779297,
+              "rust_score": 3.2083864212036133,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 186,
+              "rank": 2,
+              "python_id": 6557,
+              "rust_id": 6578,
+              "python_score": 3.2083873748779297,
+              "rust_score": 3.2083864212036133,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 188,
+              "rank": 2,
+              "python_id": 6651,
+              "rust_id": 6632,
+              "python_score": 2.8307478427886963,
+              "rust_score": 2.8307485580444336,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 188,
+              "rank": 3,
+              "python_id": 6632,
+              "rust_id": 6651,
+              "python_score": 2.8307478427886963,
+              "rust_score": 2.8307485580444336,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 188,
+              "rank": 8,
+              "python_id": 6678,
+              "rust_id": 6674,
+              "python_score": 2.389404773712158,
+              "rust_score": 2.3894057273864746,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 188,
+              "rank": 9,
+              "python_id": 6674,
+              "rust_id": 6678,
+              "python_score": 2.389404773712158,
+              "rust_score": 2.3894057273864746,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 197,
+              "rank": 2,
+              "python_id": 28727,
+              "rust_id": 28696,
+              "python_score": 2.2038791179656982,
+              "rust_score": 2.2038753032684326,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 197,
+              "rank": 3,
+              "python_id": 28696,
+              "rust_id": 28727,
+              "python_score": 2.2038791179656982,
+              "rust_score": 2.2038753032684326,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 199,
+              "rank": 3,
+              "python_id": 9797,
+              "rust_id": 9727,
+              "python_score": 2.1405067443847656,
+              "rust_score": 2.1405081748962402,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 199,
+              "rank": 4,
+              "python_id": 9727,
+              "rust_id": 9777,
+              "python_score": 2.1405067443847656,
+              "rust_score": 2.1405081748962402,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 199,
+              "rank": 5,
+              "python_id": 9777,
+              "rust_id": 9797,
+              "python_score": 2.1405067443847656,
+              "rust_score": 2.1405081748962402,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 204,
+              "rank": 8,
+              "python_id": 4911,
+              "rust_id": 4898,
+              "python_score": 2.914984941482544,
+              "rust_score": 2.9149844646453857,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 204,
+              "rank": 9,
+              "python_id": 4898,
+              "rust_id": 4911,
+              "python_score": 2.914984941482544,
+              "rust_score": 2.9149844646453857,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 210,
+              "rank": 2,
+              "python_id": 28895,
+              "rust_id": 28696,
+              "python_score": 2.7762980461120605,
+              "rust_score": 2.7762959003448486,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 210,
+              "rank": 3,
+              "python_id": 28849,
+              "rust_id": 28727,
+              "python_score": 2.7762980461120605,
+              "rust_score": 2.7762959003448486,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 210,
+              "rank": 5,
+              "python_id": 28727,
+              "rust_id": 28849,
+              "python_score": 2.7762980461120605,
+              "rust_score": 2.7762959003448486,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            },
+            {
+              "query": 210,
+              "rank": 6,
+              "python_id": 28696,
+              "rust_id": 28895,
+              "python_score": 2.7762980461120605,
+              "rust_score": 2.7762959003448486,
+              "dense_l2": 0.0,
+              "sparse_l2": 0.0
+            }
+          ]
+        },
+        "py_dense_ndcg10": 0.20629704307056176,
+        "rs_dense_ndcg10": 0.20484707056475404,
+        "dense_ndcg10_abs_diff": 0.0014499725058077229,
+        "py_dual_ndcg10": 0.2487867175119822,
+        "rs_dual_ndcg10": 0.24926133562184957,
+        "dual_ndcg10_abs_diff": 0.0004746181098673752
+      },
+      "latency_and_speedup": {
+        "py_dense_1t_ms": 0.19734478677000622,
+        "rs_dense_1t_ms": 0.06819128593996841,
+        "rs_dense_8t_qps": 101904.339354007,
+        "dense_1t_speedup_x": 2.8939883454278443,
+        "py_dual_1t_ms": 0.8937968012890051,
+        "rs_dual_1t_ms": 0.3973159557661927,
+        "rs_dual_8t_qps": 17875.275813670272,
+        "dual_1t_speedup_x": 2.249586980632046
+      },
+      "fresh_build_comparison": {
+        "py_build_ms": 938.2429169490933,
+        "rs_build_ms": 268.20074999999997,
+        "build_speedup_x": 3.498285955386379,
+        "py_sparse_attach_ms": 1053.187791025266,
+        "rs_sparse_attach_ms": 169.30241700000002,
+        "sparse_attach_speedup_x": 6.22074870334111,
+        "py_root_part": "emeans_softband:torch_cpu",
+        "rs_root_part": "emeans_softband:rust",
+        "py_fill_pct": 96.08412869458128,
+        "rs_fill_pct": 95.83398,
+        "py_ram_mb": 231.76966094970703,
+        "rs_ram_mb": 234.00859,
+        "rs_branch_gini": 0.22149484,
+        "py_dense_ndcg10": 0.20629704307056176,
+        "rs_fresh_dense_ndcg10": 0.19682947761890715,
+        "py_dual_ndcg10": 0.2487867175119822,
+        "rs_fresh_dual_ndcg10": 0.2446021739411547,
+        "py_dual_r10": 0.04132474395112435,
+        "rs_fresh_dual_r10": 0.04086313291881283
+      }
+    },
+    "herb_38k_neural_texte2e_dual": {
+      "n_queries": 200,
+      "seq_len": 24,
+      "parity": {
+        "n_queries": 200,
+        "top1_match_pct": 97.5,
+        "exact_topk_id_match_pct": 86.0,
+        "mean_topk_set_overlap_pct": 99.80000000000001,
+        "max_score_diff": 7.3909759521484375e-06,
+        "max_matched_id_score_diff": 7.3909759521484375e-06,
+        "differing_ranks": [
+          {
+            "query": 5,
+            "rank": 7,
+            "python_id": 7605,
+            "rust_id": 7604,
+            "python_score": 2.277582883834839,
+            "rust_score": 2.277583599090576,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 5,
+            "rank": 8,
+            "python_id": 7604,
+            "rust_id": 7605,
+            "python_score": 2.277582883834839,
+            "rust_score": 2.277583599090576,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 11,
+            "rank": 3,
+            "python_id": 31544,
+            "rust_id": 31512,
+            "python_score": 1.756765604019165,
+            "rust_score": 1.7567663192749023,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 11,
+            "rank": 4,
+            "python_id": 31718,
+            "rust_id": 31544,
+            "python_score": 1.756765604019165,
+            "rust_score": 1.7567663192749023,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 11,
+            "rank": 5,
+            "python_id": 31512,
+            "rust_id": 31632,
+            "python_score": 1.756765604019165,
+            "rust_score": 1.7567663192749023,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 11,
+            "rank": 6,
+            "python_id": 31632,
+            "rust_id": 31718,
+            "python_score": 1.756765604019165,
+            "rust_score": 1.7567663192749023,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 21,
+            "rank": 3,
+            "python_id": 6562,
+            "rust_id": 6550,
+            "python_score": 2.5098767280578613,
+            "rust_score": 2.5098772048950195,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 21,
+            "rank": 4,
+            "python_id": 6550,
+            "rust_id": 6562,
+            "python_score": 2.5098767280578613,
+            "rust_score": 2.5098772048950195,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 21,
+            "rank": 9,
+            "python_id": 6631,
+            "rust_id": 6607,
+            "python_score": 2.0966296195983887,
+            "rust_score": 2.0966320037841797,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 21,
+            "rank": 10,
+            "python_id": 6607,
+            "rust_id": 6631,
+            "python_score": 2.0966296195983887,
+            "rust_score": 2.0966320037841797,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 27,
+            "rank": 5,
+            "python_id": 26538,
+            "rust_id": 26532,
+            "python_score": 2.2181057929992676,
+            "rust_score": 2.2181055545806885,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 27,
+            "rank": 6,
+            "python_id": 26532,
+            "rust_id": 26538,
+            "python_score": 2.2181057929992676,
+            "rust_score": 2.2181055545806885,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 27,
+            "rank": 7,
+            "python_id": 7687,
+            "rust_id": 7678,
+            "python_score": 2.138516902923584,
+            "rust_score": 2.1385161876678467,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 27,
+            "rank": 8,
+            "python_id": 7678,
+            "rust_id": 7687,
+            "python_score": 2.138516902923584,
+            "rust_score": 2.1385161876678467,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 36,
+            "rank": 4,
+            "python_id": 21635,
+            "rust_id": 21622,
+            "python_score": 2.190700054168701,
+            "rust_score": 2.1907012462615967,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 36,
+            "rank": 5,
+            "python_id": 21622,
+            "rust_id": 21635,
+            "python_score": 2.190700054168701,
+            "rust_score": 2.1907012462615967,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 38,
+            "rank": 9,
+            "python_id": 31718,
+            "rust_id": 31512,
+            "python_score": 1.620080590248108,
+            "rust_score": 1.620079517364502,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 38,
+            "rank": 10,
+            "python_id": 31512,
+            "rust_id": 31544,
+            "python_score": 1.620080590248108,
+            "rust_score": 1.620079517364502,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 40,
+            "rank": 1,
+            "python_id": 6069,
+            "rust_id": 6049,
+            "python_score": 2.3788084983825684,
+            "rust_score": 2.3788082599639893,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 40,
+            "rank": 2,
+            "python_id": 6049,
+            "rust_id": 6069,
+            "python_score": 2.3788084983825684,
+            "rust_score": 2.3788082599639893,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 47,
+            "rank": 1,
+            "python_id": 31975,
+            "rust_id": 31971,
+            "python_score": 3.166213035583496,
+            "rust_score": 3.166212558746338,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 47,
+            "rank": 2,
+            "python_id": 31971,
+            "rust_id": 31975,
+            "python_score": 3.166213035583496,
+            "rust_score": 3.166212558746338,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 58,
+            "rank": 5,
+            "python_id": 9797,
+            "rust_id": 9727,
+            "python_score": 2.184760808944702,
+            "rust_score": 2.1847593784332275,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 58,
+            "rank": 7,
+            "python_id": 9727,
+            "rust_id": 9797,
+            "python_score": 2.184760808944702,
+            "rust_score": 2.1847593784332275,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 62,
+            "rank": 4,
+            "python_id": 31632,
+            "rust_id": 31544,
+            "python_score": 1.9886047840118408,
+            "rust_score": 1.9886057376861572,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 62,
+            "rank": 5,
+            "python_id": 31544,
+            "rust_id": 31632,
+            "python_score": 1.9886047840118408,
+            "rust_score": 1.9886057376861572,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 69,
+            "rank": 9,
+            "python_id": 25281,
+            "rust_id": 25263,
+            "python_score": 2.1270763874053955,
+            "rust_score": 2.127077341079712,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 69,
+            "rank": 10,
+            "python_id": 25263,
+            "rust_id": 25281,
+            "python_score": 2.1270763874053955,
+            "rust_score": 2.127077341079712,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 70,
+            "rank": 1,
+            "python_id": 31975,
+            "rust_id": 31971,
+            "python_score": 3.279435157775879,
+            "rust_score": 3.279435157775879,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 70,
+            "rank": 2,
+            "python_id": 31971,
+            "rust_id": 31975,
+            "python_score": 3.279435157775879,
+            "rust_score": 3.279435157775879,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 98,
+            "rank": 4,
+            "python_id": 25296,
+            "rust_id": 25282,
+            "python_score": 2.798853874206543,
+            "rust_score": 2.798854351043701,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 98,
+            "rank": 5,
+            "python_id": 25282,
+            "rust_id": 25296,
+            "python_score": 2.798853874206543,
+            "rust_score": 2.798854351043701,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 99,
+            "rank": 3,
+            "python_id": 6364,
+            "rust_id": 6346,
+            "python_score": 2.1992616653442383,
+            "rust_score": 2.1992597579956055,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 99,
+            "rank": 4,
+            "python_id": 6346,
+            "rust_id": 6364,
+            "python_score": 2.1992616653442383,
+            "rust_score": 2.1992597579956055,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 99,
+            "rank": 5,
+            "python_id": 6069,
+            "rust_id": 6049,
+            "python_score": 2.1783645153045654,
+            "rust_score": 2.1783628463745117,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 99,
+            "rank": 6,
+            "python_id": 6049,
+            "rust_id": 6069,
+            "python_score": 2.1783645153045654,
+            "rust_score": 2.1783628463745117,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 99,
+            "rank": 8,
+            "python_id": 6283,
+            "rust_id": 6210,
+            "python_score": 2.036179542541504,
+            "rust_score": 2.0361783504486084,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 99,
+            "rank": 9,
+            "python_id": 6210,
+            "rust_id": 6283,
+            "python_score": 2.036179542541504,
+            "rust_score": 2.0361783504486084,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 107,
+            "rank": 9,
+            "python_id": 31544,
+            "rust_id": 31512,
+            "python_score": 1.3582727909088135,
+            "rust_score": 1.3582727909088135,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 107,
+            "rank": 10,
+            "python_id": 31632,
+            "rust_id": 31544,
+            "python_score": 1.3582727909088135,
+            "rust_score": 1.3582727909088135,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 114,
+            "rank": 6,
+            "python_id": 14696,
+            "rust_id": 14664,
+            "python_score": 2.409482002258301,
+            "rust_score": 2.409482479095459,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 114,
+            "rank": 7,
+            "python_id": 14664,
+            "rust_id": 14696,
+            "python_score": 2.409482002258301,
+            "rust_score": 2.409482479095459,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 114,
+            "rank": 10,
+            "python_id": 14621,
+            "rust_id": 14581,
+            "python_score": 2.3423523902893066,
+            "rust_score": 2.342350959777832,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 115,
+            "rank": 9,
+            "python_id": 31962,
+            "rust_id": 31949,
+            "python_score": 2.0752413272857666,
+            "rust_score": 2.0752410888671875,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 115,
+            "rank": 10,
+            "python_id": 31949,
+            "rust_id": 31962,
+            "python_score": 2.0752413272857666,
+            "rust_score": 2.0752410888671875,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 124,
+            "rank": 3,
+            "python_id": 24987,
+            "rust_id": 24929,
+            "python_score": 2.508211612701416,
+            "rust_score": 2.5082101821899414,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 124,
+            "rank": 4,
+            "python_id": 24929,
+            "rust_id": 24949,
+            "python_score": 2.508211612701416,
+            "rust_score": 2.5082101821899414,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 124,
+            "rank": 5,
+            "python_id": 24949,
+            "rust_id": 24987,
+            "python_score": 2.508211612701416,
+            "rust_score": 2.5082101821899414,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 124,
+            "rank": 7,
+            "python_id": 24898,
+            "rust_id": 24826,
+            "python_score": 2.4853758811950684,
+            "rust_score": 2.485374927520752,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 124,
+            "rank": 8,
+            "python_id": 24826,
+            "rust_id": 24898,
+            "python_score": 2.4853758811950684,
+            "rust_score": 2.485374927520752,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 125,
+            "rank": 9,
+            "python_id": 38443,
+            "rust_id": 38426,
+            "python_score": 2.371730327606201,
+            "rust_score": 2.371730327606201,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 125,
+            "rank": 10,
+            "python_id": 38426,
+            "rust_id": 38443,
+            "python_score": 2.371730327606201,
+            "rust_score": 2.371730327606201,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 134,
+            "rank": 5,
+            "python_id": 11277,
+            "rust_id": 11265,
+            "python_score": 2.6959292888641357,
+            "rust_score": 2.6959280967712402,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 134,
+            "rank": 6,
+            "python_id": 11265,
+            "rust_id": 11277,
+            "python_score": 2.6959292888641357,
+            "rust_score": 2.6959280967712402,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 134,
+            "rank": 7,
+            "python_id": 11228,
+            "rust_id": 11222,
+            "python_score": 2.495090961456299,
+            "rust_score": 2.4950919151306152,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 134,
+            "rank": 8,
+            "python_id": 11222,
+            "rust_id": 11228,
+            "python_score": 2.495090961456299,
+            "rust_score": 2.4950919151306152,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 147,
+            "rank": 9,
+            "python_id": 6582,
+            "rust_id": 6558,
+            "python_score": 2.0304296016693115,
+            "rust_score": 2.0304312705993652,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 147,
+            "rank": 10,
+            "python_id": 6558,
+            "rust_id": 6582,
+            "python_score": 2.0304296016693115,
+            "rust_score": 2.0304312705993652,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 163,
+            "rank": 1,
+            "python_id": 31544,
+            "rust_id": 31512,
+            "python_score": 2.2374680042266846,
+            "rust_score": 2.2374672889709473,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 163,
+            "rank": 2,
+            "python_id": 31512,
+            "rust_id": 31544,
+            "python_score": 2.2374680042266846,
+            "rust_score": 2.2374672889709473,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 163,
+            "rank": 3,
+            "python_id": 31718,
+            "rust_id": 31632,
+            "python_score": 2.2374680042266846,
+            "rust_score": 2.2374672889709473,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 163,
+            "rank": 4,
+            "python_id": 31632,
+            "rust_id": 31718,
+            "python_score": 2.2374680042266846,
+            "rust_score": 2.2374672889709473,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 167,
+            "rank": 5,
+            "python_id": 30593,
+            "rust_id": 30581,
+            "python_score": 2.613614082336426,
+            "rust_score": 2.613614082336426,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 167,
+            "rank": 6,
+            "python_id": 30581,
+            "rust_id": 30593,
+            "python_score": 2.613614082336426,
+            "rust_score": 2.613614082336426,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 176,
+            "rank": 8,
+            "python_id": 31531,
+            "rust_id": 31521,
+            "python_score": 1.395242691040039,
+            "rust_score": 1.395242691040039,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 176,
+            "rank": 9,
+            "python_id": 31521,
+            "rust_id": 31531,
+            "python_score": 1.395242691040039,
+            "rust_score": 1.395242691040039,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 178,
+            "rank": 7,
+            "python_id": 31917,
+            "rust_id": 31910,
+            "python_score": 2.2783548831939697,
+            "rust_score": 2.2783546447753906,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 178,
+            "rank": 8,
+            "python_id": 31910,
+            "rust_id": 31917,
+            "python_score": 2.2783548831939697,
+            "rust_score": 2.2783546447753906,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 186,
+            "rank": 1,
+            "python_id": 6578,
+            "rust_id": 6557,
+            "python_score": 2.9981257915496826,
+            "rust_score": 2.9981255531311035,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 186,
+            "rank": 2,
+            "python_id": 6557,
+            "rust_id": 6578,
+            "python_score": 2.9981257915496826,
+            "rust_score": 2.9981255531311035,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 188,
+            "rank": 7,
+            "python_id": 6566,
+            "rust_id": 6551,
+            "python_score": 2.3174619674682617,
+            "rust_score": 2.31746244430542,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 188,
+            "rank": 8,
+            "python_id": 6551,
+            "rust_id": 6566,
+            "python_score": 2.3174619674682617,
+            "rust_score": 2.31746244430542,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 195,
+            "rank": 5,
+            "python_id": 31975,
+            "rust_id": 31971,
+            "python_score": 1.9137516021728516,
+            "rust_score": 1.9137516021728516,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 195,
+            "rank": 6,
+            "python_id": 31971,
+            "rust_id": 31975,
+            "python_score": 1.9137516021728516,
+            "rust_score": 1.9137516021728516,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 195,
+            "rank": 8,
+            "python_id": 3617,
+            "rust_id": 3609,
+            "python_score": 1.7051880359649658,
+            "rust_score": 1.7051876783370972,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 195,
+            "rank": 9,
+            "python_id": 3609,
+            "rust_id": 3617,
+            "python_score": 1.7051880359649658,
+            "rust_score": 1.7051876783370972,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          },
+          {
+            "query": 195,
+            "rank": 10,
+            "python_id": 16163,
+            "rust_id": 16154,
+            "python_score": 1.6546823978424072,
+            "rust_score": 1.6546821594238281,
+            "dense_l2": 0.0,
+            "sparse_l2": 0.0
+          }
+        ]
+      },
+      "py_1t_ms": 1.8058933300198987,
+      "rs_1t_ms": 1.0641839575,
+      "rs_8t_qps": 6620.730712834876,
+      "speedup_1t_x": 1.6969747732923315
+    },
+    "fiqa_bge": {
+      "n_docs": 57638,
+      "dim": 384,
+      "n_queries": 648,
+      "shared_index_parity": {
+        "dense": {
+          "n_queries": 648,
+          "top1_match_pct": 100.0,
+          "exact_topk_id_match_pct": 100.0,
+          "mean_topk_set_overlap_pct": 100.0,
+          "max_score_diff": 2.384185791015625e-07,
+          "max_matched_id_score_diff": 2.384185791015625e-07,
+          "differing_ranks": []
+        },
+        "dual": {
+          "n_queries": 648,
+          "top1_match_pct": 100.0,
+          "exact_topk_id_match_pct": 100.0,
+          "mean_topk_set_overlap_pct": 100.0,
+          "max_score_diff": 5.7220458984375e-06,
+          "max_matched_id_score_diff": 5.7220458984375e-06,
+          "differing_ranks": []
+        },
+        "py_dense_ndcg10": 0.3769359357548218,
+        "rs_dense_ndcg10": 0.3769359357548218,
+        "dense_ndcg10_abs_diff": 0.0,
+        "py_dual_ndcg10": 0.38972108475698275,
+        "rs_dual_ndcg10": 0.38972108475698275,
+        "dual_ndcg10_abs_diff": 0.0
+      },
+      "latency_and_speedup": {
+        "py_dense_1t_ms": 0.19564287504181266,
+        "rs_dense_1t_ms": 0.0822958677983539,
+        "rs_dense_8t_qps": 72480.51899630886,
+        "dense_1t_speedup_x": 2.3773110397375983,
+        "py_dual_1t_ms": 1.1106534197389,
+        "rs_dual_1t_ms": 0.5335474963991769,
+        "rs_dual_8t_qps": 13412.828259394026,
+        "dual_1t_speedup_x": 2.0816392677962408
+      },
+      "fresh_build_comparison": {
+        "py_build_ms": 828.8497918983921,
+        "rs_build_ms": 396.988334,
+        "build_speedup_x": 2.087844203246517,
+        "py_sparse_attach_ms": 1507.7480409527197,
+        "rs_sparse_attach_ms": 285.774958,
+        "sparse_attach_speedup_x": 5.275997769380197,
+        "py_root_part": "emeans_softband:torch_cpu",
+        "rs_root_part": "emeans_softband:rust",
+        "py_fill_pct": 98.48861626878869,
+        "rs_fill_pct": 97.824486,
+        "py_ram_mb": 337.74715423583984,
+        "rs_ram_mb": 339.05023,
+        "rs_branch_gini": 0.13840933,
+        "py_dense_ndcg10": 0.3769359357548218,
+        "rs_fresh_dense_ndcg10": 0.37595545635866245,
+        "py_dual_ndcg10": 0.38972108475698275,
+        "rs_fresh_dual_ndcg10": 0.3933696700868766,
+        "py_dual_r10": 0.44203717236124646,
+        "rs_fresh_dual_r10": 0.44791673518525377
+      }
+    },
+    "scale_100k_depth3_auto_tiered": {
+      "py_build_ms": 2961.0006659058854,
+      "rs_build_ms": 769.766125,
+      "build_speedup_x": 3.8466237597892285,
+      "py_1t_ms": 0.2639352047117427,
+      "rs_1t_ms": 0.16243909833333334,
+      "query_1t_speedup_x": 1.6248255956834614,
+      "rs_8t_qps": 43415.60083175609,
+      "py_stats": {
+        "n_docs": 100000.0,
+        "n_branches_actual": 16.0,
+        "n_leaves_total": 4812.0,
+        "max_slot": 32.0,
+        "mean_leaf_size": 31.862634658813477,
+        "fill_ratio_pct": 99.57073462177888,
+        "overlap_factor": 1.53323,
+        "dense_ram_mb": 226.4373779296875,
+        "sparse_ram_mb": 0.0,
+        "total_ram_mb": 226.4373779296875,
+        "root_partitioner_used": "emeans_strict:torch_cpu"
+      },
+      "rs_stats": {
+        "n_docs": 100000,
+        "n_branches_actual": 16,
+        "n_leaves_total": 4813,
+        "max_slot": 32,
+        "mean_leaf_size": 31.863495,
+        "fill_ratio_pct": 99.57342,
+        "overlap_factor": 1.53359,
+        "branch_gini": 0.027388757,
+        "dense_ram_mb": 226.4844,
+        "sparse_ram_mb": 0.0,
+        "total_ram_mb": 226.4844,
+        "root_partitioner_used": "emeans_softband:rust"
+      }
+    }
+  }
+}

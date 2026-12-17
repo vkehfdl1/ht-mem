@@ -1,0 +1,59 @@
+[
+  {
+    "suite": "BeIR/FiQA (57.6k)",
+    "n_docs": 57638,
+    "n_cells": 1907,
+    "results": {
+      "Frozen Dense 100%": {
+        "params": 0,
+        "act_pct": 100.0,
+        "nDCG@10": 0.4035,
+        "MRR@10": 0.4879,
+        "Recall@10": 0.4639,
+        "Recall@20": 0.5429,
+        "gold_in_beam_pct": 100.0,
+        "idx_1q_ms": 1.09
+      },
+      "Query-LoRA 100%": {
+        "params": 110592,
+        "act_pct": 100.0,
+        "nDCG@10": 0.4035,
+        "MRR@10": 0.4879,
+        "Recall@10": 0.4639,
+        "Recall@20": 0.5429,
+        "gold_in_beam_pct": 100.0,
+        "idx_1q_ms": 1.09
+      },
+      "HT-MEM v4.2.1 Tree": {
+        "params": 388715,
+        "act_pct": 2.2,
+        "nDCG@10": 0.3658,
+        "MRR@10": 0.4547,
+        "Recall@10": 0.4164,
+        "Recall@20": 0.4783,
+        "gold_in_beam_pct": null,
+        "idx_1q_ms": 2.78
+      },
+      "QSPG Hard-Cell (r=1)": {
+        "params": 364139,
+        "act_pct": 2.14,
+        "nDCG@10": 0.3863,
+        "MRR@10": 0.4736,
+        "Recall@10": 0.4364,
+        "Recall@20": 0.5027,
+        "gold_in_beam_pct": 75.56,
+        "idx_1q_ms": 1.32
+      },
+      "QSPG + Soft-Cell (r=2)": {
+        "params": 364139,
+        "act_pct": 2.14,
+        "nDCG@10": 0.3862,
+        "MRR@10": 0.4734,
+        "Recall@10": 0.4364,
+        "Recall@20": 0.5027,
+        "gold_in_beam_pct": 75.56,
+        "idx_1q_ms": 1.33
+      }
+    }
+  }
+]
