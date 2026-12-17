@@ -362,6 +362,16 @@ class HTMemEngine:
         pick = rng.choice(len(pool), size=n_negs, replace=False)
         return [pool[int(i)] for i in pick]
 
+    def _poly_negatives(
+        self,
+        query_index: int,
+        positives: set[int],
+        siblings: list[int],
+        background: list[int],
+        hard_pool: list[int],
+    ) -> list[int]:
+        return list(dict.fromkeys(siblings + background))
+
     def _fit_text_polytree(
         self,
         train_q_texts: list[str],
@@ -388,6 +398,7 @@ class HTMemEngine:
         lr_tree: float,
         weight_decay: float,
         anchor_weight: float,
+        specialization_weight: float,
         rng: np.random.Generator,
     ) -> "HTMemEngine":
         self.tree_device = self.device
@@ -599,7 +610,7 @@ class HTMemEngine:
                         r_negs = [
                             int(x) for x in rng.integers(0, n_d, size=n_rand_eff) if int(x) not in pos_set
                         ]
-                    neg_ids = list(dict.fromkeys(intra_negs + h_negs + r_negs))
+                    neg_ids = self._poly_negatives(qi_raw, pos_set, intra_negs, h_negs + r_negs, h_pool_dn)
                     if not neg_ids:
                         continue
 
@@ -683,6 +694,8 @@ class HTMemEngine:
                     continue
 
                 loss = (loss_nce / valid_count) + anchor_weight * loss_anchor + loss_gate_reg
+                if specialization_weight:
+                    loss = loss + specialization_weight * self.text_model.specialization_loss(cls_norm, h_tok, cmask)
                 if use_dual and self.cfg.use_sparse_branch_rescue:
                     loss = loss + 0.25 * loss_root_gate
                 if not self.cfg.poly_pure_nce:
@@ -751,11 +764,16 @@ class HTMemEngine:
         weight_decay: float = 1.5e-2,
         anchor_weight: float = 0.20,
         saturation_val_threshold: float | None = None,
+        specialization_weight: float = 0.0,
     ) -> "HTMemEngine":
         if self.index.doc_keys_np is None or self.index.depth != 2:
             raise RuntimeError("fit_text_e2e requires a built depth=2 index")
         if self.cfg.head_type not in ("polytree", "cross_attn"):
             raise ValueError(f"Unknown head_type: {self.cfg.head_type}")
+        if not math.isfinite(specialization_weight) or specialization_weight < 0:
+            raise ValueError("specialization_weight must be finite and nonnegative")
+        if specialization_weight and (self.cfg.head_type != "polytree" or self.cfg.n_poly_views < 2):
+            raise ValueError("View specialization requires a multi-view PolyTree head")
         torch.manual_seed(self.cfg.seed)
         np.random.seed(self.cfg.seed)
         rng = np.random.default_rng(self.cfg.seed)
@@ -859,6 +877,7 @@ class HTMemEngine:
                 lr_tree=lr_tree,
                 weight_decay=weight_decay,
                 anchor_weight=anchor_weight,
+                specialization_weight=specialization_weight,
                 rng=rng,
             )
 
