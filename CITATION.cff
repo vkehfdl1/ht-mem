@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "HT-MEM: Learning from the Index for Efficient Retrieval Adaptation without Document Re-embedding"
+message: "If you use HT-MEM in your research or software, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: Kim
+    given-names: Dongkyu
+repository-code: "https://github.com/vkehfdl1/ht-mem"
+license: AGPL-3.0-or-later
+version: "0.5.0"
+date-released: "2026-12-18"
+keywords:
+  - information-retrieval
+  - retrieval-augmented-generation
+  - hierarchical-tree-index
+  - query-adaptation
+  - lora
+  - vector-search

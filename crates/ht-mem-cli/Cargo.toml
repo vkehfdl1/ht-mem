@@ -2,7 +2,9 @@
 name = "ht-mem-cli"
 version.workspace = true
 edition.workspace = true
+authors.workspace = true
 license.workspace = true
+homepage.workspace = true
 repository.workspace = true
 description = "Command-line tool, bundle server, and benchmark runner for HT-MEM v4.2"
 

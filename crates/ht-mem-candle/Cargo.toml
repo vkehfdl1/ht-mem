@@ -2,7 +2,9 @@
 name = "ht-mem-candle"
 version.workspace = true
 edition.workspace = true
+authors.workspace = true
 license.workspace = true
+homepage.workspace = true
 repository.workspace = true
 description = "Pure-Rust Candle local neural encoder backend for HT-MEM v4.2"
 

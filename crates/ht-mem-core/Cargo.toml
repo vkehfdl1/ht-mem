@@ -2,7 +2,9 @@
 name = "ht-mem-core"
 version.workspace = true
 edition.workspace = true
+authors.workspace = true
 license.workspace = true
+homepage.workspace = true
 repository.workspace = true
 description = "Pure-Rust core implementation of HT-MEM v4.2 hierarchical tree-structured retrieval memory"
 

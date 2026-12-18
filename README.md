@@ -264,5 +264,24 @@ engine.save("htmem_v42.pt")
 restored = HTMemEngine.load("htmem_v42.pt")
 ```
 
+## Citation
+
+If you use HT-MEM in academic work or production benchmarks, please cite [CITATION.cff](CITATION.cff):
+
+```bibtex
+@software{kim2026htmem,
+  author  = {Dongkyu Kim},
+  title   = {HT-MEM: Learning from the Index for Efficient Retrieval Adaptation without Document Re-embedding},
+  year    = {2026},
+  version = {0.5.0},
+  url     = {https://github.com/vkehfdl1/ht-mem}
+}
+```
+
 ## License
-MIT
+
+Copyright (C) 2026 Dongkyu Kim.
+
+HT-MEM is dual-licensed:
+- **Open Source:** [GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`)](LICENSE).
+- **Commercial License:** Available separately from copyright holder Dongkyu Kim for proprietary products and commercial services without AGPL-3.0 obligations. See [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md).
