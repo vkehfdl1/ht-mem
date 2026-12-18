@@ -10,6 +10,8 @@ GEMMA2_MODEL_NAME = "google/embeddinggemma-2"
 GEMMA2_QUERY_PREFIX = "task: search result | query: "
 GEMMA2_DOC_PREFIX = "title: none | text: "
 BGE_QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
+QWEN3_MODEL_NAME = "Qwen/Qwen3-Embedding-0.6B"
+QWEN3_QUERY_PREFIX = "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:"
 
 
 def _is_embeddinggemma2(cfg, model_name: str) -> bool:
@@ -19,11 +21,25 @@ def _is_embeddinggemma2(cfg, model_name: str) -> bool:
     return "embeddinggemma-2" in model_name.lower()
 
 
-def resolve_query_prefix(model_name: str, query_prefix: str = "auto", is_gemma2: bool = False) -> str:
+def _is_qwen3(cfg, model_name: str) -> bool:
+    mtype = str(getattr(cfg, "model_type", "")).lower()
+    if mtype == "qwen3":
+        return True
+    return "qwen3" in model_name.lower()
+
+
+def resolve_query_prefix(
+    model_name: str,
+    query_prefix: str = "auto",
+    is_gemma2: bool = False,
+    is_qwen3: bool = False,
+) -> str:
     if query_prefix != "auto":
         return query_prefix
     if is_gemma2 or "embeddinggemma-2" in model_name.lower():
         return GEMMA2_QUERY_PREFIX
+    if is_qwen3 or "qwen3" in model_name.lower():
+        return QWEN3_QUERY_PREFIX
     if "bge" in model_name.lower():
         return BGE_QUERY_PREFIX
     return ""
@@ -116,9 +132,21 @@ class TopKLoRAEncoder(nn.Module):
             local_only = False
 
         self.is_gemma2 = _is_embeddinggemma2(cfg, model_name)
+        self.is_qwen3 = (not self.is_gemma2) and _is_qwen3(cfg, model_name)
         self.needs_input_ids = self.is_gemma2
-        self.query_prefix = resolve_query_prefix(model_name, query_prefix=query_prefix, is_gemma2=self.is_gemma2)
-        self.base_dtype = resolve_backbone_dtype(self.device, self.is_gemma2, requested=backbone_dtype)
+        self.query_prefix = resolve_query_prefix(
+            model_name,
+            query_prefix=query_prefix,
+            is_gemma2=self.is_gemma2,
+            is_qwen3=self.is_qwen3,
+        )
+        self.base_dtype = resolve_backbone_dtype(
+            self.device,
+            self.is_gemma2 or self.is_qwen3,
+            requested=backbone_dtype,
+        )
+        if self.is_qwen3:
+            self.tokenizer.padding_side = "right"
 
         if self.is_gemma2:
             if self.text_only:
@@ -175,6 +203,46 @@ class TopKLoRAEncoder(nn.Module):
                 self.full_model.to(device=self.device, dtype=self.base_dtype)
             else:
                 self.backbone.to(device=self.device, dtype=self.base_dtype)
+            for m in self.modules():
+                if isinstance(m, LoRALinear):
+                    m.lora_a.data = m.lora_a.data.to(device=self.device, dtype=torch.float32)
+                    m.lora_b.data = m.lora_b.data.to(device=self.device, dtype=torch.float32)
+        elif self.is_qwen3:
+            self.full_model = None
+            self.backbone = AutoModel.from_pretrained(
+                model_name,
+                config=cfg,
+                dtype=self.base_dtype,
+                local_files_only=local_only,
+            )
+            self.backbone.eval()
+            for p in self.backbone.parameters():
+                p.requires_grad = False
+
+            tcfg = self.backbone.config
+            self.num_layers = int(tcfg.num_hidden_layers)
+            self.hidden_size = int(tcfg.hidden_size)
+            self.ple_dim = 0
+            self.output_dim = self.hidden_size
+            self.top_k_layers = max(0, min(int(top_k_layers), self.num_layers))
+            self.start_layer = self.num_layers - self.top_k_layers
+
+            for li in range(self.start_layer, self.num_layers):
+                layer = self.backbone.layers[li]
+                attn = layer.self_attn
+                attn.q_proj = LoRALinear(attn.q_proj, rank=rank, alpha=alpha, dropout=dropout)
+                attn.k_proj = LoRALinear(attn.k_proj, rank=rank, alpha=alpha, dropout=dropout)
+                attn.v_proj = LoRALinear(attn.v_proj, rank=rank, alpha=alpha, dropout=dropout)
+                attn.o_proj = LoRALinear(attn.o_proj, rank=rank, alpha=alpha, dropout=dropout)
+                if include_ffn:
+                    ffn_r = max(4, rank // 2)
+                    layer.mlp.gate_proj = LoRALinear(layer.mlp.gate_proj, rank=ffn_r, alpha=alpha * 0.5, dropout=dropout)
+                    layer.mlp.up_proj = LoRALinear(layer.mlp.up_proj, rank=ffn_r, alpha=alpha * 0.5, dropout=dropout)
+                    layer.mlp.down_proj = LoRALinear(layer.mlp.down_proj, rank=ffn_r, alpha=alpha * 0.5, dropout=dropout)
+
+            pref_ids = self.tokenizer.encode(self.query_prefix, add_special_tokens=False) if self.query_prefix else []
+            self.prefix_tokens = max(0, len(pref_ids) - 1)
+            self.backbone.to(device=self.device, dtype=self.base_dtype)
             for m in self.modules():
                 if isinstance(m, LoRALinear):
                     m.lora_a.data = m.lora_a.data.to(device=self.device, dtype=torch.float32)
@@ -305,6 +373,37 @@ class TopKLoRAEncoder(nn.Module):
         h_tok_unit = F.normalize(h_f, p=2, dim=-1)
         return h_tok_unit, pooled_norm
 
+    def _build_qwen3_masks_and_rope(
+        self,
+        hidden_like: torch.Tensor,
+        raw_mask: torch.Tensor,
+    ) -> tuple[dict[str, torch.Tensor], tuple[torch.Tensor, torch.Tensor], torch.Tensor]:
+        from transformers.masking_utils import create_causal_mask, create_sliding_window_causal_mask
+
+        seq_len = hidden_like.shape[1]
+        position_ids = torch.arange(seq_len, device=hidden_like.device).unsqueeze(0)
+        mask_kwargs = {
+            "config": self.backbone.config,
+            "inputs_embeds": hidden_like,
+            "attention_mask": raw_mask,
+            "cache": None,
+            "position_ids": position_ids,
+        }
+        causal_masks = {"full_attention": create_causal_mask(**mask_kwargs)}
+        if getattr(self.backbone, "has_sliding_layers", False):
+            causal_masks["sliding_attention"] = create_sliding_window_causal_mask(**mask_kwargs)
+        pos_embs = self.backbone.rotary_emb(hidden_like, position_ids)
+        return causal_masks, pos_embs, position_ids
+
+    @staticmethod
+    def _pool_and_normalize_qwen3(h_normed: torch.Tensor, raw_mask: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        h_f = h_normed.float()
+        last_idx = raw_mask.sum(dim=1).long().clamp(min=1) - 1
+        pooled = h_f[torch.arange(h_f.shape[0], device=h_f.device), last_idx]
+        pooled_norm = F.normalize(pooled, p=2, dim=-1)
+        h_tok_unit = F.normalize(h_f, p=2, dim=-1)
+        return h_tok_unit, pooled_norm
+
     @torch.no_grad()
     def precompute_prefix_states(
         self,
@@ -353,6 +452,41 @@ class TopKLoRAEncoder(nn.Module):
                     )
                 h_proj = self.backbone.embedding_projection(self.backbone.norm(h_top))
                 _, pooled_norm = self._pool_and_normalize_gemma2(h_proj, mask_b)
+                pooled_all[start:end] = pooled_norm.cpu()
+            self.set_lora_train_mode(was_training)
+            if return_input_ids:
+                return h_pre_all, ids_all, mask_all, pooled_all
+            return h_pre_all, mask_all, pooled_all
+
+        if self.is_qwen3:
+            h_pre_all = torch.empty((n, seq_len, self.hidden_size), dtype=self.base_dtype)
+            pooled_all = torch.empty((n, self.output_dim), dtype=torch.float32)
+            layer_types = getattr(self.backbone.config, "layer_types", None)
+            for start in range(0, n, batch_size):
+                end = min(n, start + batch_size)
+                ids_b = enc["input_ids"][start:end].to(self.device)
+                mask_b = enc["attention_mask"][start:end].to(self.device)
+                h = self.backbone.embed_tokens(ids_b)
+                causal_masks, pos_embs, pos_ids = self._build_qwen3_masks_and_rope(h, mask_b)
+                for li in range(self.start_layer):
+                    lt = layer_types[li] if layer_types is not None else "full_attention"
+                    h = self.backbone.layers[li](
+                        h,
+                        attention_mask=causal_masks[lt],
+                        position_embeddings=pos_embs,
+                        position_ids=pos_ids,
+                    )
+                h_pre_all[start:end] = h.cpu()
+                h_top = h
+                for li in range(self.start_layer, self.num_layers):
+                    lt = layer_types[li] if layer_types is not None else "full_attention"
+                    h_top = self.backbone.layers[li](
+                        h_top,
+                        attention_mask=causal_masks[lt],
+                        position_embeddings=pos_embs,
+                        position_ids=pos_ids,
+                    )
+                _, pooled_norm = self._pool_and_normalize_qwen3(self.backbone.norm(h_top), mask_b)
                 pooled_all[start:end] = pooled_norm.cpu()
             self.set_lora_train_mode(was_training)
             if return_input_ids:
@@ -408,6 +542,21 @@ class TopKLoRAEncoder(nn.Module):
             h_proj = self.backbone.embedding_projection(self.backbone.norm(h))
             return self._pool_and_normalize_gemma2(h_proj, mask_dev)
 
+        if self.is_qwen3:
+            h = h_pre.to(device=self.device, dtype=self.base_dtype)
+            mask_dev = raw_mask.to(device=self.device)
+            causal_masks, pos_embs, pos_ids = self._build_qwen3_masks_and_rope(h, mask_dev)
+            layer_types = getattr(self.backbone.config, "layer_types", None)
+            for li in range(self.start_layer, self.num_layers):
+                lt = layer_types[li] if layer_types is not None else "full_attention"
+                h = self.backbone.layers[li](
+                    h,
+                    attention_mask=causal_masks[lt],
+                    position_embeddings=pos_embs,
+                    position_ids=pos_ids,
+                )
+            return self._pool_and_normalize_qwen3(self.backbone.norm(h), mask_dev)
+
         ext_mask = self._build_ext_mask(raw_mask, h_pre)
         h = h_pre
         for li in range(self.start_layer, self.num_layers):
@@ -422,6 +571,13 @@ class TopKLoRAEncoder(nn.Module):
             mask_dev = enc["attention_mask"].to(self.device)
             out = self.backbone(input_ids=ids_dev, attention_mask=mask_dev)
             h_tok_unit, pooled_norm = self._pool_and_normalize_gemma2(out.last_hidden_state, mask_dev)
+            return h_tok_unit, pooled_norm, mask_dev
+
+        if self.is_qwen3:
+            ids_dev = enc["input_ids"].to(self.device)
+            mask_dev = enc["attention_mask"].to(self.device)
+            out = self.backbone(input_ids=ids_dev, attention_mask=mask_dev)
+            h_tok_unit, pooled_norm = self._pool_and_normalize_qwen3(out.last_hidden_state, mask_dev)
             return h_tok_unit, pooled_norm, mask_dev
 
         enc_dev = {k: v.to(self.device) for k, v in enc.items()}
@@ -468,6 +624,12 @@ class TopKLoRAEncoder(nn.Module):
                 mask_dev = enc["attention_mask"].to(self.device)
                 res = self.backbone(input_ids=ids_dev, attention_mask=mask_dev)
                 _, pooled_norm = self._pool_and_normalize_gemma2(res.last_hidden_state, mask_dev)
+                out_all[idxs] = pooled_norm.cpu()
+            elif self.is_qwen3:
+                ids_dev = enc["input_ids"].to(self.device)
+                mask_dev = enc["attention_mask"].to(self.device)
+                res = self.backbone(input_ids=ids_dev, attention_mask=mask_dev)
+                _, pooled_norm = self._pool_and_normalize_qwen3(res.last_hidden_state, mask_dev)
                 out_all[idxs] = pooled_norm.cpu()
             else:
                 enc_dev = {k: v.to(self.device) for k, v in enc.items()}
@@ -531,11 +693,12 @@ class TopKLoRAEncoder(nn.Module):
         self.backbone.config.save_pretrained(out_dir)
         self.tokenizer.save_pretrained(out_dir)
         arch = str(getattr(self.backbone.config, "model_type", "bert")).lower()
+        pooling = "mean" if self.is_gemma2 else ("last_token" if self.is_qwen3 else "cls")
         return {
             "backbone_name": str(self.model_name),
             "architecture": arch,
-            "pooling": "mean" if self.is_gemma2 else "cls",
-            "normalize_tokens": bool(self.is_gemma2),
+            "pooling": pooling,
+            "normalize_tokens": bool(self.is_gemma2 or self.is_qwen3),
             "query_prefix": str(self.query_prefix),
             "prefix_tokens": int(self.prefix_tokens),
             "dim": int(self.output_dim),

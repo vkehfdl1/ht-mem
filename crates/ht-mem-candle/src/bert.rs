@@ -53,6 +53,7 @@ impl CandleDeviceKind {
 pub enum PoolingMode {
     Cls,
     Mean,
+    LastToken,
 }
 
 impl PoolingMode {
@@ -60,6 +61,7 @@ impl PoolingMode {
         match name.trim().to_ascii_lowercase().as_str() {
             "cls" => Ok(Self::Cls),
             "mean" => Ok(Self::Mean),
+            "last_token" | "last" => Ok(Self::LastToken),
             other => Err(HtMemError::InvalidArgument(format!(
                 "unsupported pooling mode {other}"
             ))),
@@ -515,6 +517,10 @@ impl CandleBertEncoder {
                             cls_norm[d] += tok[d] * inv;
                         }
                     }
+                }
+                PoolingMode::LastToken => {
+                    let last = (len - 1) * dim;
+                    cls_norm.copy_from_slice(&h_tok[last..last + dim]);
                 }
             }
             l2_normalize_vec_in_place(&mut cls_norm, 1e-12);
