@@ -66,10 +66,12 @@
 
 ---
 
-## 5. 보존된 실험 결과 위치
+## 5. 보존된 실험 결과 및 후속 연구 메모
 
 - **저장소 내 전체 실험 결과(`docs/results/`):**
   - Track 1–22 원시 결과 및 로그: `docs/results/track1_*` ~ `docs/results/track22/`
   - Track 23–28 핵심 검산 요약 JSON: `docs/results/track23/` ~ `docs/results/track28/`
 - **로컬 대용량 아카이브(임베딩·전체 순위·증거 파일 포함):**
   - `~/Documents/Artifacts/2026-12/ht-mem-track23.{md,zip}` ~ `ht-mem-track28.{md,zip}`
+- **후속 연구 아이디어:**
+  - [docs/FUTURE_IDEAS_LATENT_MULTI_QUERY_EXPANSION.md](FUTURE_IDEAS_LATENT_MULTI_QUERY_EXPANSION.md) — 인코더 잠재 공간 기반 다방향 질의 확장 및 코퍼스 정렬 아이디어 메모
