@@ -4,8 +4,9 @@ version.workspace = true
 edition.workspace = true
 authors.workspace = true
 license.workspace = true
-homepage.workspace = true
 repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
 description = "Ergonomic Rust facade for HT-MEM v4.2 content-addressed hierarchical retrieval memory"
 
 [dependencies]
