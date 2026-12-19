@@ -23,7 +23,6 @@ def partition(keys: np.ndarray) -> tuple[HTMemEngine, torch.Tensor]:
             free_slot_leaf_fill=False,
             head_type="cross_attn",
             use_leaf_token_routing=False,
-            use_leaf_token_attn=False,
         )
     ).fit_index(keys)
     mapping = engine.index.doc_to_leaves

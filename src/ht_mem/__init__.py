@@ -44,6 +44,12 @@ from .partitioners import (
     resolve_emeans_backend,
     tiered_bounded_leaves,
 )
+from .query_tuner import (
+    QueryTunerConfig,
+    TuneResult,
+    ZeroReembedQueryTuner,
+    spherical_kmeans_clusters,
+)
 from .rust_interop import (
     export_bundle_from_engine,
     export_engine_to_htmm,
@@ -70,11 +76,14 @@ __all__ = [
     "MultiViewTreeHead",
     "PackedHTMemIndex",
     "PrototypeTokenCrossAttention",
+    "QueryTunerConfig",
     "ResidualMLPExpert",
     "SparseHTMemConfig",
     "SparseHTMemEngine",
     "SpladeEncoder",
     "TopKLoRAEncoder",
+    "TuneResult",
+    "ZeroReembedQueryTuner",
     "add_leaf_margin_overlap_in_branch",
     "all_gold_recall_at_k",
     "assert_zero_leakage",
@@ -99,6 +108,7 @@ __all__ = [
     "resolve_emeans_backend",
     "resolve_query_prefix",
     "scores_to_rankings",
+    "spherical_kmeans_clusters",
     "tiered_bounded_leaves",
     "write_csr_bin",
     "write_encoded_queries_bin",

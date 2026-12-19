@@ -282,6 +282,4 @@ If you use HT-MEM in academic work or production benchmarks, please cite [CITATI
 
 Copyright (C) 2026 Dongkyu Kim.
 
-HT-MEM is dual-licensed:
-- **Open Source:** [GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`)](LICENSE).
-- **Commercial License:** Available separately from copyright holder Dongkyu Kim for proprietary products and commercial services without AGPL-3.0 obligations. See [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md).
+Licensed under the [Apache License, Version 2.0](LICENSE).

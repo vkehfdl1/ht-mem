@@ -101,6 +101,7 @@ class PrototypeTokenCrossAttention(nn.Module):
         attn_dim: int = 96,
         n_heads: int = 4,
         tok_proj_rank: int = 48,
+        sal_hidden: int = 48,
         max_norm: float = 0.55,
         dropout: float = 0.08,
         use_dynamic_proto: bool = True,
@@ -112,7 +113,9 @@ class PrototypeTokenCrossAttention(nn.Module):
         self.attn_dim = attn_dim
         self.n_heads = n_heads
         self.head_dim = attn_dim // n_heads
-        self.max_norm = max_norm
+        self.tok_proj_rank = int(tok_proj_rank)
+        self.sal_hidden = int(sal_hidden)
+        self.max_norm = float(max_norm)
         self.out_max_norm = float(out_max_norm)
         self.use_dynamic_proto = use_dynamic_proto
 
@@ -122,22 +125,32 @@ class PrototypeTokenCrossAttention(nn.Module):
         self.w_k = nn.Linear(dim, attn_dim, bias=False)
         self.w_v = nn.Linear(dim, attn_dim, bias=False)
         self.w_o = nn.Linear(attn_dim, dim, bias=False)
-        nn.init.zeros_(self.w_o.weight)
+        if zero_gate_init:
+            nn.init.normal_(self.w_o.weight, std=0.02)
+        else:
+            nn.init.zeros_(self.w_o.weight)
         self.attn_drop = nn.Dropout(dropout)
 
-        self.salience_net = nn.Sequential(
-            nn.Linear(dim, 48),
-            nn.SiLU(),
-            nn.Dropout(dropout),
-            nn.Linear(48, 1),
-        )
-        nn.init.zeros_(self.salience_net[3].weight)
-        nn.init.zeros_(self.salience_net[3].bias)
+        if self.sal_hidden > 0:
+            self.salience_net = nn.Sequential(
+                nn.Linear(dim, self.sal_hidden),
+                nn.SiLU(),
+                nn.Dropout(dropout),
+                nn.Linear(self.sal_hidden, 1),
+            )
+            nn.init.zeros_(self.salience_net[3].weight)
+            nn.init.zeros_(self.salience_net[3].bias)
+        else:
+            self.salience_net = None
 
-        self.tok_proj_down = nn.Linear(dim, tok_proj_rank, bias=False)
-        self.tok_proj_up = nn.Linear(tok_proj_rank, dim, bias=False)
-        nn.init.normal_(self.tok_proj_down.weight, std=0.04)
-        nn.init.zeros_(self.tok_proj_up.weight)
+        if self.tok_proj_rank > 0:
+            self.tok_proj_down = nn.Linear(dim, self.tok_proj_rank, bias=False)
+            self.tok_proj_up = nn.Linear(self.tok_proj_rank, dim, bias=False)
+            nn.init.normal_(self.tok_proj_down.weight, std=0.04)
+            nn.init.zeros_(self.tok_proj_up.weight)
+        else:
+            self.tok_proj_down = None
+            self.tok_proj_up = None
 
         self.geo_beta = nn.Parameter(torch.tensor(8.0, dtype=torch.float32))
         init_geo_val = 0.0 if zero_gate_init else 0.20
@@ -145,13 +158,11 @@ class PrototypeTokenCrossAttention(nn.Module):
         init_route_s = 0.0 if zero_gate_init else 0.15
         init_maxsim_w = 0.0 if zero_gate_init else 0.18
         init_leaf_rw = 0.0 if zero_gate_init else 0.22
-        init_leaf_cg = 0.0 if zero_gate_init else 0.30
         self.geo_val_gate = nn.Parameter(torch.tensor(init_geo_val, dtype=torch.float32))
         self.proj_val_gate = nn.Parameter(torch.tensor(init_proj_val, dtype=torch.float32))
         self.tok_route_scale = nn.Parameter(torch.tensor(init_route_s, dtype=torch.float32))
         self.tok_maxsim_weight = nn.Parameter(torch.tensor(init_maxsim_w, dtype=torch.float32))
         self.leaf_tok_route_w = nn.Parameter(torch.tensor(init_leaf_rw, dtype=torch.float32))
-        self.leaf_ctx_gate = nn.Parameter(torch.tensor(init_leaf_cg, dtype=torch.float32))
 
     def encode_tokens(
         self,
@@ -160,10 +171,16 @@ class PrototypeTokenCrossAttention(nn.Module):
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
         bsz, seq_len, _ = h_tok.shape
         h_norm = self.tok_norm(h_tok)
-        h_space = F.normalize(h_tok + 0.30 * self.tok_proj_up(F.silu(self.tok_proj_down(h_norm))), p=2, dim=-1)
+        if self.tok_proj_down is not None and self.tok_proj_up is not None:
+            h_space = F.normalize(h_tok + 0.30 * self.tok_proj_up(F.silu(self.tok_proj_down(h_norm))), p=2, dim=-1)
+        else:
+            h_space = F.normalize(h_tok, p=2, dim=-1)
         k = self.w_k(h_norm).view(bsz, seq_len, self.n_heads, self.head_dim).permute(0, 2, 1, 3)
         v = self.w_v(h_norm).view(bsz, seq_len, self.n_heads, self.head_dim).permute(0, 2, 1, 3)
-        sal_bias = self.salience_net(h_norm).squeeze(-1)
+        if self.salience_net is not None:
+            sal_bias = self.salience_net(h_norm).squeeze(-1)
+        else:
+            sal_bias = torch.zeros((bsz, seq_len), dtype=h_tok.dtype, device=h_tok.device)
 
         content_only = content_mask.clone()
         if seq_len > 1:
@@ -180,7 +197,8 @@ class PrototypeTokenCrossAttention(nn.Module):
         v: torch.Tensor,
         sal_bias: torch.Tensor,
         content_mask: torch.Tensor,
-    ) -> torch.Tensor:
+        return_attn: bool = False,
+    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
         bsz, n_nodes, _ = node_vecs.shape
         p_norm = self.proto_norm(node_vecs)
         q = self.w_q(p_norm).view(bsz, n_nodes, self.n_heads, self.head_dim).permute(0, 2, 1, 3)
@@ -188,7 +206,8 @@ class PrototypeTokenCrossAttention(nn.Module):
         scores = scores + torch.clamp(self.geo_beta, 1.0, 24.0) * geo_aff.unsqueeze(1)
         scores = scores + sal_bias.unsqueeze(1).unsqueeze(2)
         scores = scores.masked_fill(~content_mask.unsqueeze(1).unsqueeze(2), -1e4)
-        attn = self.attn_drop(F.softmax(scores, dim=-1))
+        attn_weights = F.softmax(scores, dim=-1)
+        attn = self.attn_drop(attn_weights)
 
         geo_ctx = F.normalize(torch.matmul(attn.mean(dim=1), h_space), p=2, dim=-1)
         ctx = torch.matmul(attn, v).permute(0, 2, 1, 3).contiguous().view(bsz, n_nodes, self.attn_dim)
@@ -199,7 +218,10 @@ class PrototypeTokenCrossAttention(nn.Module):
             + torch.clamp(self.proj_val_gate, 0.0, 1.5) * (delta * d_scale)
         )
         out_scale = torch.clamp(self.out_max_norm / raw_out.norm(dim=-1, keepdim=True).clamp(min=1e-8), max=1.0)
-        return raw_out * out_scale
+        out = raw_out * out_scale
+        if return_attn:
+            return out, attn_weights
+        return out
 
     def forward_branches(
         self,
@@ -213,7 +235,8 @@ class PrototypeTokenCrossAttention(nn.Module):
         branch_summary: torch.Tensor,
         root_protos: torch.Tensor,
         root_proto_mask: torch.Tensor,
-    ) -> tuple[torch.Tensor, torch.Tensor]:
+        return_attn: bool = False,
+    ) -> tuple[torch.Tensor, torch.Tensor] | tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         bsz, seq_len, dim = h_space.shape
         n_branches, n_protos, _ = root_protos.shape
         protos_flat = root_protos.reshape(n_branches * n_protos, dim)
@@ -232,7 +255,13 @@ class PrototypeTokenCrossAttention(nn.Module):
         else:
             node_vecs = branch_summary.unsqueeze(0).expand(bsz, -1, -1)
 
-        branch_delta = self.attend_node_vectors(node_vecs, geo_aff, h_space, k, v, sal_bias, content_mask)
+        if return_attn:
+            branch_delta, attn_weights = self.attend_node_vectors(
+                node_vecs, geo_aff, h_space, k, v, sal_bias, content_mask, return_attn=True
+            )
+        else:
+            branch_delta = self.attend_node_vectors(node_vecs, geo_aff, h_space, k, v, sal_bias, content_mask)
+            attn_weights = None
         sal_w = F.softmax(sal_bias.masked_fill(~content_only, -1e4), dim=-1)
         sal_weighted_sim = torch.bmm(sal_w.unsqueeze(1), tok_branch_max).squeeze(1)
         lse_sim = torch.logsumexp(10.0 * tok_branch_max.masked_fill(~content_only.unsqueeze(-1), -1e4), dim=1) / 10.0
@@ -240,6 +269,8 @@ class PrototypeTokenCrossAttention(nn.Module):
             torch.clamp(self.tok_maxsim_weight, 0.0, 1.0) * lse_sim
             + torch.clamp(self.tok_route_scale, 0.0, 1.0) * sal_weighted_sim
         )
+        if return_attn:
+            return branch_delta, tok_route_bonus, attn_weights
         return branch_delta, tok_route_bonus
 
     def leaf_token_route_bonus(
@@ -274,29 +305,6 @@ class PrototypeTokenCrossAttention(nn.Module):
         bonus = torch.clamp(self.leaf_tok_route_w, 0.0, 0.8) * (0.5 * lse_sim + 0.5 * sal_sim)
         return bonus.masked_fill(~leaf_valid_sel, -1e4)
 
-    def refine_leaf_queries(
-        self,
-        base_q: torch.Tensor,
-        leaf_cents: torch.Tensor,
-        h_space_single: torch.Tensor,
-        k_single: torch.Tensor,
-        v_single: torch.Tensor,
-        sal_bias_single: torch.Tensor,
-        content_mask_single: torch.Tensor,
-    ) -> torch.Tensor:
-        geo_aff = torch.matmul(leaf_cents, h_space_single.T).unsqueeze(0)
-        delta = self.attend_node_vectors(
-            leaf_cents.unsqueeze(0),
-            geo_aff,
-            h_space_single.unsqueeze(0),
-            k_single.unsqueeze(0),
-            v_single.unsqueeze(0),
-            sal_bias_single.unsqueeze(0),
-            content_mask_single.unsqueeze(0),
-        ).squeeze(0)
-        return F.normalize(base_q + torch.clamp(self.leaf_ctx_gate, 0.0, 1.0) * delta, p=2, dim=-1)
-
-
 class ContentAddressedTextTreeModule(nn.Module):
     def __init__(
         self,
@@ -310,12 +318,15 @@ class ContentAddressedTextTreeModule(nn.Module):
         attn_dim: int = 96,
         attn_heads: int = 4,
         tok_proj_rank: int = 48,
+        sal_hidden: int = 48,
+        attn_max_norm: float = 0.55,
+        attn_out_max_norm: float = 0.85,
         use_token_attn: bool = True,
         use_leaf_token_routing: bool = True,
-        use_leaf_token_attn: bool = True,
         use_dynamic_proto: bool = True,
         zero_gate_init: bool = False,
         dropout: float = 0.08,
+        attn_dropout: float | None = None,
         use_modality_gate: bool = False,
         use_adaptive_gate: bool = True,
         gate_hidden: int = 24,
@@ -327,7 +338,6 @@ class ContentAddressedTextTreeModule(nn.Module):
         self.max_leaves_per_branch = leaf_centroids.shape[1]
         self.use_token_attn = use_token_attn
         self.use_leaf_token_routing = use_leaf_token_routing
-        self.use_leaf_token_attn = use_leaf_token_attn
         self.use_modality_gate = bool(use_modality_gate)
 
         self.register_buffer("root_protos", torch.tensor(root_protos, dtype=torch.float32))
@@ -337,15 +347,19 @@ class ContentAddressedTextTreeModule(nn.Module):
         self.register_buffer("leaf_valid_mask", torch.tensor(leaf_valid_mask, dtype=torch.bool))
 
         self.root_expert = ResidualMLPExpert(dim, root_hidden, max_norm=0.50, dropout=dropout)
+        eff_attn_drop = dropout if attn_dropout is None else float(attn_dropout)
         self.token_cross_attn = (
             PrototypeTokenCrossAttention(
                 dim,
                 attn_dim=attn_dim,
                 n_heads=attn_heads,
                 tok_proj_rank=tok_proj_rank,
-                dropout=dropout,
+                sal_hidden=sal_hidden,
+                max_norm=attn_max_norm,
+                dropout=eff_attn_drop,
                 use_dynamic_proto=use_dynamic_proto,
                 zero_gate_init=zero_gate_init,
+                out_max_norm=attn_out_max_norm,
             )
             if use_token_attn
             else None

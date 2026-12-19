@@ -14,7 +14,7 @@ from .config import HTMemConfig
 from .engine import HTMemEngine
 from .lora_encoder import TopKLoRAEncoder
 from .math_ops import l2_normalize_np
-from .metrics import evaluate_full_metrics
+from .query_tuner import QueryTunerConfig, ZeroReembedQueryTuner
 from .rust_interop import export_bundle_from_engine
 
 
@@ -254,8 +254,16 @@ def main():
     parser.add_argument("--query-prefix", default="auto")
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--beams", default="")
-    parser.add_argument("--epochs", type=int, default=10)
+    parser.add_argument("--epochs", type=int, default=8)
     parser.add_argument("--min-queries", type=int, default=12)
+    parser.add_argument("--trainer", choices=["query_lora", "polytree"], default="query_lora")
+    parser.add_argument(
+        "--negative-strategy",
+        choices=["mix_4qhard_4kmeans", "mix_4nv_4kmeans", "nv_margin", "query_hard", "doc_kmeans", "random"],
+        default="mix_4qhard_4kmeans",
+    )
+    parser.add_argument("--lora-top-layers", type=int, default=9)
+    parser.add_argument("--val-gate-min-gain", type=float, default=0.002)
     parser.add_argument("--cold-only", action="store_true")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
@@ -310,7 +318,37 @@ def main():
 
     if not args.cold_only and n_matched >= args.min_queries:
         n_val = max(2, int(round(0.20 * n_matched)))
-        if n_matched - n_val >= 4:
+        has_val = (n_matched - n_val) >= 4
+        if args.trainer == "query_lora":
+            tr_qs, va_qs = (q_texts[:-n_val], q_texts[-n_val:]) if has_val else (q_texts, None)
+            tr_pos, va_pos = (pos_lists[:-n_val], pos_lists[-n_val:]) if has_val else (pos_lists, None)
+            tuner_cfg = QueryTunerConfig(
+                model_name=model_id,
+                query_prefix=query_prefix,
+                top_k_layers=args.lora_top_layers,
+                negative_strategy=args.negative_strategy,
+                epochs=args.epochs,
+                batch_size=min(24, len(tr_qs)),
+                val_gate_min_gain=args.val_gate_min_gain,
+                val_split_ratio=0.0,
+                seed=args.seed,
+                device=args.device,
+            )
+            tuner = ZeroReembedQueryTuner(tuner_cfg)
+            tune_res = tuner.fit(
+                doc_embeddings=doc_embs,
+                train_queries=tr_qs,
+                train_positives=tr_pos,
+                val_queries=va_qs,
+                val_positives=va_pos,
+            )
+            eng.lora_encoder = tuner.encoder
+            eng.text_model = None
+            eng.mode = "cold"
+            val_ndcg_cold = tune_res.frozen_val_ndcg10
+            val_ndcg_trained = tune_res.tuned_val_ndcg10
+            selected_mode = "query_lora_tuned" if tune_res.accepted else "cold_rollback"
+        elif has_val:
             tr_qs, va_qs = q_texts[:-n_val], q_texts[-n_val:]
             tr_pos, va_pos = pos_lists[:-n_val], pos_lists[-n_val:]
             va_qids = [f"v_{i}" for i in range(len(va_qs))]
@@ -396,6 +434,8 @@ def main():
                 "has_sparse": bool(doc_sp is not None),
                 "n_queries_matched": n_matched,
                 "selected_mode": selected_mode,
+                "trainer": args.trainer,
+                "negative_strategy": args.negative_strategy,
                 "val_ndcg_cold": val_ndcg_cold,
                 "val_ndcg_trained": val_ndcg_trained,
                 "default_beams": [beam_b, beam_l],

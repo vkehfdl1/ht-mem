@@ -30,7 +30,6 @@ def model_for(engine: HTMemEngine) -> ContentAddressedTextTreeModule:
         idx.branch_leaf_valid_np,
         dropout=0,
         use_leaf_token_routing=False,
-        use_leaf_token_attn=False,
     )
     head.path_weight.requires_grad_(False).zero_()
     return head
@@ -51,7 +50,6 @@ def geometry(dim: int) -> tuple[ContentAddressedTextTreeModule, torch.Tensor]:
             device="cpu",
             partitioner="balanced_kmeans",
             head_type="cross_attn",
-            use_leaf_token_attn=False,
             use_leaf_token_routing=False,
         )
     ).fit_index(docs.flatten(0, 1).numpy())

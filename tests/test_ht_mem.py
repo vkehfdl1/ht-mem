@@ -688,7 +688,6 @@ class TestHTMemEngine(unittest.TestCase):
             attn_zero.tok_route_scale,
             attn_zero.tok_maxsim_weight,
             attn_zero.leaf_tok_route_w,
-            attn_zero.leaf_ctx_gate,
         ):
             self.assertAlmostEqual(float(p.item()), 0.0, places=7)
 

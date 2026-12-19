@@ -496,7 +496,6 @@ fn test_v50_polytree_snapshot_bundle_and_dual_runtime() {
     eng_ca.text_model = Some(TextTreeModelWeights::CrossAttn(CrossAttnModelWeights {
         dim,
         use_leaf_token_routing: false,
-        use_leaf_token_attn: false,
         use_sparse_branch_rescue: false,
         use_sparse_leaf_rescue: false,
         prefix_tokens: 0,

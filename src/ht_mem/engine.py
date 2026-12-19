@@ -893,17 +893,22 @@ class HTMemEngine:
             attn_dim=self.cfg.attn_dim,
             attn_heads=self.cfg.attn_heads,
             tok_proj_rank=self.cfg.tok_proj_rank,
+            sal_hidden=self.cfg.sal_hidden,
+            attn_max_norm=self.cfg.attn_max_norm,
+            attn_out_max_norm=self.cfg.attn_out_max_norm,
             use_token_attn=self.cfg.use_token_attn,
             use_leaf_token_routing=self.cfg.use_leaf_token_routing,
-            use_leaf_token_attn=self.cfg.use_leaf_token_attn,
             use_dynamic_proto=self.cfg.use_dynamic_proto,
             zero_gate_init=self.cfg.zero_gate_init,
             dropout=self.cfg.lora_dropout,
+            attn_dropout=self.cfg.attn_dropout,
             use_modality_gate=use_dual,
             use_adaptive_gate=self.cfg.use_adaptive_modality_gate,
             gate_hidden=self.cfg.gate_hidden,
             gate_dropout=self.cfg.gate_dropout,
         ).to(self.device)
+        if self.cfg.route_loss_weight <= 0.0 and self.cfg.leaf_loss_weight <= 0.0:
+            self.text_model.path_weight.requires_grad_(False).zero_()
 
         hard_negs_dn = _mine_frozen_hard_negatives(
             cls_tr_frozen.numpy(), self.index.doc_keys_np, train_pos_lists, top_k=64
@@ -954,12 +959,27 @@ class HTMemEngine:
                 if extra_p is not None and extra_p.requires_grad:
                     gate_params.append(extra_p)
                     gate_param_ids.add(id(extra_p))
-        tree_params = [p for p in self.text_model.parameters() if p.requires_grad and id(p) not in gate_param_ids]
+        attn_param_ids: set[int] = set()
+        attn_params = []
+        if self.cfg.attn_weight_decay is not None and self.text_model.token_cross_attn is not None:
+            for p in self.text_model.token_cross_attn.parameters():
+                if p.requires_grad:
+                    attn_params.append(p)
+                    attn_param_ids.add(id(p))
+        tree_params = [
+            p
+            for p in self.text_model.parameters()
+            if p.requires_grad and id(p) not in gate_param_ids and id(p) not in attn_param_ids
+        ]
 
         param_groups = [
             {"params": self.lora_encoder.trainable_parameters(), "lr": lr_lora},
             {"params": tree_params, "lr": lr_tree},
         ]
+        if attn_params:
+            param_groups.append(
+                {"params": attn_params, "lr": lr_tree, "weight_decay": float(self.cfg.attn_weight_decay)}
+            )
         if gate_params:
             param_groups.append({"params": gate_params, "lr": lr_tree * 1.5})
 
@@ -1160,74 +1180,10 @@ class HTMemEngine:
                             pos_k = k_t[b_pos]
                             neg_k = k_t[neg_ids]
 
-                            if (
-                                self.cfg.use_leaf_token_attn
-                                and self.text_model.token_cross_attn is not None
-                                and tok_item is not None
-                            ):
-                                if self.cfg.own_leaf_neg_scoring:
-                                    pos_gids = []
-                                    for d in b_pos:
-                                        matched_g = [
-                                            g for bb_i, _, g in self.index.doc_to_leaves.get(int(d), []) if bb_i == bid
-                                        ]
-                                        pos_gids.append(
-                                            matched_g[0]
-                                            if matched_g
-                                            else int(self.index.branch_leaf_global_np[bid, int(np.argmax(b_map[bid]))])
-                                        )
-                                    neg_gids = []
-                                    for d in neg_ids:
-                                        ents = self.index.doc_to_leaves.get(int(d), [])
-                                        neg_gids.append(ents[0][2] if ents else pos_gids[0])
-                                    all_gids = list(dict.fromkeys(pos_gids + neg_gids))
-                                    g_to_slot = {g: j for j, g in enumerate(all_gids)}
-                                    g_cents = leaf_cents_flat_t[all_gids]
-                                    g_bids = [int(self.index.leaf_branch_ids[g]) for g in all_gids]
-                                    base_qs = qb_all[bi, g_bids, :]
-                                    h_sp, kt_i, vt_i, sal_i, cm_i, _ = tok_item
-                                    q_all_l = self.text_model.token_cross_attn.refine_leaf_queries(
-                                        base_qs, g_cents, h_sp, kt_i, vt_i, sal_i, cm_i
-                                    )
-                                    p_slots = torch.tensor(
-                                        [g_to_slot[g] for g in pos_gids], dtype=torch.long, device=self.device
-                                    )
-                                    n_slots = torch.tensor(
-                                        [g_to_slot[g] for g in neg_gids], dtype=torch.long, device=self.device
-                                    )
-                                    pos_dn_raw = (q_all_l[p_slots] * pos_k).sum(dim=-1)
-                                    neg_dn_raw = (q_all_l[n_slots] * neg_k).sum(dim=-1)
-                                    pos_s = pos_dn_raw * temp
-                                    neg_s = neg_dn_raw * temp
-                                else:
-                                    doc_leaf_ids = []
-                                    for d in b_pos:
-                                        matched_l = [
-                                            ll_i
-                                            for bb, ll_i, _ in self.index.doc_to_leaves.get(int(d), [])
-                                            if bb == bid
-                                        ]
-                                        doc_leaf_ids.append(matched_l[0] if matched_l else int(np.argmax(b_map[bid])))
-                                    uniq_ls = sorted(set(doc_leaf_ids))
-                                    l_to_pos = {ll_i: idx for idx, ll_i in enumerate(uniq_ls)}
-                                    g_cents = self.text_model.leaf_centroids[bid, uniq_ls]
-                                    h_sp, kt_i, vt_i, sal_i, cm_i, _ = tok_item
-                                    q_leaves = self.text_model.token_cross_attn.refine_leaf_queries(
-                                        qb.expand(len(uniq_ls), -1), g_cents, h_sp, kt_i, vt_i, sal_i, cm_i
-                                    )
-                                    doc_slots = torch.tensor(
-                                        [l_to_pos[ll_i] for ll_i in doc_leaf_ids], dtype=torch.long, device=self.device
-                                    )
-                                    pos_dn_raw = (q_leaves[doc_slots] * pos_k).sum(dim=-1)
-                                    neg_s_mat = torch.mm(q_leaves, neg_k.T) * temp
-                                    neg_s = torch.logsumexp(neg_s_mat, dim=0) - math.log(len(uniq_ls))
-                                    pos_s = pos_dn_raw * temp
-                                    neg_dn_raw = neg_s / temp
-                            else:
-                                pos_dn_raw = torch.mm(qb, pos_k.T).squeeze(0)
-                                neg_dn_raw = torch.mm(qb, neg_k.T).squeeze(0)
-                                pos_s = pos_dn_raw * temp
-                                neg_s = neg_dn_raw * temp
+                            pos_dn_raw = torch.mm(qb, pos_k.T).squeeze(0)
+                            neg_dn_raw = torch.mm(qb, neg_k.T).squeeze(0)
+                            pos_s = pos_dn_raw * temp
+                            neg_s = neg_dn_raw * temp
 
                             nce_dn = _compute_nce_loss(pos_s, neg_s, self.cfg.pos_loss_mode)
                             if use_dual and len(q_cols) > 0:
@@ -1254,11 +1210,17 @@ class HTMemEngine:
                 if valid_count == 0:
                     continue
 
+                loss_delta = (
+                    float(self.cfg.attn_delta_reg) * (1.0 - (qb_all * q0.unsqueeze(1)).sum(dim=-1)).mean()
+                    if self.cfg.attn_delta_reg > 0.0 and self.text_model.token_cross_attn is not None
+                    else torch.zeros((), device=self.device)
+                )
                 loss = (
-                    0.65 * loss_root
-                    + 0.50 * (loss_leaf / valid_count)
+                    float(self.cfg.route_loss_weight) * loss_root
+                    + float(self.cfg.leaf_loss_weight) * (loss_leaf / valid_count)
                     + (loss_nce / valid_count)
                     + anchor_weight * loss_anchor
+                    + loss_delta
                     + loss_gate_reg
                 )
                 loss.backward()
@@ -1615,12 +1577,6 @@ class HTMemEngine:
                 sel_lp = comb_lp.reshape(-1)[top_pos]
 
                 q_leaf = qb_sel[sel_b_pos]
-                if self.cfg.use_leaf_token_attn and self.text_model.token_cross_attn is not None and tok_item is not None:
-                    sel_cents = self.text_model.leaf_centroids[sel_b_ids, sel_loc_l]
-                    h_sp, kt_i, vt_i, sal_i, cm_i, _ = tok_item
-                    q_leaf = self.text_model.token_cross_attn.refine_leaf_queries(
-                        q_leaf, sel_cents, h_sp, kt_i, vt_i, sal_i, cm_i
-                    )
 
                 lk = t_idx["leaf_keys"].index_select(0, sel_g_ids)
                 ld = t_idx["leaf_doc_ids"].index_select(0, sel_g_ids)
@@ -1939,11 +1895,14 @@ class HTMemEngine:
                     attn_dim=cfg.attn_dim,
                     attn_heads=cfg.attn_heads,
                     tok_proj_rank=cfg.tok_proj_rank,
+                    sal_hidden=cfg.sal_hidden,
+                    attn_max_norm=cfg.attn_max_norm,
+                    attn_out_max_norm=cfg.attn_out_max_norm,
                     use_token_attn=cfg.use_token_attn,
                     use_leaf_token_routing=cfg.use_leaf_token_routing,
-                    use_leaf_token_attn=cfg.use_leaf_token_attn,
                     use_dynamic_proto=cfg.use_dynamic_proto,
                     dropout=cfg.lora_dropout,
+                    attn_dropout=cfg.attn_dropout,
                     use_modality_gate=has_gate,
                     use_adaptive_gate=cfg.use_adaptive_modality_gate,
                     gate_hidden=cfg.gate_hidden,

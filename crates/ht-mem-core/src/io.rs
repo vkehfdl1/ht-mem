@@ -338,7 +338,7 @@ pub fn save_snapshot<P: AsRef<Path>>(
             write_u8(&mut w, 1)?;
             write_u32(&mut w, tm.dim as u32)?;
             write_u8(&mut w, if tm.use_leaf_token_routing { 1 } else { 0 })?;
-            write_u8(&mut w, if tm.use_leaf_token_attn { 1 } else { 0 })?;
+            write_u8(&mut w, 0)?;
             write_u8(&mut w, if tm.use_sparse_branch_rescue { 1 } else { 0 })?;
             write_u8(&mut w, if tm.use_sparse_leaf_rescue { 1 } else { 0 })?;
             write_u32(&mut w, tm.prefix_tokens as u32)?;
@@ -382,7 +382,7 @@ pub fn save_snapshot<P: AsRef<Path>>(
                     write_f32(&mut w, tca.tok_route_scale)?;
                     write_f32(&mut w, tca.tok_maxsim_weight)?;
                     write_f32(&mut w, tca.leaf_tok_route_w)?;
-                    write_f32(&mut w, tca.leaf_ctx_gate)?;
+                    write_f32(&mut w, tca.out_max_norm)?;
                 }
                 None => write_u8(&mut w, 0)?,
             }
@@ -580,7 +580,7 @@ pub fn load_snapshot<P: AsRef<Path>>(
         1 => {
             let dim = read_u32(&mut r)? as usize;
             let use_leaf_token_routing = read_u8(&mut r)? != 0;
-            let use_leaf_token_attn = read_u8(&mut r)? != 0;
+            let _reserved_leaf_attn = read_u8(&mut r)?;
             let use_sparse_branch_rescue = read_u8(&mut r)? != 0;
             let use_sparse_leaf_rescue = read_u8(&mut r)? != 0;
             let prefix_tokens = read_u32(&mut r)? as usize;
@@ -637,7 +637,10 @@ pub fn load_snapshot<P: AsRef<Path>>(
                     tok_route_scale: read_f32(&mut r)?,
                     tok_maxsim_weight: read_f32(&mut r)?,
                     leaf_tok_route_w: read_f32(&mut r)?,
-                    leaf_ctx_gate: read_f32(&mut r)?,
+                    out_max_norm: {
+                        let v = read_f32(&mut r)?;
+                        if v > 0.0 && v <= 1.0 { v } else { 0.85 }
+                    },
                 })
             } else {
                 None
@@ -647,7 +650,6 @@ pub fn load_snapshot<P: AsRef<Path>>(
             Some(TextTreeModelWeights::CrossAttn(CrossAttnModelWeights {
                 dim,
                 use_leaf_token_routing,
-                use_leaf_token_attn,
                 use_sparse_branch_rescue,
                 use_sparse_leaf_rescue,
                 prefix_tokens,

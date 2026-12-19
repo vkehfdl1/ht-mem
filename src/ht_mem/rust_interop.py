@@ -299,7 +299,7 @@ def export_engine_to_htmm(engine, path: str, prefix_tokens: int | None = None):
                 _write_u8(f, 1)
                 _write_u32(f, tm.dim)
                 _write_u8(f, 1 if tm.use_leaf_token_routing else 0)
-                _write_u8(f, 1 if tm.use_leaf_token_attn else 0)
+                _write_u8(f, 0)
                 _write_u8(f, 1 if cfg.use_sparse_branch_rescue else 0)
                 _write_u8(f, 1 if cfg.use_sparse_leaf_rescue else 0)
                 _write_u32(f, eff_prefix)
@@ -323,11 +323,12 @@ def export_engine_to_htmm(engine, path: str, prefix_tokens: int | None = None):
 
                 tca = tm.token_cross_attn
                 if tca is not None:
+                    empty_f32 = np.zeros((0,), dtype=np.float32)
                     _write_u8(f, 1)
                     _write_u32(f, tca.attn_dim)
                     _write_u32(f, tca.n_heads)
-                    _write_u32(f, tca.tok_proj_down.weight.shape[0])
-                    _write_u32(f, tca.salience_net[0].weight.shape[0])
+                    _write_u32(f, tca.tok_proj_rank)
+                    _write_u32(f, tca.sal_hidden)
                     _write_f32(f, tca.max_norm)
                     _write_u8(f, 1 if tca.use_dynamic_proto else 0)
                     _write_f32_arr(f, tca.tok_norm.weight.detach().cpu().numpy())
@@ -338,19 +339,29 @@ def export_engine_to_htmm(engine, path: str, prefix_tokens: int | None = None):
                     _write_f32_arr(f, tca.w_k.weight.detach().cpu().numpy())
                     _write_f32_arr(f, tca.w_v.weight.detach().cpu().numpy())
                     _write_f32_arr(f, tca.w_o.weight.detach().cpu().numpy())
-                    _write_f32_arr(f, tca.salience_net[0].weight.detach().cpu().numpy())
-                    _write_f32_arr(f, tca.salience_net[0].bias.detach().cpu().numpy())
-                    _write_f32_arr(f, tca.salience_net[3].weight.detach().cpu().numpy())
-                    _write_f32_arr(f, tca.salience_net[3].bias.detach().cpu().numpy())
-                    _write_f32_arr(f, tca.tok_proj_down.weight.detach().cpu().numpy())
-                    _write_f32_arr(f, tca.tok_proj_up.weight.detach().cpu().numpy())
+                    if tca.salience_net is not None:
+                        _write_f32_arr(f, tca.salience_net[0].weight.detach().cpu().numpy())
+                        _write_f32_arr(f, tca.salience_net[0].bias.detach().cpu().numpy())
+                        _write_f32_arr(f, tca.salience_net[3].weight.detach().cpu().numpy())
+                        _write_f32_arr(f, tca.salience_net[3].bias.detach().cpu().numpy())
+                    else:
+                        _write_f32_arr(f, empty_f32)
+                        _write_f32_arr(f, empty_f32)
+                        _write_f32_arr(f, empty_f32)
+                        _write_f32_arr(f, empty_f32)
+                    if tca.tok_proj_down is not None and tca.tok_proj_up is not None:
+                        _write_f32_arr(f, tca.tok_proj_down.weight.detach().cpu().numpy())
+                        _write_f32_arr(f, tca.tok_proj_up.weight.detach().cpu().numpy())
+                    else:
+                        _write_f32_arr(f, empty_f32)
+                        _write_f32_arr(f, empty_f32)
                     _write_f32(f, float(tca.geo_beta.detach().cpu().item()))
                     _write_f32(f, float(tca.geo_val_gate.detach().cpu().item()))
                     _write_f32(f, float(tca.proj_val_gate.detach().cpu().item()))
                     _write_f32(f, float(tca.tok_route_scale.detach().cpu().item()))
                     _write_f32(f, float(tca.tok_maxsim_weight.detach().cpu().item()))
                     _write_f32(f, float(tca.leaf_tok_route_w.detach().cpu().item()))
-                    _write_f32(f, float(tca.leaf_ctx_gate.detach().cpu().item()))
+                    _write_f32(f, float(tca.out_max_norm))
                 else:
                     _write_u8(f, 0)
 

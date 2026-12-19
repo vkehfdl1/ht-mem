@@ -123,7 +123,7 @@ pub struct TokenCrossAttnWeights {
     pub tok_route_scale: f32,
     pub tok_maxsim_weight: f32,
     pub leaf_tok_route_w: f32,
-    pub leaf_ctx_gate: f32,
+    pub out_max_norm: f32,
 }
 
 struct EncodedTokens {
@@ -153,20 +153,27 @@ impl TokenCrossAttnWeights {
             );
         }
 
-        let mut down = vec![0.0f32; seq_len * self.tok_proj_rank];
-        sgemm_nt(&h_norm, &self.tok_proj_down_w, &mut down, seq_len, self.tok_proj_rank, dim);
-        for x in down.iter_mut() {
-            *x = silu(*x);
-        }
         let mut h_space = vec![0.0f32; seq_len * dim];
-        sgemm_nt(&down, &self.tok_proj_up_w, &mut h_space, seq_len, dim, self.tok_proj_rank);
-        for t in 0..seq_len {
-            let hs = &mut h_space[t * dim..(t + 1) * dim];
-            let ht = &h_tok[t * dim..(t + 1) * dim];
-            for d in 0..dim {
-                hs[d] = ht[d] + 0.30 * hs[d];
+        if self.tok_proj_rank > 0 {
+            let mut down = vec![0.0f32; seq_len * self.tok_proj_rank];
+            sgemm_nt(&h_norm, &self.tok_proj_down_w, &mut down, seq_len, self.tok_proj_rank, dim);
+            for x in down.iter_mut() {
+                *x = silu(*x);
             }
-            l2_normalize_vec_in_place(hs, 1e-12);
+            sgemm_nt(&down, &self.tok_proj_up_w, &mut h_space, seq_len, dim, self.tok_proj_rank);
+            for t in 0..seq_len {
+                let hs = &mut h_space[t * dim..(t + 1) * dim];
+                let ht = &h_tok[t * dim..(t + 1) * dim];
+                for d in 0..dim {
+                    hs[d] = ht[d] + 0.30 * hs[d];
+                }
+                l2_normalize_vec_in_place(hs, 1e-12);
+            }
+        } else {
+            h_space.copy_from_slice(&h_tok[..seq_len * dim]);
+            for t in 0..seq_len {
+                l2_normalize_vec_in_place(&mut h_space[t * dim..(t + 1) * dim], 1e-12);
+            }
         }
 
         let mut k_flat = vec![0.0f32; seq_len * self.attn_dim];
@@ -185,18 +192,20 @@ impl TokenCrossAttnWeights {
             }
         }
 
-        let mut sal_h = vec![0.0f32; seq_len * self.sal_hidden];
-        sgemm_nt(&h_norm, &self.sal_fc1_w, &mut sal_h, seq_len, self.sal_hidden, dim);
-        for t in 0..seq_len {
-            let row = &mut sal_h[t * self.sal_hidden..(t + 1) * self.sal_hidden];
-            for j in 0..self.sal_hidden {
-                row[j] = silu(row[j] + self.sal_fc1_b[j]);
-            }
-        }
         let mut sal_bias = vec![0.0f32; seq_len];
-        for t in 0..seq_len {
-            let row = &sal_h[t * self.sal_hidden..(t + 1) * self.sal_hidden];
-            sal_bias[t] = dot_f32(row, &self.sal_fc2_w) + self.sal_fc2_b[0];
+        if self.sal_hidden > 0 {
+            let mut sal_h = vec![0.0f32; seq_len * self.sal_hidden];
+            sgemm_nt(&h_norm, &self.sal_fc1_w, &mut sal_h, seq_len, self.sal_hidden, dim);
+            for t in 0..seq_len {
+                let row = &mut sal_h[t * self.sal_hidden..(t + 1) * self.sal_hidden];
+                for j in 0..self.sal_hidden {
+                    row[j] = silu(row[j] + self.sal_fc1_b[j]);
+                }
+            }
+            for t in 0..seq_len {
+                let row = &sal_h[t * self.sal_hidden..(t + 1) * self.sal_hidden];
+                sal_bias[t] = dot_f32(row, &self.sal_fc2_w) + self.sal_fc2_b[0];
+            }
         }
 
         let mut content_only = content_mask.to_vec();
@@ -309,7 +318,8 @@ impl TokenCrossAttnWeights {
                 dst[d] = geo_g * geo_ctx[d] + proj_g * (delta[d] * d_scale);
             }
             let out_nrm = l2_norm_f32(dst).max(1e-8);
-            let out_scale = (0.85f32 / out_nrm).min(1.0);
+            let max_out = if self.out_max_norm > 0.0 { self.out_max_norm } else { 0.85f32 };
+            let out_scale = (max_out / out_nrm).min(1.0);
             if out_scale < 1.0 {
                 for v in dst.iter_mut() {
                     *v *= out_scale;
@@ -445,38 +455,12 @@ impl TokenCrossAttnWeights {
         out
     }
 
-    fn refine_leaf_queries(
-        &self,
-        base_qs: &[f32],
-        leaf_cents: &[f32],
-        n_leaves: usize,
-        enc: &EncodedTokens,
-    ) -> Vec<f32> {
-        let dim = self.dim;
-        let seq_len = enc.seq_len;
-        let mut geo_aff = vec![0.0f32; n_leaves * seq_len];
-        sgemm_nt(leaf_cents, &enc.h_space, &mut geo_aff, n_leaves, seq_len, dim);
-        let delta = self.attend_node_vectors(leaf_cents, n_leaves, &geo_aff, enc);
-        let gate = self.leaf_ctx_gate.clamp(0.0, 1.0);
-        let mut out = vec![0.0f32; n_leaves * dim];
-        for li in 0..n_leaves {
-            let dst = &mut out[li * dim..(li + 1) * dim];
-            let bq = &base_qs[li * dim..(li + 1) * dim];
-            let dl = &delta[li * dim..(li + 1) * dim];
-            for d in 0..dim {
-                dst[d] = bq[d] + gate * dl[d];
-            }
-            l2_normalize_vec_in_place(dst, 1e-12);
-        }
-        out
-    }
 }
 
 #[derive(Debug, Clone)]
 pub struct CrossAttnModelWeights {
     pub dim: usize,
     pub use_leaf_token_routing: bool,
-    pub use_leaf_token_attn: bool,
     pub use_sparse_branch_rescue: bool,
     pub use_sparse_leaf_rescue: bool,
     pub prefix_tokens: usize,
@@ -853,8 +837,7 @@ impl CrossAttnModelWeights {
 
         let mut sel_g_ids = Vec::with_capacity(kl);
         let mut sel_lp = Vec::with_capacity(kl);
-        let mut base_q_leaves = vec![0.0f32; kl * dim];
-        let mut sel_cents = vec![0.0f32; kl * dim];
+        let mut q_leaves = vec![0.0f32; kl * dim];
         for (i, &pos) in top_pos.iter().enumerate() {
             let bi = pos / max_l;
             let loc_l = pos % max_l;
@@ -862,22 +845,9 @@ impl CrossAttnModelWeights {
             let g_id = index.branch_leaf_global[bid * max_l + loc_l] as usize;
             sel_g_ids.push(g_id);
             sel_lp.push(comb_lp[pos]);
-            base_q_leaves[i * dim..(i + 1) * dim]
+            q_leaves[i * dim..(i + 1) * dim]
                 .copy_from_slice(&qb_all[bid * dim..(bid + 1) * dim]);
-            let c_off = (bid * max_l + loc_l) * dim;
-            sel_cents[i * dim..(i + 1) * dim]
-                .copy_from_slice(&index.branch_leaf_centroids[c_off..c_off + dim]);
         }
-
-        let q_leaves = if self.use_leaf_token_attn {
-            if let (Some(ref tca), Some(ref enc)) = (&self.token_cross_attn, &enc_opt) {
-                tca.refine_leaf_queries(&base_q_leaves, &sel_cents, kl, enc)
-            } else {
-                base_q_leaves
-            }
-        } else {
-            base_q_leaves
-        };
 
         let max_slot = index.max_slot;
         let mut cand_docs = Vec::with_capacity(kl * max_slot);
