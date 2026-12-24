@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 pub const BUNDLE_FORMAT: &str = "ht-mem-bundle";
 pub const BUNDLE_SCHEMA_VERSION: u32 = 1;
-pub const HT_MEM_VERSION: &str = "0.5.0";
+pub const HT_MEM_VERSION: &str = "0.5.1";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DenseEncoderManifest {
