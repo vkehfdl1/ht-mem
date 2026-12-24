@@ -10,17 +10,23 @@ from ht_mem import (
     l2_normalize_np,
     spherical_kmeans_clusters,
 )
-from ht_mem.query_tuner import precompute_negative_pools, sample_negatives_for_query
+from ht_mem.query_tuner import (
+    normalize_backbone_id,
+    precompute_negative_pools,
+    resolve_torch_device,
+    sample_negatives_for_query,
+)
 
 
 class _MockLoRAEncoder(nn.Module):
-    def __init__(self, dim: int, query_to_vec: dict[str, np.ndarray]):
+    def __init__(self, dim: int, query_to_vec: dict[str, np.ndarray], needs_input_ids: bool = False):
         super().__init__()
         self.device = torch.device("cpu")
-        self.needs_input_ids = False
+        self.needs_input_ids = needs_input_ids
         self.query_to_vec = query_to_vec
         self.adapter = nn.Linear(dim, dim, bias=False)
         nn.init.zeros_(self.adapter.weight)
+        self.seen_input_ids_calls = 0
 
     def trainable_parameters(self) -> list[nn.Parameter]:
         return [self.adapter.weight]
@@ -43,12 +49,20 @@ class _MockLoRAEncoder(nn.Module):
         t = torch.from_numpy(vecs)
         h = t.unsqueeze(1)
         m = torch.ones((len(queries), 1), dtype=torch.long)
+        ids = torch.full((len(queries), 1), 77, dtype=torch.int32)
         pooled = F.normalize(t, p=2, dim=-1)
         if return_input_ids:
-            return h, m, pooled, torch.zeros((len(queries), 1), dtype=torch.int32)
+            return h, ids, m, pooled
         return h, m, pooled
 
     def forward_from_prefix(self, h_pre, raw_mask, input_ids=None):
+        if self.needs_input_ids:
+            assert input_ids is not None
+            assert input_ids.dtype == torch.int32
+            assert torch.all(input_ids == 77)
+            assert raw_mask.dtype == torch.long
+            assert torch.all(raw_mask == 1)
+            self.seen_input_ids_calls += 1
         base = h_pre[:, 0, :].float()
         out = F.normalize(base + self.adapter(base), p=2, dim=-1)
         return out.unsqueeze(1), out
@@ -161,3 +175,62 @@ def test_zero_reembed_tuner_improves_and_respects_val_gate():
     res_gate = tuner_gate.fit(docs, tr_q, tr_p, val_queries=va_q, val_positives=va_p)
     assert res_gate.accepted is False
     assert torch.allclose(enc_gate.adapter.weight, torch.zeros_like(enc_gate.adapter.weight))
+
+
+def test_zero_reembed_tuner_unpacks_input_ids_tuple_order_for_gemma2():
+    docs, queries, positives, query_to_vec = _make_misaligned_problem(n_queries=32)
+    tr_q, va_q = queries[:24], queries[24:]
+    tr_p, va_p = positives[:24], positives[24:]
+
+    enc = _MockLoRAEncoder(dim=16, query_to_vec=query_to_vec, needs_input_ids=True)
+    cfg = QueryTunerConfig(
+        negative_strategy="mix_4qhard_4kmeans",
+        n_mined_negatives=8,
+        n_random_negatives=16,
+        epochs=4,
+        batch_size=8,
+        lr=0.15,
+        val_gate_min_gain=0.01,
+        seed=42,
+    )
+    tuner = ZeroReembedQueryTuner(cfg=cfg, encoder=enc)
+    res = tuner.fit(docs, tr_q, tr_p, val_queries=va_q, val_positives=va_p)
+    assert enc.seen_input_ids_calls > 0
+    assert res.accepted is True
+    assert res.tuned_val_ndcg10 is not None
+    assert res.frozen_val_ndcg10 is not None
+    assert res.tuned_val_ndcg10 > res.frozen_val_ndcg10
+
+
+def test_zero_reembed_tuner_saturation_guard_skips_training():
+    rng = np.random.default_rng(11)
+    docs = l2_normalize_np(rng.normal(size=(64, 16)).astype(np.float32))
+    queries = [f"q_{i}" for i in range(20)]
+    positives = [[i] for i in range(20)]
+    query_to_vec = {q: docs[i] for i, q in enumerate(queries)}
+    enc = _MockLoRAEncoder(dim=16, query_to_vec=query_to_vec, needs_input_ids=True)
+    cfg = QueryTunerConfig(
+        negative_strategy="mix_4qhard_4kmeans",
+        epochs=5,
+        batch_size=8,
+        saturation_val_threshold=0.95,
+        seed=42,
+    )
+    tuner = ZeroReembedQueryTuner(cfg=cfg, encoder=enc)
+    res = tuner.fit(docs, queries[:14], positives[:14], val_queries=queries[14:], val_positives=positives[14:])
+    assert res.accepted is False
+    assert res.best_epoch == 0
+    assert res.frozen_val_ndcg10 == pytest.approx(1.0)
+    assert enc.seen_input_ids_calls == 0
+    assert torch.allclose(enc.adapter.weight, torch.zeros_like(enc.adapter.weight))
+
+
+def test_device_and_backbone_id_normalization():
+    assert resolve_torch_device("cpu") == torch.device("cpu")
+    metal_dev = resolve_torch_device("metal")
+    assert metal_dev.type in ("mps", "cpu")
+    auto_dev = resolve_torch_device("auto")
+    assert auto_dev.type in ("cuda", "mps", "cpu")
+    assert normalize_backbone_id("native:google/embeddinggemma-2") == "google/embeddinggemma-2"
+    assert normalize_backbone_id("native-multimodal:google/embeddinggemma-2") == "google/embeddinggemma-2"
+    assert normalize_backbone_id("BAAI/bge-small-en-v1.5") == "BAAI/bge-small-en-v1.5"

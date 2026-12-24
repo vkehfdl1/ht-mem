@@ -35,9 +35,35 @@ class QueryTunerConfig:
     temperature: float = 0.05
     max_query_len: int = 128
     val_gate_min_gain: float = 0.002
+    saturation_val_threshold: float = 0.95
     val_split_ratio: float = 0.15
     seed: int = 42
     device: str | None = None
+
+
+def normalize_backbone_id(model_id: str) -> str:
+    raw = str(model_id or "").strip()
+    for prefix in ("native-multimodal:", "native:"):
+        if raw.startswith(prefix):
+            return raw[len(prefix) :].strip()
+    return raw
+
+
+def resolve_torch_device(device: str | torch.device | None) -> torch.device:
+    if isinstance(device, torch.device):
+        return device
+    raw = str(device or "auto").strip().lower()
+    if raw in ("", "auto"):
+        if torch.cuda.is_available():
+            return torch.device("cuda")
+        if hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
+            return torch.device("mps")
+        return torch.device("cpu")
+    if raw in ("metal", "mps"):
+        if hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
+            return torch.device("mps")
+        return torch.device("cpu")
+    return torch.device(raw)
 
 
 @dataclass
@@ -314,9 +340,9 @@ class ZeroReembedQueryTuner:
 
     def _ensure_encoder(self) -> TopKLoRAEncoder:
         if self.encoder is None:
-            dev = torch.device(self.cfg.device) if self.cfg.device else None
+            dev = resolve_torch_device(self.cfg.device)
             self.encoder = TopKLoRAEncoder(
-                model_name=self.cfg.model_name,
+                model_name=normalize_backbone_id(self.cfg.model_name),
                 query_prefix=self.cfg.query_prefix,
                 top_k_layers=self.cfg.top_k_layers,
                 rank=self.cfg.rank,
@@ -369,7 +395,7 @@ class ZeroReembedQueryTuner:
             return_input_ids=getattr(enc, "needs_input_ids", False),
         )
         if getattr(enc, "needs_input_ids", False):
-            h_pre_tr, mask_tr, frozen_tr_t, ids_tr = pre_tr
+            h_pre_tr, ids_tr, mask_tr, frozen_tr_t = pre_tr
         else:
             h_pre_tr, mask_tr, frozen_tr_t = pre_tr
             ids_tr = None
@@ -385,12 +411,30 @@ class ZeroReembedQueryTuner:
                 return_input_ids=getattr(enc, "needs_input_ids", False),
             )
             if getattr(enc, "needs_input_ids", False):
-                h_pre_va, mask_va, frozen_va_t, ids_va = pre_va
+                h_pre_va, ids_va, mask_va, frozen_va_t = pre_va
             else:
                 h_pre_va, mask_va, frozen_va_t = pre_va
                 ids_va = None
             frozen_va = l2_normalize_np(frozen_va_t.detach().cpu().numpy().astype(np.float32))
             frozen_val_ndcg = _eval_ndcg10(frozen_va, docs, va_p)
+
+        sat_thresh = float(self.cfg.saturation_val_threshold)
+        if frozen_val_ndcg is not None and 0.0 < sat_thresh < 1.0 and frozen_val_ndcg >= sat_thresh:
+            enc.set_lora_train_mode(False)
+            enc.load_lora_state_dict(initial_state)
+            result = TuneResult(
+                accepted=False,
+                frozen_val_ndcg10=frozen_val_ndcg,
+                tuned_val_ndcg10=frozen_val_ndcg,
+                val_gain=0.0,
+                best_epoch=0,
+                trainable_params=enc.count_trainable_params(),
+                elapsed_seconds=time.perf_counter() - t0,
+                negative_strategy=self.cfg.negative_strategy,
+                n_clusters=0,
+            )
+            self.last_result = result
+            return result
 
         qh_pools, nv_pools, doc_labels, doc_clusters = precompute_negative_pools(
             frozen_tr,
@@ -412,6 +456,7 @@ class ZeroReembedQueryTuner:
         best_state = {k: v.clone() for k, v in initial_state.items()}
         best_epoch = 0
         n_tr = len(tr_q)
+        cand_width = 1 + self.cfg.n_mined_negatives + self.cfg.n_random_negatives
 
         for epoch in range(1, self.cfg.epochs + 1):
             enc.set_lora_train_mode(True)
@@ -425,11 +470,8 @@ class ZeroReembedQueryTuner:
                 m_b = mask_tr[idx_t].to(enc.device)
                 ids_b = ids_tr[idx_t].to(enc.device) if ids_tr is not None else None
 
-                optimizer.zero_grad()
-                _, q_out = enc.forward_from_prefix(h_b, m_b, input_ids=ids_b)
-                q_out = F.normalize(q_out.float(), p=2, dim=-1)
-
-                losses = []
+                cand_rows = []
+                valid_pos = []
                 for bi, qi_np in enumerate(batch_idx):
                     qi = int(qi_np)
                     pos_list = tr_p[qi]
@@ -451,15 +493,25 @@ class ZeroReembedQueryTuner:
                     )
                     if neg_ids.size == 0:
                         continue
-                    cand = np.concatenate(([pos_id], neg_ids))
-                    cand_t = torch.from_numpy(cand).to(device=enc.device, dtype=torch.long)
-                    logits = (docs_t[cand_t] @ q_out[bi]) * inv_temp
-                    target = torch.zeros(1, dtype=torch.long, device=enc.device)
-                    losses.append(F.cross_entropy(logits.unsqueeze(0), target))
+                    row = np.concatenate(([pos_id], neg_ids))
+                    if row.shape[0] < cand_width:
+                        pad = np.repeat(row[-1], cand_width - row.shape[0])
+                        row = np.concatenate((row, pad))
+                    cand_rows.append(row[:cand_width])
+                    valid_pos.append(bi)
 
-                if not losses:
+                if not cand_rows:
                     continue
-                loss = torch.stack(losses).mean()
+
+                optimizer.zero_grad(set_to_none=True)
+                _, q_out = enc.forward_from_prefix(h_b, m_b, input_ids=ids_b)
+                q_out = F.normalize(q_out.float(), p=2, dim=-1)
+                q_sel = q_out[torch.as_tensor(valid_pos, dtype=torch.long, device=enc.device)]
+                cand_mat = torch.from_numpy(np.stack(cand_rows, axis=0)).to(device=enc.device, dtype=torch.long)
+                cand_vecs = docs_t[cand_mat]
+                logits = torch.einsum("bkd,bd->bk", cand_vecs, q_sel) * inv_temp
+                targets = torch.zeros(logits.shape[0], dtype=torch.long, device=enc.device)
+                loss = F.cross_entropy(logits, targets)
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(enc.trainable_parameters(), 1.0)
                 optimizer.step()
