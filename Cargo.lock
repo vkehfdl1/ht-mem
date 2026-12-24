@@ -1027,7 +1027,7 @@ checksum = "e17592d60ebacc7d5e169f4663c5f84f9161cc90328abcfe8456f41e4dfcb284"
 
 [[package]]
 name = "ht-mem"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "ht-mem-core",
  "rand 0.8.8",
@@ -1039,7 +1039,7 @@ dependencies = [
 
 [[package]]
 name = "ht-mem-candle"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "candle-core",
  "candle-nn",
@@ -1052,7 +1052,7 @@ dependencies = [
 
 [[package]]
 name = "ht-mem-cli"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "clap",
  "ht-mem",
@@ -1064,7 +1064,7 @@ dependencies = [
 
 [[package]]
 name = "ht-mem-core"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "gemm",
  "rand 0.8.8",

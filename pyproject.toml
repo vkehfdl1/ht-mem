@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ht-mem"
-version = "0.5.1"
+version = "0.5.2"
 description = "HT-MEM v5.0: Pure O(1) MultiViewTreeHead (PolyTree-32) with Tree-Native IntraNeg8, Dual SPLADE Leaf Scalpel, Unified HNSWMultiViewIndex Companion, and Rust Parity"
 readme = "README.md"
 requires-python = ">=3.10"

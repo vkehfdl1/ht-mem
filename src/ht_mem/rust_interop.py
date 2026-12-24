@@ -10,7 +10,7 @@ HTMM_VERSION = 1
 HTMM_VERSION_V2 = 2
 BUNDLE_FORMAT = "ht-mem-bundle"
 BUNDLE_SCHEMA_VERSION = 1
-HT_MEM_VERSION = "0.5.1"
+HT_MEM_VERSION = "0.5.2"
 
 
 def _write_u8(f, v: int):
