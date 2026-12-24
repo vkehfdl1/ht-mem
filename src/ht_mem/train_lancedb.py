@@ -14,7 +14,7 @@ from .config import HTMemConfig
 from .engine import HTMemEngine
 from .lora_encoder import TopKLoRAEncoder
 from .math_ops import l2_normalize_np
-from .query_tuner import QueryTunerConfig, ZeroReembedQueryTuner
+from .query_tuner import QueryTunerConfig, ZeroReembedQueryTuner, normalize_backbone_id, resolve_torch_device
 from .rust_interop import export_bundle_from_engine
 
 
@@ -35,11 +35,11 @@ def _resolve_minsync_identity(minsync_dir: str, backbone_arg: str, query_prefix_
     if os.path.isfile(identity_path):
         with open(identity_path, "r", encoding="utf-8") as f:
             ident = json.load(f)
-        model_id = str(ident.get("model") or "").strip()
+        model_id = normalize_backbone_id(str(ident.get("model") or ""))
         if "queryPrefix" in ident and ident["queryPrefix"] is not None:
             query_prefix = str(ident["queryPrefix"])
     if backbone_arg and backbone_arg != "auto":
-        model_id = backbone_arg
+        model_id = normalize_backbone_id(backbone_arg)
     if not model_id:
         model_id = "Qwen/Qwen3-Embedding-0.6B"
     if query_prefix_arg != "auto":
@@ -264,12 +264,14 @@ def main():
     )
     parser.add_argument("--lora-top-layers", type=int, default=9)
     parser.add_argument("--val-gate-min-gain", type=float, default=0.002)
+    parser.add_argument("--saturation-val-threshold", type=float, default=0.95)
     parser.add_argument("--cold-only", action="store_true")
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
     t0 = time.perf_counter()
-    if args.device == "cpu":
+    resolved_device = str(resolve_torch_device(args.device))
+    if resolved_device == "cpu":
         torch.set_num_threads(min(6, os.cpu_count() or 4))
 
     minsync_dir = args.minsync_dir or os.path.dirname(os.path.abspath(args.lancedb))
@@ -300,7 +302,7 @@ def main():
         poly_attn_dim=128,
         poly_attn_heads=4,
         n_intra_leaf_negs=8,
-        device=args.device,
+        device=resolved_device,
         seed=args.seed,
     )
 
@@ -330,9 +332,10 @@ def main():
                 epochs=args.epochs,
                 batch_size=min(24, len(tr_qs)),
                 val_gate_min_gain=args.val_gate_min_gain,
+                saturation_val_threshold=args.saturation_val_threshold,
                 val_split_ratio=0.0,
                 seed=args.seed,
-                device=args.device,
+                device=resolved_device,
             )
             tuner = ZeroReembedQueryTuner(tuner_cfg)
             tune_res = tuner.fit(
